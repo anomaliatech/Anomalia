@@ -44,7 +44,8 @@ function decodificar(s) {
     .replace(/&([a-z]+);/gi, (m, n) => (ENTIDADES[n.toLowerCase()] != null ? ENTIDADES[n.toLowerCase()] : m));
 }
 function texto(html) {
-  return decodificar(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  // La etiqueta se cambia por un espacio; luego se quita el que queda delante de la puntuación («enlace</a>.»).
+  return decodificar(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/ ([,.;:)])/g, '$1').replace(/\( /g, '(').trim();
 }
 
 // Fecha de última modificación real: la del último commit que tocó el fichero; si
@@ -101,7 +102,7 @@ function aMarkdown(html) {
     .replace(/<\/(p|div|details|article|section|ul|ol|blockquote|figure|figcaption)>/gi, '\n\n')
     .replace(/<[^>]+>/g, ' ');
   s = decodificar(s)
-    .split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n')
+    .split('\n').map((l) => l.replace(/[ \t]+/g, ' ').replace(/ ([,.;:)])/g, '$1').trim()).join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   return s;
@@ -338,7 +339,7 @@ function llmsTxt(infos) {
   for (const s of sitio.servicios) {
     const precio = s.precio
       ? ` Precio: ${s.precio.ofertas.map((x) => `${precioTxt(x)} (${x.nombre.toLowerCase()})`).join(' / ')}.`
-      : ' Precio: a presupuesto cerrado tras una primera reunión gratuita; no se publica tarifa.';
+      : ` Precio: ${s.precioForma ? s.precioForma + ', ' : ''}a presupuesto cerrado tras una primera cita gratuita; no se publica tarifa.`;
     L.push(`- [${s.nombre}](${D}${s.ruta}): ${s.resumen}${precio}`);
   }
   L.push('');
@@ -437,7 +438,7 @@ function aboutMd(infos) {
     L.push('');
     L.push(`- Plazo: ${s.plazo}`);
     if (s.precio) for (const x of s.precio.ofertas) L.push(`- Precio: **${precioTxt(x)}** — ${x.nombre}. ${x.nota}`);
-    else L.push('- Precio: a presupuesto cerrado tras una primera reunión gratuita (no se publica tarifa, depende del alcance).');
+    else L.push(`- Precio: ${s.precioForma ? s.precioForma + ', ' : ''}a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).`);
     L.push(`- Más información: ${D}${s.ruta}`);
     L.push('');
   }
@@ -500,10 +501,27 @@ function sitemapXml(infos) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
+// Índice de guías: la lista de /guias sale del registro (páginas con tipo 'articulo', la más
+// reciente primero), para que cada artículo nuevo aparezca solo al publicarse.
+function inyectarGuias(html) {
+  if (!html.includes('<!-- seo:guias -->')) return html;
+  const e = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const fecha = (iso) => { const [a, m, d] = String(iso || '').split('-').map(Number); return a && m && d ? `${d} de ${MESES[m - 1]} de ${a}` : ''; };
+  const guias = sitio.paginas.filter((p) => p.tipo === 'articulo')
+    .sort((a, b) => String(b.publicado || '').localeCompare(String(a.publicado || '')) || a.ruta.localeCompare(b.ruta));
+  const items = guias.map((p) =>
+    `        <li><a href="${p.ruta}">${e(p.nombre)}</a><p>${e(String(p.resumen || '').replace(/^Guía( práctica)?:\s*/i, '').replace(/^./, (c) => c.toUpperCase()))}</p><time datetime="${p.publicado || ''}">${fecha(p.publicado)}</time></li>`);
+  return html.replace(/<!-- seo:guias -->[\s\S]*?<!-- \/seo:guias -->/,
+    () => `<!-- seo:guias -->\n      <ul class="guias-lista">\n${items.join('\n')}\n      </ul>\n      <!-- /seo:guias -->`);
+}
+
 // ---------------------------------------------------------------- ejecución
 const infos = [];
 for (const pag of sitio.paginas) {
-  const original = leer(pag.archivo);
+  const leido = leer(pag.archivo);
+  // La lista de guías se inyecta ANTES de leer el contenido: así llms-full.txt la recoge en la misma pasada.
+  const original = inyectarGuias(leido);
   const info = extraer(original);
   if (!info.title || !info.descripcion) throw new Error(`${pag.archivo}: falta <title> o meta description`);
   if (!info.main) console.warn(`AVISO ${pag.archivo}: no tiene <main>; llms-full.txt saldrá sin su contenido`);
@@ -513,7 +531,7 @@ for (const pag of sitio.paginas) {
   const construir = (fecha) => sellarRecursos(inyectarRedes(inyectarJsonLd(original, grafo(pag, info, fecha))));
   pag.fecha = lastmod(pag.archivo);
   let html = construir(pag.fecha);
-  if (html !== original) { pag.fecha = new Date().toISOString().slice(0, 10); html = construir(pag.fecha); }
+  if (html !== leido) { pag.fecha = new Date().toISOString().slice(0, 10); html = construir(pag.fecha); }
   escribir(pag.archivo, html);
 }
 // Páginas fuera del sitemap que también cargan CSS/JS cacheados como inmutables.

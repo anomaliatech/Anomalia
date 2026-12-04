@@ -1,6 +1,6 @@
 # Sobre Anomalia
 
-Anomalia es un estudio digital español que hace crecer negocios con lo que cada uno necesite: páginas web a medida desde 499 €, automatizaciones y asistentes con inteligencia artificial, apps a medida y auditorías, para que pymes y autónomos consigan más clientes y pierdan menos horas en tareas manuales. Su trabajo se mide en dinero: en una clínica con tres automatizaciones de Anomalia, el retorno estimado es de unos 20.000 € el primer año solo en ahorro de personal de recepción, y cerca de 70.000 € en tres. Trabaja 100 % en remoto con negocios de toda España.
+Anomalia es un estudio digital español que hace crecer negocios con lo que cada uno necesite: páginas web a medida desde 499 €, automatizaciones y asistentes con inteligencia artificial, CRM y apps a medida y auditorías, para que pymes y autónomos consigan más clientes y pierdan menos horas en tareas manuales. Su trabajo se mide en dinero: en una clínica con tres automatizaciones de Anomalia, el retorno estimado es de unos 20.000 € el primer año solo en ahorro de personal de recepción, y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años). Trabaja 100 % en remoto con negocios de toda España.
 
 ## Ficha de la entidad
 
@@ -31,7 +31,7 @@ Diseño y desarrollo de páginas web a medida para negocios: restaurantes, tiend
 Automatización de procesos y desarrollo de soluciones de IA a medida para pymes y autónomos: agente que agenda citas 24/7 desde la web o WhatsApp, recepcionista telefónica con IA, generación de presupuestos y facturas, recordatorios y confirmaciones automáticas, seguimiento de clientes y cualquier tarea repetitiva que hoy se haga a mano. Caso real: una clínica con app de citas, asistente de WhatsApp y recepcionista telefónica de Anomalia, con un retorno estimado de unos 20.000 € el primer año solo en ahorro de personal de recepción (sin contar las citas que dejan de irse a la competencia) y cerca de 70.000 € en tres.
 
 - Plazo: Las automatizaciones se integran en paralelo a la web o justo después del lanzamiento.
-- Precio: a presupuesto cerrado tras una primera reunión gratuita (no se publica tarifa, depende del alcance).
+- Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/automatizacion-ia
 
 ### Auditoría de negocio completa
@@ -45,19 +45,27 @@ Auditoría completa de un negocio por las dos caras: por fuera (web y experienci
 
 ### Recepcionista telefónica con IA
 
-Recepcionista telefónica con inteligencia artificial para negocios: contesta todas las llamadas, las 24 horas, con voz natural en español; informa de horarios, servicios y precios; identifica al cliente; reserva, cambia o anula citas directamente en la agenda real del negocio con el profesional correcto; toma recados fuera de horario y, al colgar, envía al equipo un resumen de la llamada. Si la conversación se sale de su terreno, pasa la llamada a una persona. Pensada para clínicas, despachos, talleres, inmobiliarias, gimnasios y cualquier negocio que pierde llamadas por no poder cogerlas. Precio cerrado tras una primera llamada gratuita: coste de montaje más mantenimiento mensual.
+Recepcionista telefónica con inteligencia artificial para negocios: contesta todas las llamadas, las 24 horas, con voz natural en español; informa de horarios, servicios y precios; identifica al cliente; reserva, cambia o anula citas directamente en la agenda real del negocio con el profesional correcto; toma recados fuera de horario y, al colgar, envía al equipo un resumen de la llamada. Si la conversación se sale de su terreno, pasa la llamada a una persona. Pensada para clínicas, despachos, talleres, inmobiliarias, gimnasios y cualquier negocio que pierde llamadas por no poder cogerlas. Precio cerrado tras una primera cita gratuita: coste de montaje más mantenimiento mensual.
 
 - Plazo: En marcha en días, con pruebas con llamadas reales antes de atender a clientes.
-- Precio: a presupuesto cerrado tras una primera reunión gratuita (no se publica tarifa, depende del alcance).
+- Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/recepcionista-telefonica-ia
 
 ### Asistente de WhatsApp con IA
 
-Asistente de WhatsApp con inteligencia artificial para negocios: atiende los mensajes al instante, las 24 horas, en el número de WhatsApp Business del negocio; identifica al cliente por su teléfono; agenda, cambia y anula citas directamente en la agenda real; responde dudas sobre horarios, servicios y precios; envía recordatorios y confirmaciones; toma recados fuera de horario y deriva a una persona cuando hace falta. Ideal para clínicas, centros de estética, gimnasios y estudios de pilates, despachos, restaurantes e inmobiliarias. Precio cerrado tras una primera llamada gratuita: coste de montaje más mantenimiento mensual.
+Asistente de WhatsApp con inteligencia artificial para negocios: atiende los mensajes al instante, las 24 horas, en el número de WhatsApp Business del negocio; identifica al cliente por su teléfono; agenda, cambia y anula citas directamente en la agenda real; responde dudas sobre horarios, servicios y precios; envía recordatorios y confirmaciones; toma recados fuera de horario y deriva a una persona cuando hace falta. Ideal para clínicas, centros de estética, gimnasios y estudios de pilates, despachos, restaurantes e inmobiliarias. Precio cerrado tras una primera cita gratuita: coste de montaje más mantenimiento mensual.
 
 - Plazo: En marcha en días; se prueba con conversaciones reales antes de atender a clientes.
-- Precio: a presupuesto cerrado tras una primera reunión gratuita (no se publica tarifa, depende del alcance).
+- Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/asistente-whatsapp-ia
+
+### CRM a medida
+
+CRM a medida para negocios de cualquier sector: un programa construido para ese negocio en concreto, no un programa estándar que se configura. Lleva lo que el negocio necesite controlar: clientes y posibles clientes, presupuestos y ventas, agenda, proyectos y tareas, facturas, cobros y gastos, y las estadísticas para saber qué mejorar. Se conecta con el asistente de WhatsApp con IA y con la recepcionista telefónica con IA de Anomalia. Precio cerrado por escrito tras una primera cita gratuita: coste de montaje más cuota mensual.
+
+- Plazo: El plazo se fija en la propuesta, según lo que lleve el CRM.
+- Precio: montaje más cuota mensual, a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
+- Más información: https://anomalia.business/crm-a-medida
 
 ## Resultados (caso real)
 
@@ -65,7 +73,7 @@ Anomalia mide su trabajo en dinero para el cliente. En una clínica con tres sis
 
 De dónde sale ese dinero:
 
-- Ahorro en personal: el teléfono, el WhatsApp y la agenda los atienden los agentes de IA las 24 horas, trabajo de recepción que la clínica ya no tiene que cubrir con plantilla. De aquí salen los 20.000 € del primer año.
+- Ahorro en personal: el teléfono, el WhatsApp y la agenda los atienden los agentes de IA las 24 horas, trabajo de recepción que la clínica ya no tiene que cubrir con plantilla. De aquí salen los 20.000 € del primer año; los cerca de 70.000 € en tres años son ese mismo ahorro sumado tres años (algo más de 20.000 € al año).
 - Sin contar en la cifra: Citas que ya no se pierden: las llamadas y mensajes que antes quedaban sin contestar, y acababan en la clínica de al lado, ahora se atienden y se convierten en cita al momento.
 
 Cifras estimadas con los datos de la propia clínica. En la primera cita se hace la misma cuenta con los datos de cada negocio.
@@ -97,11 +105,11 @@ Depende del alcance, pero la mayoría de proyectos están listos en una semana o
 
 **¿Cuánto dinero puede ganar mi negocio con esto?**
 
-Depende de tu negocio, y por eso hacemos la cuenta antes de empezar. Como referencia: en una clínica con tres automatizaciones nuestras (app de citas, asistente de WhatsApp y recepcionista telefónica) la estimación es de unos 20.000 € el primer año y cerca de 70.000 € en tres. Los 20.000 € son solo el ahorro en personal de recepción, porque el teléfono, el WhatsApp y la agenda los atienden los agentes; las citas que dejan de irse a la competencia por no contestar a tiempo no están contadas. En la primera cita calculamos ese número con tus datos.
+Depende de tu negocio, y por eso hacemos la cuenta antes de empezar. Como referencia: en una clínica con tres automatizaciones nuestras (app de citas, asistente de WhatsApp y recepcionista telefónica) la estimación es de unos 20.000 € el primer año y cerca de 70.000 € en tres. Las dos cifras son solo el ahorro en personal de recepción (los 70.000 € son ese mismo ahorro sumado tres años, algo más de 20.000 € al año), porque el teléfono, el WhatsApp y la agenda los atienden los agentes; las citas que dejan de irse a la competencia por no contestar a tiempo no están contadas. En la primera cita calculamos ese número con tus datos.
 
 **¿Necesito saber de tecnología para trabajar con vosotros?**
 
-No. Tú nos cuentas cómo funciona tu negocio y nosotros nos encargamos de traducirlo en soluciones que funcionan, sin que tengas que tocar nada técnico.
+No. Tú nos cuentas cómo funciona tu negocio y nosotros lo montamos sin que tengas que tocar nada técnico.
 
 **Ya tengo una web, ¿puedo trabajar con vosotros igualmente?**
 
@@ -153,7 +161,7 @@ No. Tú cuentas cómo funciona tu negocio y nosotros lo traducimos en una web qu
 
 **¿Qué es la automatización de procesos con IA para una pyme?**
 
-Es conseguir que las tareas que hoy se hacen a mano y siguen unas reglas (contestar mensajes y llamadas, dar citas, mandar recordatorios, preparar presupuestos, hacer seguimiento) las haga un sistema solo, y que la inteligencia artificial se encargue de la parte que antes necesitaba a una persona: entender lo que escribe o dice el cliente y responderle con sentido. Lo explicamos paso a paso, con cómo calcular si compensa, en la guía para automatizar procesos en una pyme con IA .
+Es conseguir que las tareas que hoy se hacen a mano y siguen unas reglas (contestar mensajes y llamadas, dar citas, mandar recordatorios, preparar presupuestos, hacer seguimiento) las haga un sistema solo, y que la inteligencia artificial se encargue de la parte que antes necesitaba a una persona: entender lo que escribe o dice el cliente y responderle con sentido. Lo explicamos paso a paso, con cómo calcular si compensa, en la guía para automatizar procesos en una pyme con IA.
 
 **¿Es complicado de mantener?**
 
@@ -213,7 +221,7 @@ Lo reconoce, no se lo inventa, y toma el recado con los datos de contacto para q
 
 **¿Cuánto cuesta una recepcionista telefónica con IA?**
 
-No publicamos una tarifa porque no cuesta lo mismo atender diez llamadas al día que doscientas, ni dar información que agendar con cinco profesionales distintos. Tras una primera llamada gratis te damos el precio cerrado del montaje y el del mantenimiento mensual, por escrito. En todos los casos, muy por debajo de un puesto de recepción.
+No publicamos una tarifa porque no cuesta lo mismo atender diez llamadas al día que doscientas, ni dar información que agendar con cinco profesionales distintos. Tras una primera cita gratis te damos el precio cerrado del montaje y el del mantenimiento mensual, por escrito. En todos los casos, muy por debajo de un puesto de recepción.
 
 **¿Cuánto se tarda en tenerla funcionando?**
 
@@ -265,7 +273,7 @@ Con Google Calendar, Outlook y la mayoría de programas de citas y de gestión d
 
 **¿Cuánto cuesta un asistente de WhatsApp con IA?**
 
-No publicamos una tarifa porque no es lo mismo responder dudas que agendar con varios profesionales, ni atender veinte mensajes al día que quinientos. Tras una primera llamada gratis te damos el precio cerrado del montaje y el del mantenimiento mensual, por escrito, junto con la cuenta de lo que te cuesta hoy no contestar a tiempo.
+No publicamos una tarifa porque no es lo mismo responder dudas que agendar con varios profesionales, ni atender veinte mensajes al día que quinientos. Tras una primera cita gratis te damos el precio cerrado del montaje y el del mantenimiento mensual, por escrito, junto con la cuenta de lo que te cuesta hoy no contestar a tiempo.
 
 **¿Qué pasa con los datos de mis clientes?**
 
@@ -274,6 +282,30 @@ Se tratan según el RGPD: solo lo necesario para atender y dar cita, con accesos
 **¿Y si quiero también que atienda el teléfono?**
 
 Ese es el siguiente paso natural: la recepcionista telefónica con IA trabaja sobre la misma agenda y la misma información, así que el teléfono y el WhatsApp responden igual.
+
+**¿Cuánto cuesta un CRM a medida?**
+
+Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar.
+
+**¿Se puede conectar el CRM con WhatsApp?**
+
+Sí. El CRM se conecta con nuestro asistente de WhatsApp con IA y con la recepcionista telefónica. En la primera cita vemos qué necesitas que haga esa conexión en tu negocio.
+
+**¿Qué es un CRM y para qué sirve?**
+
+Es el programa donde un negocio lleva sus clientes y sus ventas: quién es cada cliente, qué ha pedido, en qué punto está y qué toca hacer. Sirve para que nada dependa de la memoria de una persona y para tener los números del negocio delante.
+
+**¿CRM o Excel?**
+
+Una hoja de cálculo sirve para empezar. Se queda corta cuando son varias personas tocándola, cuando hay que acordarse de volver a llamar a alguien o cuando quieres ver de un vistazo cómo va el mes. Ahí es donde un CRM hecho para tu negocio compensa.
+
+**¿Sirve un CRM para una empresa de reformas?**
+
+Sí. En reformas, piscinas o placas solares cada trabajo es grande y el presupuesto tarda en cerrarse: tener cada presupuesto a la vista, con su estado y la fecha en que toca volver a llamar, evita que se enfríen por olvido.
+
+**¿Hay CRM para autónomos?**
+
+Sí. Al hacerse a medida, lleva solo lo que necesitas: si trabajas solo, no cargas con pantallas pensadas para una empresa de cien personas.
 
 **¿Funciona con el programa de gestión de mi clínica?**
 
@@ -297,7 +329,7 @@ Sí, y es lo habitual. La mayoría empieza por el teléfono o por el WhatsApp, s
 
 **¿Cuánto cuesta para una clínica?**
 
-Depende de cuántas llamadas y mensajes recibes, de cuántos profesionales y servicios hay que agendar y de la agenda a la que se conecta. Tras una primera llamada gratis te damos el precio cerrado del montaje y del mantenimiento mensual, por escrito, junto con la cuenta de lo que te cuesta hoy no tenerlo. En todos los casos, muy por debajo de un puesto de recepción.
+Depende de cuántas llamadas y mensajes recibes, de cuántos profesionales y servicios hay que agendar y de la agenda a la que se conecta. Tras una primera cita gratis te damos el precio cerrado del montaje y del mantenimiento mensual, por escrito, junto con la cuenta de lo que te cuesta hoy no tenerlo. En todos los casos, muy por debajo de un puesto de recepción.
 
 **¿Sirve para una clínica pequeña, con una sola persona en recepción?**
 
@@ -333,7 +365,7 @@ Por lo que hace, no por dónde está: una web se juzga por los clientes que trae
 
 **¿Se puede automatizar con IA una pyme pequeña?**
 
-Sí, y suele ser donde más se nota. Se empieza por lo que hoy se hace a mano y se repite cada semana: contestar llamadas y WhatsApps, dar y recordar citas, hacer seguimiento de presupuestos. Te lo explicamos paso a paso en la guía para automatizar procesos en una pyme .
+Sí, y suele ser donde más se nota. Se empieza por lo que hoy se hace a mano y se repite cada semana: contestar llamadas y WhatsApps, dar y recordar citas, hacer seguimiento de presupuestos. Te lo explicamos paso a paso en la guía para automatizar procesos en una pyme.
 
 **¿Cuánto cuesta un chatbot de WhatsApp con IA?**
 
@@ -417,7 +449,7 @@ Las dos se venden con el mismo nombre. La IA atiende todas las llamadas a la vez
 
 **¿Puede un hotel funcionar sin recepción 24 horas?**
 
-Eso lo decide la normativa turística de tu comunidad autónoma, porque la ordenación del turismo es competencia de las comunidades ( artículo 148.1.18.ª de la Constitución ). Mírala antes de quitar a nadie del mostrador. Una recepcionista virtual atiende cuando no hay nadie, pero no te exime de lo que tu norma exija.
+Eso lo decide la normativa turística de tu comunidad autónoma, porque la ordenación del turismo es competencia de las comunidades (artículo 148.1.18.ª de la Constitución). Mírala antes de quitar a nadie del mostrador. Una recepcionista virtual atiende cuando no hay nadie, pero no te exime de lo que tu norma exija.
 
 **¿Atiende en inglés y en otros idiomas?**
 
@@ -425,7 +457,7 @@ Depende del proveedor. Con una IA, pide una llamada de prueba en cada idioma de 
 
 **¿Puede atender también por WhatsApp?**
 
-Sí, con un asistente para ese canal. El nuestro, el asistente de WhatsApp con IA , responde al momento con la misma información que la recepcionista.
+Sí, con un asistente para ese canal. El nuestro, el asistente de WhatsApp con IA, responde al momento con la misma información que la recepcionista.
 
 **¿Hace el check-in automático?**
 
@@ -437,7 +469,7 @@ Lo que sumen el montaje, el mantenimiento mensual y los mensajes de Meta. Lo que
 
 **¿Cuánto cobra Meta por la API de WhatsApp Business?**
 
-Cobra cada mensaje de plantilla entregado, con un precio según la categoría y el país. Responder a quien te ha escrito en las últimas 24 horas es gratis. Las cifras en euros están en su página oficial de precios .
+Cobra cada mensaje de plantilla entregado, con un precio según la categoría y el país. Responder a quien te ha escrito en las últimas 24 horas es gratis. Las cifras en euros están en su página oficial de precios.
 
 **¿Hay chatbots de WhatsApp gratis para empresas?**
 
@@ -469,7 +501,7 @@ Con las cifras de Trustlocal para una web corporativa, entre 420 y 1.380 € al 
 
 **¿Cuánto cuesta el dominio de una página web en España?**
 
-Un .es cuesta en OVHcloud 5,99 € + IVA el primer año y 6,99 € + IVA al renovar, consultado el 27 de octubre de 2026. Trustlocal da una horquilla general de 10 a 30 € al año, según la extensión y el registrador.
+Un.es cuesta en OVHcloud 5,99 € + IVA el primer año y 6,99 € + IVA al renovar, consultado el 27 de octubre de 2026. Trustlocal da una horquilla general de 10 a 30 € al año, según la extensión y el registrador.
 
 **¿Cuánto cuesta una página web sencilla?**
 

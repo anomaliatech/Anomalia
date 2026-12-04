@@ -208,3 +208,37 @@ div.ckp-row{cursor:default}
 .comparativa td{color:var(--mist)}
 /* Botones de texto largo: en móvil parten línea en vez de salirse de la pantalla. */
 @media (max-width:640px){a.btn-ghost{white-space:normal;max-width:100%;text-align:center}}
+
+/* ---- Menú móvil: por debajo de 1040 px el menú de servicios se despliega bajo la barra ---- */
+.bar-menu{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--paper);cursor:pointer;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.bar-menu[hidden]{display:none}
+.bar-menu i{display:block;width:16px;height:2px;background:currentColor;border-radius:2px;transition:transform .25s ease}
+.bar-menu:focus-visible{outline:2px solid var(--gold-light);outline-offset:2px}
+.bar.menu-abierto .bar-menu{border-color:var(--gold-light);color:var(--gold-light)}
+.bar.menu-abierto .bar-menu i:first-child{transform:translateY(3.5px) rotate(45deg)}
+.bar.menu-abierto .bar-menu i:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.bar-nav .nav-movil{display:none}
+@media(min-width:1040px){.bar-menu{display:none}}
+@media(max-width:1039.98px){
+  .bar.menu-abierto{background:var(--bg,#0a0a0a)}
+  .bar.menu-abierto .bar-nav{display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;margin:0;padding:.2rem clamp(.9rem,4vw,3.5rem) 1.1rem;background:var(--bg,#0a0a0a);border-bottom:1px solid var(--line);max-height:calc(100vh - 4.5rem);overflow-y:auto}
+  .bar.menu-abierto .bar-nav a,.bar.menu-abierto .bar-nav .nav-movil{display:block;padding:1rem 0;font-size:1.05rem;color:var(--paper);border-top:1px solid var(--line);white-space:normal}
+  .bar.menu-abierto .bar-nav a:first-child{border-top:0}
+  .bar.menu-abierto .bar-nav a[aria-current="page"]{color:var(--gold-light)}
+}
+@media(prefers-reduced-motion:reduce){.bar-menu i{transition:none}}
+
+/* ---- Enlace «Saltar al contenido» (solo aparece al llegar con el teclado) ---- */
+.saltar{position:fixed;left:.8rem;top:-4rem;z-index:500;padding:.7em 1.1em;border-radius:999px;background:var(--gold-light);color:#111;font-weight:700;font-size:.9rem}
+.saltar:focus{top:.8rem}
+
+/* ---- Índice de guías (/guias) y franja de guías de la portada ---- */
+.guias-lista{list-style:none;margin:2rem 0 0;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+.guias-lista li{display:flex;flex-direction:column;gap:.55rem;padding:1.3rem 1.35rem;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.025)}
+.guias-lista li>a{font-family:var(--font-display,inherit);font-size:1.16rem;line-height:1.3;color:var(--paper)}
+.guias-lista li>a:hover{color:var(--gold-light)}
+.guias-lista p{margin:0;color:var(--mist);font-size:.95rem;line-height:1.55}
+.guias-lista time{margin-top:auto;color:var(--mist-dim,#9B9B9B);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase}
+.guias-franja .wrap{padding-top:clamp(3rem,6vw,5rem);padding-bottom:clamp(3rem,6vw,5rem)}
+.guias-franja h2{font-size:clamp(1.7rem,3vw,2.4rem);color:#fff;max-width:24ch}
+.guias-franja .guias-mas{display:inline-block;margin-top:1.4rem;color:var(--gold-light);font-weight:600;border-bottom:1px solid rgba(217,192,138,.4)}
