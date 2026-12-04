@@ -28,7 +28,7 @@ Diseño y desarrollo de páginas web a medida para negocios: restaurantes, tiend
 
 ### Automatización de procesos con IA para pymes
 
-Automatización de procesos y desarrollo de soluciones de IA a medida para pymes y autónomos: agente que agenda citas 24/7 desde la web o WhatsApp, recepcionista telefónica con IA, generación de presupuestos y facturas, recordatorios y confirmaciones automáticas, seguimiento de clientes y cualquier tarea repetitiva que hoy se haga a mano. Caso real: una clínica con app de citas, asistente de WhatsApp y recepcionista telefónica de Anomalia, con un retorno estimado de unos 20.000 € el primer año solo en ahorro de personal de recepción (sin contar las citas que dejan de irse a la competencia) y cerca de 70.000 € en tres.
+Automatización de procesos y desarrollo de soluciones de IA a medida para pymes y autónomos: agente que agenda citas 24/7 desde la web o WhatsApp, recepcionista telefónica con IA, generación de presupuestos y facturas, recordatorios y confirmaciones automáticas, seguimiento de clientes y cualquier tarea repetitiva que hoy se haga a mano. Caso real: una clínica con app de citas, asistente de WhatsApp y recepcionista telefónica de Anomalia, con un retorno estimado de unos 20.000 € el primer año solo en ahorro de personal de recepción (sin contar las citas que dejan de irse a la competencia) y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años).
 
 - Plazo: Las automatizaciones se integran en paralelo a la web o justo después del lanzamiento.
 - Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
