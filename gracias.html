@@ -92,7 +92,7 @@
     var ids = (new URLSearchParams(location.search).get('i') || '').split(',');
     var vistos = {}, ul = document.querySelector('.gracias-lista');
     ids.forEach(function (i) {
-      var p = P[i]; if (!p || vistos[p[1]]) return; vistos[p[1]] = 1;
+      var p = Object.prototype.hasOwnProperty.call(P, i) && P[i]; if (!p || vistos[p[1]]) return; vistos[p[1]] = 1;
       var li = document.createElement('li'), a = document.createElement('a');
       a.href = p[1]; a.textContent = p[0]; li.appendChild(a); ul.appendChild(li);
     });
