@@ -161,7 +161,7 @@ No. Tú cuentas cómo funciona tu negocio y nosotros lo traducimos en una web qu
 
 **¿Qué es la automatización de procesos con IA para una pyme?**
 
-Es conseguir que las tareas que hoy se hacen a mano y siguen unas reglas (contestar mensajes y llamadas, dar citas, mandar recordatorios, preparar presupuestos, hacer seguimiento) las haga un sistema solo, y que la inteligencia artificial se encargue de la parte que antes necesitaba a una persona: entender lo que escribe o dice el cliente y responderle con sentido. Lo explicamos paso a paso, con cómo calcular si compensa, en la guía para automatizar procesos en una pyme con IA.
+Es conseguir que las tareas que hoy se hacen a mano y siguen unas reglas (contestar mensajes y llamadas, dar citas, mandar recordatorios, preparar presupuestos, hacer seguimiento) las haga un sistema solo, y que la inteligencia artificial se encargue de la parte que antes necesitaba a una persona: entender lo que escribe o dice el cliente y responderle con sentido. Más abajo tienes cómo calcular si te compensa.
 
 **¿Es complicado de mantener?**
 
@@ -178,6 +178,10 @@ Se trabaja con lo mínimo necesario, con accesos controlados y sin sacar informa
 **¿Qué pasa si la IA responde algo mal?**
 
 Se prueba con casos reales antes de ponerla delante de tus clientes, se le marcan límites claros y hay un control de lo que contesta. Cuando algo se sale de su terreno, deriva a una persona.
+
+**¿Lo monto yo o lo encargo?**
+
+Si es sencillo y no habla con clientes (pasar los datos de un formulario a una hoja de cálculo, avisar por correo cuando llega un pedido), herramientas como Zapier, Make o n8n se pueden configurar por tu cuenta: empieza por ahí. Cuando el sistema tiene que hablar con tus clientes (entender lo que piden, mirar tu agenda real, no inventarse huecos ni precios, saber cuándo pasar el caso a una persona), lo difícil son las reglas y las pruebas, y un fallo se nota delante del cliente. Eso conviene encargarlo a quien lo haya hecho antes y se quede para mantenerlo.
 
 **¿Y si se me ocurre algo que no habéis hecho nunca?**
 
@@ -230,30 +234,6 @@ Normalmente unos días desde que nos das tu información y los accesos a la agen
 **¿Qué pasa con los datos de las llamadas?**
 
 Se tratan según el RGPD: solo lo necesario para dar la cita o el recado, con accesos controlados, y te explicamos dónde se guarda cada dato y durante cuánto tiempo. Tu negocio sigue siendo el responsable del tratamiento, como con cualquier herramienta.
-
-**¿Qué es la automatización de procesos con IA?**
-
-Es usar un sistema que hace solo las tareas repetitivas de un negocio y usa inteligencia artificial para la parte que antes necesitaba a una persona: entender mensajes y llamadas y responder con sentido. Por ejemplo, un asistente que lee un WhatsApp, consulta la agenda y deja la cita puesta.
-
-**¿Qué proceso debería automatizar primero en mi pyme?**
-
-El que más dinero te cuesta hoy, no el más llamativo. En negocios que trabajan con cita suele ser la atención de mensajes y llamadas, porque cada una que no se contesta a tiempo es un cliente que reserva en otro sitio.
-
-**¿Cuánto cuesta automatizar procesos con IA?**
-
-Normalmente hay un coste de montaje y un mantenimiento mensual. Depende del volumen de conversaciones, de lo que tenga que hacer el sistema y de las herramientas a las que se conecte. Lo sensato es compararlo con lo que te cuesta hoy hacerlo a mano o no hacerlo, con la fórmula de esta guía.
-
-**¿Necesito cambiar mis herramientas?**
-
-Casi nunca. Lo normal es conectar el sistema a lo que ya usas: tu agenda, tu WhatsApp Business, tu número de teléfono y tu correo.
-
-**¿Cuánto se tarda en tenerlo funcionando?**
-
-Un proceso concreto, como un asistente que da citas por WhatsApp, puede estar funcionando en días si las reglas están claras. Lo que más tiempo lleva no es la tecnología, sino definir bien qué debe hacer y probarlo con casos reales.
-
-**¿Es legal usar IA para atender a mis clientes?**
-
-Sí, siempre que cumplas el RGPD con los datos y avises de que el cliente habla con una IA, como exige la normativa europea. Y conviene que una persona pueda tomar el relevo cuando haga falta.
 
 **¿Funciona con mi número de WhatsApp actual?**
 
@@ -335,6 +315,10 @@ Depende de cuántas llamadas y mensajes recibes, de cuántos profesionales y ser
 
 Es donde más se nota. Cuando una sola persona lo hace todo, cada llamada que entra mientras atiende a un paciente es una decisión entre dos personas. El sistema le quita el teléfono y el WhatsApp de encima para que se dedique a quien tiene delante.
 
+**¿Cuánto se tarda en tenerlo funcionando?**
+
+Normalmente unos días desde que nos das tu información y los accesos a la agenda. Antes de atender a tus pacientes se prueba con llamadas y conversaciones reales hasta que responde como quieres.
+
 **¿Qué app usar para reservar clases de pilates?**
 
 Hay dos caminos. Darte de alta en una plataforma de reservas, que es rápido, pero tus alumnos suelen usar la app de esa empresa y en algunas compartes escaparate con otros estudios. O tener una app hecha a medida con el nombre de tu estudio. Anomalia monta la segunda, a medida: reserva de plaza, pago y cancelación dentro.
@@ -365,7 +349,7 @@ Por lo que hace, no por dónde está: una web se juzga por los clientes que trae
 
 **¿Se puede automatizar con IA una pyme pequeña?**
 
-Sí, y suele ser donde más se nota. Se empieza por lo que hoy se hace a mano y se repite cada semana: contestar llamadas y WhatsApps, dar y recordar citas, hacer seguimiento de presupuestos. Te lo explicamos paso a paso en la guía para automatizar procesos en una pyme.
+Sí, y suele ser donde más se nota. Se empieza por lo que hoy se hace a mano y se repite cada semana: contestar llamadas y WhatsApps, dar y recordar citas, hacer seguimiento de presupuestos. Te explicamos cómo hacer la cuenta antes de empezar en automatización de procesos con IA.
 
 **¿Cuánto cuesta un chatbot de WhatsApp con IA?**
 
@@ -397,27 +381,27 @@ Normalmente un coste de montaje más un mantenimiento mensual, que dependen de c
 
 **¿Se pueden dar citas por WhatsApp en una clínica?**
 
-Sí. Se puede hacer a mano con WhatsApp Business, con recordatorios automáticos a partir de la agenda o con un asistente con inteligencia artificial que mantiene la conversación, mira la agenda real y deja la cita puesta. Lo que cambia entre una opción y otra es cuánto trabajo le queda a recepción y qué pasa fuera de horario.
+Sí. A mano con WhatsApp Business, con recordatorios automáticos a partir de la agenda o con un asistente con inteligencia artificial que mantiene la conversación, mira la agenda real y deja la cita puesta. Lo que cambia entre una opción y otra es cuánto trabajo le queda a recepción y qué pasa fuera de horario.
 
 **¿Puede la clínica escribir primero al paciente por WhatsApp?**
 
-Solo si el paciente ha aceptado recibir mensajes y usando una plantilla aprobada por WhatsApp (por ejemplo, el recordatorio del día antes). Responder a quien escribe a la clínica no necesita plantilla.
+Solo si el paciente te ha dado su número y ha aceptado recibir tus mensajes, y fuera de las 24 horas desde su último mensaje, con una plantilla aprobada por WhatsApp (por ejemplo, el recordatorio del día antes). Responder a quien te escribe dentro de ese plazo no necesita plantilla.
 
-**¿Tengo que cambiar el número de WhatsApp de la clínica?**
+**¿Se pueden enviar recordatorios de citas por WhatsApp gratis?**
 
-Normalmente no: el asistente trabaja en el WhatsApp Business que ya usa la clínica. Según cómo se monte, el número puede pasar a la plataforma para empresas de WhatsApp; pregunta a quien lo monte cómo queda y si tu equipo podrá seguir contestando a mano cuando quiera.
+A mano, sí: desde la aplicación de WhatsApp Business, que es gratis, y a pacientes que te hayan dado permiso. Automáticos, no del todo: cada recordatorio es un mensaje de plantilla y Meta cobra cada uno entregado, con un precio según el país.
 
-**¿Es seguro tratar datos de pacientes por WhatsApp?**
+**¿Se pueden mandar recordatorios de citas con WhatsApp Business?**
 
-Para dar una cita solo hacen falta nombre, teléfono y servicio, y eso se puede tratar cumpliendo el RGPD. Lo que no conviene es pedir ni guardar información clínica por este canal. Si un sistema externo gestiona el WhatsApp, debe firmar contigo el contrato de encargado del tratamiento.
+Con la aplicación, a mano. Para que salgan solos a partir de tu agenda, lo habitual es la plataforma para empresas de WhatsApp conectada a esa agenda, con plantillas aprobadas. Pregunta a quien te lo monte cómo queda tu número y si tu equipo podrá seguir contestando a mano.
 
-**¿Qué pasa si un paciente escribe algo urgente o médico?**
+**¿Cómo se confirman las citas por WhatsApp?**
 
-Un asistente bien montado no responde sobre nada clínico: toma los datos y avisa a una persona de tu equipo al momento. Y el mensaje de ausencia de la clínica debe decir siempre qué hacer si es urgente.
+Con un recordatorio el día antes que el paciente contesta con un toque: «Confirmo» o «Necesito cambiarla». Si no contesta, recepción lo ve con tiempo para llamarle o dar el hueco a otro paciente.
 
-**¿Cuánto cuesta un asistente de WhatsApp para una clínica?**
+**¿Hay alguna app para enviar recordatorios de citas por WhatsApp?**
 
-Suele tener un coste de montaje y un mantenimiento mensual, que dependen de cuántos mensajes recibes, de con cuántos profesionales agenda y de a qué agenda se conecta. Lo sensato es compararlo con lo que te cuestan hoy los mensajes que se contestan tarde o se quedan sin contestar.
+Sí: muchos programas de gestión de clínicas lo traen y hay herramientas que se conectan a tu agenda. Antes de elegir, pregunta si usan la plataforma oficial de WhatsApp con plantillas aprobadas, quién paga los mensajes de Meta y si el paciente puede contestar y cambiar la cita en la misma conversación.
 
 **¿Cuántas llamadas pierde una clínica normalmente?**
 
@@ -469,7 +453,7 @@ Lo que sumen el montaje, el mantenimiento mensual y los mensajes de Meta. Lo que
 
 **¿Cuánto cobra Meta por la API de WhatsApp Business?**
 
-Cobra cada mensaje de plantilla entregado, con un precio según la categoría y el país. Responder a quien te ha escrito en las últimas 24 horas es gratis. Las cifras en euros están en su página oficial de precios.
+Cobra cada mensaje de plantilla entregado, con un precio según la categoría y el país. Responder a quien te ha escrito en las últimas 24 horas es gratis hasta 1.000 mensajes al mes por número. Las cifras en euros están en su página oficial de precios.
 
 **¿Hay chatbots de WhatsApp gratis para empresas?**
 

@@ -30,6 +30,7 @@
     { "source": "/tarjeta", "destination": "/?utm_source=tarjeta&utm_medium=qr", "permanent": false },
     { "source": "/TARJETA", "destination": "/?utm_source=tarjeta&utm_medium=qr", "permanent": false },
     { "source": "/resena", "destination": "https://g.page/r/CckvvTctKv_zEBI/review", "permanent": false },
+    { "source": "/como-automatizar-procesos-pyme-ia", "destination": "/automatizacion-ia", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/index", "destination": "/", "permanent": true },
     { "source": "/(lib|handlers|scripts)/:path*", "destination": "/", "permanent": false },
