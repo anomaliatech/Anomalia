@@ -40,6 +40,12 @@ async function yaAvisado(clave, seg = DEDUP_SEG) {
   return false;
 }
 
+// Deshace yaAvisado() cuando el aviso no llegó a salir: así el reintento sí se envía.
+async function olvidarAviso(clave) {
+  recientes.delete(clave);
+  try { await comando([['DEL', clave]]); } catch { /* sin Redis: basta con la memoria */ }
+}
+
 function transcripcion(historial) {
   return historial
     .filter((m) => typeof m.content === 'string' && !m.content.startsWith(MARCA_LEAD) && !m.content.startsWith(MARCA_HUECOS))
@@ -67,4 +73,4 @@ async function leadPerdido({ sessionId, historial = [], motivo } = {}) {
   return { ok: true, enviado };
 }
 
-module.exports = { leadPerdido, leadDe, yaAvisado, MARCA_LEAD };
+module.exports = { leadPerdido, leadDe, yaAvisado, olvidarAviso, MARCA_LEAD };

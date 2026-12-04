@@ -21,6 +21,10 @@
      chat_iniciado        primer mensaje en el chat
      cita_creada          cita agendada            -> conversión principal
      llamada_solicitada   "prefiero que me llaméis" -> conversión principal
+     cuestionario_enviado cuestionario por pasos enviado -> conversión principal
+     cuestionario_inicio  primera opción marcada en el cuestionario
+     cuestionario_paso    pasa al paso N del cuestionario ({paso})
+     cuestionario_error   no se pudo enviar el cuestionario ({status})
      cita_al_calendario   pulsa "añadir a mi calendario"
      click_whatsapp       pulsa un enlace de WhatsApp
      click_telefono       pulsa un enlace tel:
@@ -170,12 +174,18 @@
     var e = { event: nombre };
     for (var k in (datos || {})) e[k] = datos[k];
     window.dataLayer.push(e);
+    // Vercel Web Analytics (sin cookies): eventos personalizados. Si el plan no los admite,
+    // se ignoran; la conversión del cuestionario se cuenta además como visita a /gracias.
+    if (window.va) window.va('event', { name: nombre, data: datos || {} });
     if (CFG.gtm || !hecho.gtag && !hecho.meta) return;
     var hayGoogle = hecho.gtag;
     if (nombre === 'cita_creada') {
       if (hayGoogle) gtag('event', 'generate_lead', { method: 'chat_ia_cita' });
       if (hecho.ads && CFG.adsCita) gtag('event', 'conversion', { send_to: CFG.ads + '/' + CFG.adsCita });
       if (window.fbq) window.fbq('track', 'Schedule');
+    } else if (nombre === 'cuestionario_enviado') {
+      if (hayGoogle) gtag('event', 'generate_lead', { method: 'cuestionario' });
+      if (window.fbq) window.fbq('track', 'Lead');
     } else if (nombre === 'llamada_solicitada') {
       if (hayGoogle) gtag('event', 'generate_lead', { method: 'chat_ia_llamada' });
       if (hecho.ads && CFG.adsLlamada) gtag('event', 'conversion', { send_to: CFG.ads + '/' + CFG.adsLlamada });

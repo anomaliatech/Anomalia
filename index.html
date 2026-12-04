@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="/fonts.css?v=f62dccec">
 <link rel="stylesheet" href="motion.css?v=d7c448dd">
 <link rel="stylesheet" href="agchat.css?v=a46aa960">
+<link rel="stylesheet" href="cuestionario.css?v=7bbf5ed9">
 <style>
 :root{
   --bg:#0A0A0A; --bg2:#151515;
@@ -405,6 +406,8 @@ p{text-wrap:pretty}
 .contact-direct a:hover{color:var(--gold-light)}
 .contact-direct svg{width:17px;height:17px;color:var(--gold-light)}
 .contact-direct .addr{color:var(--mist);font-size:.98rem}
+.contact-der{display:flex;flex-direction:column;gap:1rem}
+.contact-o{color:var(--mist);font-size:.98rem;margin:1rem 0 0}
 
 /* casos reales */
 .cases .z-eyebrow{margin-bottom:.9em}
@@ -717,7 +720,7 @@ body.locked{overflow:hidden}
     <div class="contact">
       <div>
         <h2>Cuéntanos sobre tu negocio.</h2>
-        <p class="lead">Sin compromiso. Cuéntale a nuestro asistente qué necesita tu negocio y deja tu cita agendada al momento, o pide que te llamemos.</p>
+        <p class="lead">Sin compromiso. Contesta cuatro preguntas y te contactamos nosotros, o cuéntale a nuestro asistente qué necesita tu negocio y deja tu cita agendada al momento.</p>
         <p class="lead">Hablas con Marcos, que es quien construye tu proyecto, no con un departamento de atención al cliente. Respondemos en menos de 24 h laborables.</p>
         <div class="contact-direct">
           <a href="mailto:contacto@anomalia.business"><svg viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="m2 4 6 5 6-5" stroke="currentColor" stroke-width="1.3"/></svg>contacto@anomalia.business</a>
@@ -727,7 +730,10 @@ body.locked{overflow:hidden}
         </div>
       </div>
 
-      <div>
+      <div class="contact-der">
+        <div id="empezar" data-cuestionario></div>
+        <noscript><p class="cq-noscript">Escríbenos a <a href="mailto:contacto@anomalia.business">contacto@anomalia.business</a>, llámanos al <a href="tel:+34601449173">+34 601 44 91 73</a> o escríbenos por <a href="https://wa.me/34601449173">WhatsApp</a>.</p></noscript>
+        <p class="contact-o">¿Prefieres hablarlo ya? Nuestro asistente te busca hueco al momento.</p>
         <div id="reservar" data-agchat data-agchat-demo data-agchat-titulo="Reserva tu cita gratis en un minuto" data-agchat-sugerencias="Quiero que mi negocio crezca|Quiero una página web|Se me escapan clientes|Quiero una auditoría"></div>
       </div>
     </div>
@@ -858,7 +864,7 @@ body.locked{overflow:hidden}
 </template>
 
 <template id="legal-privacidad">
-  <p class="lead">https://anomalia.business · Actualizada el 01/11/2026</p>
+  <p class="lead">https://anomalia.business · Actualizada el 04/12/2026</p>
   <p>Aquí te explicamos, sin rodeos, qué datos tuyos tratamos cuando usas esta web, para qué, con quién los compartimos y qué derechos tienes.</p>
   <h4>Quién es el responsable</h4>
   <p>Marcos Mompeán López (Anomalia), NIF 48764433V, Avenida de la Deportista Miriam Blasco 14, bloque 9, piso 6.º D, 03540 Alicante. Para cualquier cuestión sobre tus datos: <a href="mailto:contacto@anomalia.business">contacto@anomalia.business</a>.</p>
@@ -868,26 +874,29 @@ body.locked{overflow:hidden}
   <p>Lo usamos para: crear la cita en nuestra agenda, enviarte la confirmación y un recordatorio por correo (si nos diste el correo), avisarnos a nosotros de la cita o de tu petición de llamada, y atenderte en la cita. Si nos dejas tu teléfono pero la conversación se queda a medias, podemos ponernos en contacto contigo para ayudarte a cerrarla.</p>
   <p>Base legal: la gestión de tu solicitud y de la cita (medidas precontractuales a petición tuya, art. 6.1.b del RGPD). El contacto si la conversación quedó a medias se apoya en nuestro interés legítimo en atender a quien ya nos ha pedido cita (art. 6.1.f); puedes oponerte escribiéndonos.</p>
   <p>El chat no toma decisiones automatizadas con efectos jurídicos sobre ti: solo busca huecos y reserva lo que tú le pides. No lo uses para contarnos datos de salud ni otros datos especialmente sensibles.</p>
-  <h5>2. Correo, teléfono y WhatsApp</h5>
+  <h5>2. Cuestionario «Cuéntanos tu negocio»</h5>
+  <p>Si rellenas el cuestionario de la web, tratamos lo que marcas (tipo de negocio, qué quieres mejorar, cuántos sois y para cuándo) y tus datos de contacto: nombre y teléfono (obligatorios), cómo prefieres que te contactemos, y correo electrónico, nombre del negocio o web y comentario (opcionales; el correo es obligatorio si eliges que te escribamos). También guardamos la página desde la que lo envías y, si llegaste por un enlace con etiquetas de campaña, cuáles eran.</p>
+  <p>Lo usamos para avisarnos por correo de tu solicitud y ponernos en contacto contigo por la vía que elijas para hablar de lo que nos pides. No te enviamos correos automáticos ni te damos de alta en ninguna lista. Base legal: tu solicitud (medidas precontractuales a petición tuya, art. 6.1.b del RGPD).</p>
+  <h5>3. Correo, teléfono y WhatsApp</h5>
   <p>Si nos escribes o nos llamas, tratamos tus datos de contacto y lo que nos cuentes para responderte y, si lo pides, preparar una propuesta. Base legal: tu solicitud (art. 6.1.b). WhatsApp es un servicio de Meta con sus propias condiciones; el enlace de la web solo abre la aplicación.</p>
-  <h5>3. Clientes</h5>
+  <h5>4. Clientes</h5>
   <p>Si contratas con nosotros, tratamos los datos necesarios para prestar el servicio, facturar y cumplir las obligaciones fiscales y contables. Base legal: el contrato (art. 6.1.b) y las obligaciones legales (art. 6.1.c).</p>
-  <h5>4. Seguridad de la web</h5>
-  <p>Para evitar abusos del chat (por ejemplo, que un programa reserve citas sin parar) limitamos el número de conversaciones por dirección IP, y el servidor guarda registros técnicos de las peticiones. Base legal: nuestro interés legítimo en que la web funcione y sea segura (art. 6.1.f).</p>
-  <h5>5. Estadísticas de uso</h5>
+  <h5>5. Seguridad de la web</h5>
+  <p>Para evitar abusos del chat y del cuestionario (por ejemplo, que un programa reserve citas o envíe solicitudes sin parar) limitamos el número de conversaciones y de envíos por dirección IP, y el servidor guarda registros técnicos de las peticiones. Base legal: nuestro interés legítimo en que la web funcione y sea segura (art. 6.1.f).</p>
+  <h5>6. Estadísticas de uso</h5>
   <p>Solo si aceptas las cookies de analítica, Google Analytics nos da estadísticas de cómo se usa la web. Base legal: tu consentimiento (art. 6.1.a), que puedes retirar en «Configurar cookies». Lo explicamos en la Política de cookies.</p>
   <h4>Con quién compartimos tus datos</h4>
   <p>No vendemos ni cedemos tus datos a nadie. Para funcionar usamos proveedores que los tratan por nuestra cuenta y siguiendo nuestras instrucciones, como encargados del tratamiento:</p>
   <ul>
     <li><strong>OpenRouter, Inc.</strong> (Estados Unidos): recibe la conversación del chat para que un modelo de inteligencia artificial de Anthropic la entienda y responda. Tratamiento amparado en las cláusulas contractuales tipo de la Comisión Europea.</li>
     <li><strong>Google Ireland Limited</strong> (Irlanda): nuestra agenda (Google Calendar) y nuestro correo profesional (Google Workspace), donde quedan la cita, tus datos de contacto y los correos que nos envíes o te enviemos. Google LLC está adherida al Marco de Privacidad de Datos UE-EE. UU. Si aceptas las cookies de analítica, también Google Analytics.</li>
-    <li><strong>Resend, Inc.</strong> (Estados Unidos): envía los correos de confirmación y recordatorio de la cita. Adherida al Marco de Privacidad de Datos UE-EE. UU.</li>
+    <li><strong>Resend, Inc.</strong> (Estados Unidos): envía los correos de confirmación y recordatorio de la cita, y nos hace llegar el aviso de lo que envías en el cuestionario. Adherida al Marco de Privacidad de Datos UE-EE. UU.</li>
     <li><strong>Vercel, Inc.</strong> (Estados Unidos): aloja la web y ejecuta el chat; sus servidores guardan los registros técnicos. Adherida al Marco de Privacidad de Datos UE-EE. UU.</li>
   </ul>
   <p>Estos proveedores pueden tratar datos fuera del Espacio Económico Europeo. En todos los casos existe una garantía reconocida por el RGPD: la decisión de adecuación del Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo aprobadas por la Comisión Europea. Además, podremos comunicar datos a las Administraciones Públicas cuando la ley nos obligue.</p>
   <h4>Cuánto tiempo los guardamos</h4>
   <ul>
-    <li>Datos del chat y de las citas: mientras gestionamos tu solicitud. Si finalmente no trabajamos juntos, los eliminamos como máximo a los 12 meses de la última conversación.</li>
+    <li>Datos del chat, del cuestionario y de las citas: mientras gestionamos tu solicitud. Si finalmente no trabajamos juntos, los eliminamos como máximo a los 12 meses de la última conversación.</li>
     <li>Datos de clientes: mientras dure la relación y, después, el tiempo que exige la normativa fiscal y contable (en general, 5 o 6 años), bloqueados y solo para atender responsabilidades legales.</li>
     <li>Registros técnicos del servidor y límites por IP: unos días.</li>
     <li>Tu elección sobre las cookies: 12 meses.</li>
@@ -944,8 +953,9 @@ body.locked{overflow:hidden}
 
 <script src="motion.js?v=e3e13b90"></script>
 <script src="premium.js?v=09be56c9" defer></script>
-<script src="agchat.js?v=2b4eb053" defer></script>
-<script src="analitica.js?v=5c5e5414" defer></script>
+<script src="agchat.js?v=c5f31c99" defer></script>
+<script src="cuestionario.js?v=cc3d69f1" defer></script>
+<script src="analitica.js?v=b1df9a01" defer></script>
 <script>
 (function(){
   /* ---- barra: fondo más sólido al hacer scroll ---- */

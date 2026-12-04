@@ -53,7 +53,7 @@
     host.classList.add('agchat');
     host.setAttribute('aria-label', 'Asistente para reservar cita');
     host.innerHTML =
-      '<div class="agchat-head"><span class="dot" aria-hidden="true"></span><div><strong></strong><span>Asistente de Anomalia · sin formularios</span></div></div>' +
+      '<div class="agchat-head"><span class="dot" aria-hidden="true"></span><div><strong></strong><span>Asistente de Anomalia · 24/7</span></div></div>' +
       '<div class="agchat-log" aria-live="polite"></div>' +
       '<div class="agchat-sugs"></div>' +
       '<form class="agchat-bar" autocomplete="off"><input name="mensaje" maxlength="600" placeholder="Escribe aquí… p. ej. «quiero una web nueva»" aria-label="Escribe tu mensaje"><button type="submit" aria-label="Enviar mensaje">' + ICO_SEND + '</button></form>' +
@@ -194,10 +194,23 @@
       '<a class="agbar-wa" href="' + waUrl(principal.servicio) + '" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">' + ICO_WA + '</a>';
     document.body.appendChild(bar);
     document.body.classList.add('con-agbar');
+    var visibles = [];
     var chatVisible = false;
     function pintar() { bar.classList.toggle('show', window.scrollY > 320 && !chatVisible); }
+    // La barra se esconde mientras el chat o un cuestionario (cuestionario.js) están en
+    // pantalla: así no tapa su botón «Siguiente». Un estado por elemento observado.
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { chatVisible = es[0].isIntersecting; pintar(); }, { threshold: 0.25 }).observe(principal.host);
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var i = visibles.indexOf(e.target);
+          if (e.isIntersecting && i < 0) visibles.push(e.target);
+          if (!e.isIntersecting && i >= 0) visibles.splice(i, 1);
+        });
+        chatVisible = visibles.length > 0;
+        pintar();
+      }, { threshold: 0.25 });
+      io.observe(principal.host);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-cuestionario]'), function (q) { io.observe(q); });
     }
     addEventListener('scroll', pintar, { passive: true });
     pintar();

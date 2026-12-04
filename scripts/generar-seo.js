@@ -386,6 +386,7 @@ function llmsTxt(infos) {
   L.push('');
   L.push(`- Web: ${o.url}`);
   L.push(`- Reservar una primera cita gratuita (asistente con IA, 24/7): ${D}/#contacto`);
+  L.push(`- Contar tu caso en un minuto (cuestionario de cuatro preguntas): ${D}/empezar`);
   L.push(`- Email: ${o.email}`);
   L.push(`- Teléfono: ${o.telefonoHumano}`);
   L.push(`- WhatsApp: https://wa.me/${o.telefono.replace(/\D/g, '')}`);
@@ -535,7 +536,7 @@ for (const pag of sitio.paginas) {
   escribir(pag.archivo, html);
 }
 // Páginas fuera del sitemap que también cargan CSS/JS cacheados como inmutables.
-for (const extra of ['404.html']) {
+for (const extra of ['404.html', 'gracias.html']) {
   if (fs.existsSync(path.join(RAIZ, extra))) escribir(extra, sellarRecursos(inyectarRedes(leer(extra))));
 }
 // IndexNow (Bing, Yandex, Seznam…): la clave tiene que estar publicada en la raíz.

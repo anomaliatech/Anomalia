@@ -176,5 +176,107 @@ async function prueba(nombre, fn) {
     assert.strictEqual(r.code, 200); assert.ok(/s-maxage=3600/.test(r.headers['cache-control'])); assert.ok(r.body.servicios.length === 3);
   });
 
+  console.log('cuestionario por pasos');
+  // Cuenta las líneas [email:prueba] que escribe lib/email.js en MODO_PRUEBA.
+  async function correos(fn) {
+    const orig = console.log; const vistos = [];
+    console.log = (...a) => { const s = a.join(' '); if (s.startsWith('[email:prueba]')) vistos.push(s); else if (!s.startsWith('[registro]')) orig(...a); };
+    const errOrig = console.error; console.error = () => {};
+    const warnOrig = console.warn; console.warn = () => {};
+    try { await fn(); } finally { console.log = orig; console.error = errOrig; console.warn = warnOrig; }
+    return vistos;
+  }
+  const { OPCIONES } = req('lib/cuestionario');
+  const email = req('lib/email');
+  let tel = 600000100;
+  const base = () => ({ negocio: 'reformas', intereses: ['presupuestos', 'crm'], equipo: '2-5', plazo: 'ya', nombre: 'Ana Prueba', telefono: String(++tel), contacto: 'whatsapp', consentimiento: true, pagina: '/empezar', utm: { source: 'whatsapp', campaign: 'alto-ticket' }, ms: 45000 });
+
+  await prueba('validar: cuerpo válido -> ids y textos saneados', () => {
+    const v = validar.cuestionario({ ...base(), detalle: 'hola\u0000 qué tal', pagina: '/EMPEZAR?x=<b>', utm: { source: 'wa<script>' } });
+    assert.deepStrictEqual(v.intereses, ['presupuestos', 'crm']);
+    assert.strictEqual(v.detalle, 'hola qué tal'); assert.strictEqual(v.pagina, '/empezarxb'); assert.strictEqual(v.utm.source, 'wascript');
+  });
+  await prueba('validar: sin casilla, id desconocido, teléfono de 5 cifras, 4 intereses, correo sin email -> 400', () => {
+    const casos = [
+      [{ consentimiento: false }, /privacidad/], [{ consentimiento: 'true' }, /privacidad/],
+      [{ negocio: 'hackeo' }, /negocio/], [{ intereses: ['crm', '__proto__'] }, /mejorar/],
+      [{ telefono: '12345' }, /teléfono/], [{ intereses: ['crm', 'web', 'horas', 'resenas'] }, /mejorar/],
+      [{ contacto: 'correo' }, /correo/], [{ email: 'malo@' }, /correo/], [{ nombre: '  ' }, /nombre/], [{ plazo: 'ayer' }, /cuándo/],
+    ];
+    for (const [cambio, re] of casos) assert.throws(() => validar.cuestionario({ ...base(), ...cambio }), (e) => e.code === 400 && re.test(e.message), JSON.stringify(cambio));
+  });
+  await prueba('las ids del navegador (cuestionario.js) son las mismas que las del servidor', () => {
+    const js = require('fs').readFileSync(path.join(RAIZ, 'cuestionario.js'), 'utf8');
+    for (const [grupo, lista] of Object.entries(OPCIONES)) {
+      const m = js.match(new RegExp('\\b' + grupo + ':\\s*\\[([\\s\\S]*?)\\n\\s*\\]'));
+      assert.ok(m, 'grupo ' + grupo + ' en cuestionario.js');
+      const ids = [...m[1].matchAll(/\[\s*'([^']+)'/g)].map((x) => x[1]);
+      assert.deepStrictEqual(ids, Object.keys(lista), grupo);
+    }
+  });
+  await prueba('plantilla del aviso: todos los campos, wa.me con 34, solo etiquetas de la lista', () => {
+    const d = validar.cuestionario({ ...base(), telefono: '611 22 33 44', email: 'ana@x.com', empresa: 'Reformas Ana', detalle: 'Llevo los presupuestos en una libreta' });
+    const p = email.plantillaCuestionario(d);
+    assert.ok(/^Cuestionario web: Ana Prueba · Reformas y construcción · presupuestos, CRM$/.test(p.asunto), p.asunto);
+    for (const t of ['611 22 33 44', 'https://wa.me/34611223344', 'WhatsApp', 'ana@x.com', 'Reformas Ana', OPCIONES.intereses.presupuestos, OPCIONES.intereses.crm, '2 a 5', 'Cuanto antes', 'Llevo los presupuestos', '/crm-a-medida', '/empezar', 'utm_source=whatsapp', '24 h laborables']) {
+      assert.ok(p.texto.includes(t), 'falta «' + t + '» en el aviso');
+    }
+    assert.ok(!p.texto.includes(OPCIONES.intereses.web), 'no debe salir lo que no marcó');
+  });
+  await prueba('envío válido -> {ok:true} y UN aviso a contacto@ con el asunto «Cuestionario web: …»', async () => {
+    let r; const v = await correos(async () => { r = await ejecutar('cuestionario', validar.cuestionario(base())); });
+    assert.deepStrictEqual(r, { ok: true });
+    assert.strictEqual(v.length, 1, v.join('\n')); assert.ok(/para=contacto@anomalia\.business asunto="Cuestionario web: Ana Prueba/.test(v[0]), v[0]);
+  });
+  await prueba('trampa rellena o envío en menos de 3 s -> {ok:true} y NINGÚN aviso', async () => {
+    const v = await correos(async () => {
+      assert.deepStrictEqual(await ejecutar('cuestionario', validar.cuestionario({ ...base(), web: 'https://spam.example' })), { ok: true });
+      assert.deepStrictEqual(await ejecutar('cuestionario', validar.cuestionario({ ...base(), ms: 1200 })), { ok: true });
+    });
+    assert.strictEqual(v.length, 0, v.join('\n'));
+  });
+  await prueba('el mismo teléfono dos veces seguidas -> un solo aviso', async () => {
+    const d = base();
+    const v = await correos(async () => { await ejecutar('cuestionario', validar.cuestionario(d)); await ejecutar('cuestionario', validar.cuestionario(d)); });
+    assert.strictEqual(v.length, 1, v.join('\n'));
+  });
+  await prueba('el correo falla -> 503 sin «recibido»; el reintento del mismo teléfono sí envía', async () => {
+    const d = base();
+    process.env.MODO_PRUEBA = 'no'; const clave = process.env.RESEND_API_KEY; delete process.env.RESEND_API_KEY;
+    try {
+      await correos(() => assert.rejects(ejecutar('cuestionario', validar.cuestionario(d)), (e) => e.code === 503 && /WhatsApp/.test(e.message)));
+    } finally { process.env.MODO_PRUEBA = 'si'; if (clave) process.env.RESEND_API_KEY = clave; }
+    const v = await correos(async () => { assert.deepStrictEqual(await ejecutar('cuestionario', validar.cuestionario(d)), { ok: true }); });
+    assert.strictEqual(v.length, 1, 'el reintento tiene que enviar: ' + v.join('\n'));
+  });
+  await prueba('Resend lanza un error (p. ej. tiempo agotado) -> 503, no 500; el reintento envía', async () => {
+    const d = base(); const orig = email.enviar; let veces = 0;
+    email.enviar = async (x) => { veces++; if (veces === 1) throw new Error('The operation was aborted due to timeout'); return orig(x); };
+    try {
+      await correos(() => assert.rejects(ejecutar('cuestionario', validar.cuestionario(d)), (e) => e.code === 503));
+      const v = await correos(async () => { assert.deepStrictEqual(await ejecutar('cuestionario', validar.cuestionario(d)), { ok: true }); });
+      assert.strictEqual(v.length, 1, 'reintento: ' + v.join('\n'));
+    } finally { email.enviar = orig; }
+  });
+  await prueba('nombre con saltos de línea -> una sola línea (no rompe el asunto)', () => {
+    const v = validar.cuestionario({ ...base(), nombre: 'Ana\r\nBcc: x@y.z', empresa: 'A\nB', negocio: 'otro', negocioOtro: 'X\nY' });
+    assert.ok(!/[\r\n]/.test(v.nombre + v.empresa + v.negocioOtro), JSON.stringify(v));
+  });
+  const cuestHttp = manejarRuta('cuestionario');
+  const pide = (ip, body, extra = {}) => { const r = res(); return cuestHttp({ method: 'POST', headers: { origin: 'https://anomalia.business', 'x-real-ip': ip, ...extra }, body }, r).then(() => r); };
+  await prueba('HTTP: GET -> 405; Origin ajeno -> 403; sin casilla -> 400 con mensaje; válido -> 200 no-store', async () => {
+    const g = res(); await cuestHttp({ method: 'GET', headers: {} }, g); assert.strictEqual(g.code, 405);
+    assert.strictEqual((await pide('7.0.0.1', base(), { origin: 'https://malo.example' })).code, 403);
+    const sin = await pide('7.0.0.2', { ...base(), consentimiento: false }); assert.strictEqual(sin.code, 400); assert.ok(/privacidad/.test(sin.body.error));
+    let ok200; await correos(async () => { ok200 = await pide('7.0.0.3', base()); });
+    assert.strictEqual(ok200.code, 200, JSON.stringify(ok200.body)); assert.strictEqual(ok200.headers['cache-control'], 'no-store');
+  });
+  await prueba('HTTP: el 9.º envío de la misma IP en una hora -> 429 con retry-after', async () => {
+    const codigos = [];
+    await correos(async () => { for (let i = 0; i < 9; i++) codigos.push((await pide('7.0.0.9', base())).code); });
+    assert.deepStrictEqual(codigos, [200, 200, 200, 200, 200, 200, 200, 200, 429]);
+    const r = await pide('7.0.0.9', base()); assert.ok(r.headers['retry-after']);
+  });
+
   console.log(`\n${ok} pruebas correctas${process.exitCode ? ', CON FALLOS' : ''}`);
 })();
