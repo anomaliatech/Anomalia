@@ -69,12 +69,13 @@
 .cq-ops-intereses{grid-template-columns:minmax(0,1fr)}
 .cq-ops-intereses .cq-op-auditoria{grid-column:1/-1;border-style:dashed;margin-top:.35rem}
 @container (min-width:34rem){.cq-ops-intereses{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Paso 3: pastillas, sin icono ni marca */
+/* Pasos 3 y 4: pastillas, sin icono ni marca */
 .cq-ops-4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @container (min-width:30rem){.cq-ops-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cq-ops-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cq-ops-3 .cq-op,.cq-ops-4 .cq-op{justify-content:center;text-align:center;padding:.55rem .6rem;border-radius:999px}
-.cq-ops-3 .cq-txt,.cq-ops-4 .cq-txt{flex:0 1 auto}
+.cq-ops-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cq-ops-2 .cq-op,.cq-ops-3 .cq-op,.cq-ops-4 .cq-op{justify-content:center;text-align:center;padding:.55rem .6rem;border-radius:999px}
+.cq-ops-2 .cq-txt,.cq-ops-3 .cq-txt,.cq-ops-4 .cq-txt{flex:0 1 auto}
 /* Paso 4: la ficha de la llamada */
 .cq-ficha{border:1px solid rgba(217,192,138,.35);border-radius:16px;padding:.85rem .9rem .9rem;margin:0 0 1.15rem;background:radial-gradient(90% 120% at 0 0,rgba(198,161,91,.12),transparent 55%),rgba(255,255,255,.015)}
 .cq-ficha-t{margin:0 0 .45rem;font-size:.95rem;font-weight:700;line-height:1.35;color:var(--paper,#FDFDFC)}
@@ -86,7 +87,7 @@
 .cq-chips{display:flex;flex-wrap:wrap;gap:8px}
 .cq-chip{min-height:32px;padding:.3rem .7rem;border:1px solid rgba(217,192,138,.3);border-radius:999px;background:rgba(198,161,91,.07);color:var(--paper,#FDFDFC);font:inherit;font-size:.78rem;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;transition:border-color .2s,color .2s}
 .cq-chip:hover{border-color:var(--gold-light,#D9C08A);color:#fff}
-.cq-chip:focus-visible,.cq-llamar:focus-visible,.cq-atras:focus-visible{outline:2px solid var(--gold-light,#D9C08A);outline-offset:2px}
+.cq-chip:focus-visible,.cq-atras:focus-visible{outline:2px solid var(--gold-light,#D9C08A);outline-offset:2px}
 /* Campos */
 .cq-campo{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem}
 .cq-campo label{font-size:.92rem;font-weight:600;color:var(--mist,#C2C2C2)}
@@ -95,9 +96,6 @@
 .cq input:focus{outline:none;border-color:var(--gold-light,#D9C08A);box-shadow:0 0 0 3px rgba(198,161,91,.18)}
 .cq [aria-invalid=true]{border-color:#E07A6A!important}
 .cq-otro{margin-top:.8rem}
-.cq-llamar{display:inline-flex;align-items:center;gap:.3rem;min-height:44px;margin:-.45rem 0 .35rem;padding:0;background:none;border:0;font:inherit;font-size:.9rem;font-weight:600;color:var(--gold-light,#D9C08A);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
-.cq-chev{width:16px;height:16px}
-.cq-llamar[aria-expanded=true] .cq-chev{transform:rotate(180deg)}
 .cq-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .cq-casilla{display:flex;gap:.65rem;align-items:flex-start;font-size:.95rem;line-height:1.45;cursor:pointer;margin:.2rem 0 .5rem}
 .cq-casilla input{width:22px;height:22px;flex-shrink:0;margin:.05rem 0 0;accent-color:var(--gold,#C6A15B)}
@@ -129,7 +127,6 @@
   .cq-step[data-paso="4"]:not([hidden]) .cq-chip{animation:cq-chip .3s var(--ease,cubic-bezier(.16,1,.3,1)) both;animation-delay:calc(var(--i,0) * 40ms)}
   .cq-step[data-paso="4"]:not([hidden]) .cq-lleva path{animation:cq-traza .42s var(--ease,cubic-bezier(.16,1,.3,1)) .12s both}
   .cq-step[data-paso="4"]:not([hidden]) .cq-lleva li+li path{animation-delay:.24s}
-  .cq-chev{transition:transform .2s var(--ease,cubic-bezier(.16,1,.3,1))}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
   .cq-op:not(.cq-off):hover{transform:translateY(-2px)}

@@ -1,6 +1,6 @@
 /* Cuestionario por pasos de Anomalia (componente compartido). Se monta solo en cada
    <div data-cuestionario>. Cuatro pasos: negocio, qué quiere mejorar, tamaño y plazo,
-   y la llamada de diagnóstico (solo el correo; el teléfono, si lo quiere dejar).
+   y la llamada de diagnóstico (el correo o el teléfono, el que prefiera).
    Envía a /api/cuestionario y, si sale bien, lleva a /gracias.
    Atributos opcionales: data-cuestionario-titulo (nombre del formulario para lectores de
    pantalla), data-cuestionario-interes (id de interés que llega marcado, p. ej. "crm").
@@ -173,19 +173,21 @@
             '<p class="cq-ficha-s">La preparamos con esto:</p>' +
             '<div class="cq-chips"></div>' +
           '</div>' +
-          '<div class="cq-campo"><label for="' + P + 'email">¿A qué correo te escribimos para fijar la hora?</label><input id="' + P + 'email" name="email" type="email" inputmode="email" maxlength="120" autocomplete="email" required></div>' +
-          '<button type="button" class="cq-llamar" aria-expanded="false" aria-controls="' + P + 'telcampo">Prefiero que me llaméis' + SVG + ' class="cq-chev"><path d="M6 9l6 6 6-6"/></svg></button>' +
-          '<div class="cq-campo cq-telcampo" id="' + P + 'telcampo" hidden><label for="' + P + 'tel">Teléfono <span class="cq-opc">(opcional)</span></label><input id="' + P + 'tel" name="telefono" type="tel" maxlength="30" autocomplete="tel" inputmode="tel"></div>' +
+          '<fieldset class="cq-grupo cq-via"><legend class="cq-sub">¿Cómo prefieres que te contactemos?</legend><div class="cq-ops cq-ops-2">' +
+            '<label class="cq-op"><input type="radio" name="via" value="correo" checked><span class="cq-txt">Por correo</span></label>' +
+            '<label class="cq-op"><input type="radio" name="via" value="telefono"><span class="cq-txt">Por teléfono</span></label></div></fieldset>' +
+          '<div class="cq-campo cq-mailcampo"><label for="' + P + 'email">¿A qué correo te escribimos para fijar la hora?</label><input id="' + P + 'email" name="email" type="email" inputmode="email" maxlength="120" autocomplete="email" required></div>' +
+          '<div class="cq-campo cq-telcampo" hidden><label for="' + P + 'tel">¿A qué número te llamamos o te escribimos por WhatsApp?</label><input id="' + P + 'tel" name="telefono" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" required></div>' +
           '<div class="cq-hp" aria-hidden="true"><label for="' + P + 'web">Deja este campo vacío</label><input id="' + P + 'web" name="web" type="text" tabindex="-1" autocomplete="off"></div>' +
           '<label class="cq-casilla"><input type="checkbox" name="consentimiento" required><span>He leído la <a href="/#legal-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>' +
-          '<p class="cq-legal">Responsable: Marcos Mompeán López (Anomalia). Para qué: escribirte para fijar la llamada de diagnóstico y hacerla, por teléfono o por videollamada. Base legal: tu solicitud. Tus derechos: acceso, rectificación, supresión y los demás, en contacto@anomalia.business.</p>' +
+          '<p class="cq-legal">Responsable: Marcos Mompeán López (Anomalia). Para qué: contactarte por la vía que elijas, fijar contigo la llamada de diagnóstico y hacerla, por teléfono o por videollamada. Base legal: tu solicitud. Tus derechos: acceso, rectificación, supresión y los demás, en contacto@anomalia.business.</p>' +
         '</div>' +
         '<div class="cq-error" role="alert"></div>' +
         '<div class="cq-nav">' +
           '<button type="button" class="cq-atras" hidden>Atrás</button>' +
           '<button type="submit" class="btn-gold cq-sig">Siguiente</button>' +
         '</div>' +
-        '<p class="cq-pie" hidden>Te escribimos en menos de 24 h laborables para fijar la hora. Sin compromiso.</p>' +
+        '<p class="cq-pie" hidden></p>' +
       '</form>';
 
     var form = host.querySelector('form');
@@ -204,12 +206,20 @@
     var pie = form.querySelector('.cq-pie');
     var otro = form.querySelector('.cq-otro');
     var chips = form.querySelector('.cq-chips');
-    var llamar = form.querySelector('.cq-llamar');
+    var mailcampo = form.querySelector('.cq-mailcampo');
     var telcampo = form.querySelector('.cq-telcampo');
 
     function valor(nom) { var el = form.querySelector('input[name="' + nom + '"]:checked'); return el ? el.value : ''; }
     function marcados(nom) { return Array.prototype.map.call(form.querySelectorAll('input[name="' + nom + '"]:checked'), function (x) { return x.value; }); }
     function campo(nom) { return form.elements[nom]; }
+    // Vía de contacto: un solo campo a la vista, el de la pastilla elegida.
+    function porTel() { return valor('via') === 'telefono'; }
+    function mostrarVia() {
+      var t = porTel();
+      mailcampo.hidden = t;
+      telcampo.hidden = !t;
+      pie.textContent = 'Te ' + (t ? 'llamamos o te escribimos por WhatsApp' : 'escribimos') + ' en menos de 24 h laborables para fijar la hora. Sin compromiso.';
+    }
 
     // Estado de cada tarjeta también con clases (para navegadores sin :has()).
     function sincroniza() {
@@ -232,6 +242,7 @@
     marca('intereses', q.get('interes'));
     marca('negocio', q.get('negocio'));
     sincroniza();
+    mostrarVia();
 
     function limpiarErrores() {
       err.textContent = '';
@@ -257,12 +268,10 @@
         if (!valor('plazo')) return fallo(form.querySelector('input[name="plazo"]'), 'Dinos para cuándo lo necesitas.');
       }
       if (p === 4) {
-        var em = campo('email').value.trim();
-        if (!em) return fallo(campo('email'), 'Déjanos tu correo para escribirte.');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return fallo(campo('email'), 'Revisa el correo: no parece válido.');
-        var tel = campo('telefono').value.trim();
-        var dig = tel.replace(/\D/g, '');
-        if (!telcampo.hidden && tel && (dig.length < 9 || dig.length > 15)) return fallo(campo('telefono'), 'Revisa el teléfono: tiene que tener entre 9 y 15 cifras.');
+        var t = porTel(), c = campo(t ? 'telefono' : 'email'), v = c.value.trim(), dig = v.replace(/\D/g, '');
+        if (!v) return fallo(c, t ? 'Déjanos tu teléfono para llamarte.' : 'Déjanos tu correo para escribirte.');
+        if (t && (dig.length < 9 || dig.length > 15)) return fallo(c, 'Revisa el teléfono: tiene que tener entre 9 y 15 cifras.');
+        if (!t && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fallo(c, 'Revisa el correo: no parece válido.');
         if (!campo('consentimiento').checked) return fallo(campo('consentimiento'), 'Marca la casilla de privacidad para poder enviarlo.');
       }
       return true;
@@ -322,12 +331,14 @@
       sig.disabled = true;
       sig.textContent = 'Enviando…';
       var intereses = marcados('intereses');
+      var t = porTel();
       var utm = {};
       ['source', 'medium', 'campaign', 'content'].forEach(function (k) { var v = q.get('utm_' + k); if (v) utm[k] = v; });
       var cuerpo = {
         negocio: valor('negocio'), negocioOtro: campo('negocioOtro').value.trim(), intereses: intereses,
         equipo: valor('equipo'), plazo: valor('plazo'),
-        email: campo('email').value.trim(), telefono: telcampo.hidden ? '' : campo('telefono').value.trim(),
+        // Solo viaja el dato de la vía elegida, aunque el otro campo tenga algo.
+        email: t ? '' : campo('email').value.trim(), telefono: t ? campo('telefono').value.trim() : '',
         consentimiento: campo('consentimiento').checked, pagina: location.pathname, utm: utm,
         web: campo('web').value, ms: Date.now() - t0
       };
@@ -335,11 +346,11 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._status = r.status; return d; }); })
         .then(function (d) {
           if (d._status === 200 && d.ok) {
-            evento('cuestionario_enviado', { negocio: cuerpo.negocio, intereses: intereses.join(','), pagina: cuerpo.pagina });
+            evento('cuestionario_enviado', { negocio: cuerpo.negocio, intereses: intereses.join(','), pagina: cuerpo.pagina, via: t ? 'telefono' : 'correo' });
             sig.textContent = 'Enviado';
             // Un margen corto para que la medición salga antes de cambiar de página
             // (la conversión que cuenta de verdad es la visita a /gracias).
-            setTimeout(function () { location.assign('/gracias?i=' + encodeURIComponent(intereses.join(','))); }, 300);
+            setTimeout(function () { location.assign('/gracias?i=' + encodeURIComponent(intereses.join(',')) + (t ? '&v=tel' : '')); }, 300);
             return;
           }
           error(d._status, d.error, cuerpo);
@@ -357,7 +368,7 @@
       var tipo = c.negocio === 'otro' ? c.negocioOtro : etiqueta('negocio', c.negocio);
       var resumen = 'Hola. He intentado enviar el cuestionario de la web y no ha salido. ' + (tipo ? 'Tengo un negocio de ' + minus(tipo) : 'Tengo un negocio') +
         ' y quiero mejorar: ' + c.intereses.map(function (i) { return minus(etiqueta('intereses', i)); }).join('; ') +
-        '. Me gustaría pedir la llamada de diagnóstico. Mi correo: ' + c.email + '.' + (c.telefono ? ' Mi teléfono: ' + c.telefono + '.' : '');
+        '. Me gustaría pedir la llamada de diagnóstico.' + (c.email ? ' Mi correo: ' + c.email + '.' : '') + (c.telefono ? ' Mi teléfono: ' + c.telefono + '.' : '');
       err.textContent = '';
       var p = document.createElement('span');
       p.textContent = (status === 400 && msg ? msg : 'No hemos podido enviarlo ahora mismo.') + ' ';
@@ -368,7 +379,7 @@
       err.appendChild(p);
       if (status !== 400) err.appendChild(a);
       if (status === 400) {
-        var cual = /privacidad/.test(msg) ? campo('consentimiento') : /correo/i.test(msg) ? campo('email') : /tel/i.test(msg) ? campo('telefono') : null;
+        var cual = /privacidad/.test(msg) ? campo('consentimiento') : /correo|tel/i.test(msg) ? campo(porTel() ? 'telefono' : 'email') : null;
         if (cual) { cual.setAttribute('aria-invalid', 'true'); cual.focus(); }
       } else { a.focus(); }
     }
@@ -379,16 +390,6 @@
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); avanza(); });
     atras.addEventListener('click', function () { if (paso > 1) ir(paso - 1); });
-
-    // «Prefiero que me llaméis» despliega el teléfono (opcional); al cerrarlo se borra.
-    llamar.addEventListener('click', function () {
-      var abre = llamar.getAttribute('aria-expanded') !== 'true';
-      llamar.setAttribute('aria-expanded', String(abre));
-      telcampo.hidden = !abre;
-      var tel = campo('telefono');
-      if (abre) tel.focus();
-      else { tel.value = ''; tel.removeAttribute('aria-invalid'); }
-    });
 
     // Intro sobre una opción avanza (con teclado no se salta de paso al moverse con las flechas).
     form.addEventListener('keydown', function (e) {
@@ -402,6 +403,8 @@
       if (!iniciado) { iniciado = true; evento('cuestionario_inicio', { pagina: location.pathname }); }
       if (t.closest('.cq-op')) sincroniza();
       if (t.closest('.cq-ops')) limpiarErrores();
+      // Al cambiar de pastilla no se borra lo escrito ni se mueve el foco (las flechas siguen en el grupo).
+      if (t.name === 'via') mostrarVia();
     });
     // En los campos, el aviso se quita al escribir (no al salir del campo): así el botón
     // no se mueve entre que se pulsa y se suelta, y el toque no se pierde.

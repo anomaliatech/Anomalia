@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="/motion.css?v=d7c448dd">
 <link rel="stylesheet" href="/servicios.css?v=bb41657d">
 <link rel="stylesheet" href="/agchat.css?v=a46aa960">
-<link rel="stylesheet" href="/cuestionario.css?v=22e182f9">
+<link rel="stylesheet" href="/cuestionario.css?v=1e221b25">
 <link rel="stylesheet" href="/premium.css?v=a0b18ac0">
 <noscript><style>.mk-reveal,.mk-unveil,.mk-statement{opacity:1!important;transform:none!important;clip-path:none!important}.mk-split .mk-w>span{transform:none!important}</style></noscript>
 </head>
@@ -82,7 +82,7 @@
           </div>
         </div>
         <div class="hero-chat" id="reservar">
-          <div data-agchat data-agchat-titulo="¿Elegimos la hora ya?" data-agchat-saludo="Hola, soy el asistente de Anomalia. Ya tenemos lo que nos has contado y te escribimos para fijar la llamada. Si no quieres esperar, te busco ahora un hueco para hablar." data-agchat-sugerencias="Sí, búscame un hueco|Prefiero que me llaméis"></div>
+          <div data-agchat data-agchat-titulo="¿Elegimos la hora ya?" data-agchat-saludo="Hola, soy el asistente de Anomalia. Ya tenemos lo que nos has contado y te contactamos para fijar la llamada. Si no quieres esperar, te busco ahora un hueco para hablar." data-agchat-sugerencias="Sí, búscame un hueco|Prefiero que me llaméis"></div>
         </div>
       </div>
     </div>
@@ -90,7 +90,14 @@
   <script>
   (function () {
     var P = { escapan: ['Asistente de WhatsApp con IA', '/asistente-whatsapp-ia'], presupuestos: ['CRM a medida', '/crm-a-medida'], crm: ['CRM a medida', '/crm-a-medida'], web: ['Páginas web', '/paginas-web'], horas: ['Automatización e IA', '/automatizacion-ia'], resenas: ['Automatización e IA', '/automatizacion-ia'], auditoria: ['Auditoría de negocio', '/auditoria-negocio'] };
-    var ids = (new URLSearchParams(location.search).get('i') || '').split(',');
+    var q = new URLSearchParams(location.search), ids = (q.get('i') || '').split(',');
+    // Si eligió el teléfono, los textos hablan de llamada o WhatsApp (sin ?v=tel, como siempre).
+    if (q.get('v') === 'tel') {
+      document.querySelector('.hero h1 em').textContent = 'Te contactamos';
+      document.querySelector('.hero .lead').textContent = 'Te llamamos o te escribimos por WhatsApp para fijar la hora de tu llamada de diagnóstico: 30 minutos en los que te decimos las 3 cosas que cambiaríamos primero en tu negocio y por dónde empezar. La preparamos nosotros, los mismos que haríamos tu proyecto.';
+      document.querySelector('.gracias-desde').textContent = 'Te llamamos o te escribimos desde el 601 44 91 73.';
+      document.querySelector('[data-agchat]').setAttribute('data-agchat-sugerencias', 'Sí, búscame un hueco');
+    }
     var vistos = {}, ul = document.querySelector('.gracias-lista');
     ids.forEach(function (i) {
       var p = Object.prototype.hasOwnProperty.call(P, i) && P[i]; if (!p || vistos[p[1]]) return; vistos[p[1]] = 1;
