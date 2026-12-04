@@ -285,7 +285,7 @@ Ese es el siguiente paso natural: la recepcionista telefónica con IA trabaja so
 
 **¿Cuánto cuesta un CRM a medida?**
 
-Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar. Los ajustes cuando tu negocio cambia entran en esa cuota.
+Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar. Los ajustes cuando tu negocio cambia entran en esa cuota. De qué depende ese precio y lo que publican quienes los desarrollan lo tienes en nuestra guía sobre cuánto cuesta un CRM a medida.
 
 **¿Se puede conectar el CRM con WhatsApp?**
 
@@ -301,7 +301,7 @@ Una hoja de cálculo sirve para empezar. Se queda corta cuando son varias person
 
 **¿Sirve un CRM para una empresa de reformas?**
 
-Sí. En reformas, piscinas o placas solares cada trabajo es grande y el presupuesto tarda en cerrarse: tener cada presupuesto a la vista, con su estado y la fecha en que toca volver a llamar, evita que se enfríen por olvido.
+Sí. En reformas, piscinas o placas solares cada trabajo es grande y el presupuesto tarda en cerrarse: tener cada presupuesto a la vista, con su estado y la fecha en que toca volver a llamar, evita que se enfríen por olvido. Cómo hacer ese seguimiento lo contamos en nuestra guía de seguimiento de presupuestos.
 
 **¿Hay CRM para autónomos?**
 

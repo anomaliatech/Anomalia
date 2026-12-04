@@ -1587,7 +1587,7 @@ Preguntas frecuentes
 ## Lo que se suele preguntar.
 
 **¿Cuánto cuesta un CRM a medida?**
-Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar. Los ajustes cuando tu negocio cambia entran en esa cuota.
+Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar. Los ajustes cuando tu negocio cambia entran en esa cuota. De qué depende ese precio y lo que publican quienes los desarrollan lo tienes en nuestra guía sobre cuánto cuesta un CRM a medida.
 
 **¿Se puede conectar el CRM con WhatsApp?**
 Sí. El CRM se conecta con nuestro asistente de WhatsApp con IA y con la recepcionista telefónica. En la primera cita vemos qué necesitas que haga esa conexión en tu negocio.
@@ -1599,7 +1599,7 @@ Es el programa donde un negocio lleva sus clientes y sus ventas: quién es cada 
 Una hoja de cálculo sirve para empezar. Se queda corta cuando son varias personas tocándola, cuando hay que acordarse de volver a llamar a alguien o cuando quieres ver de un vistazo cómo va el mes. Ahí es donde un CRM hecho para tu negocio compensa.
 
 **¿Sirve un CRM para una empresa de reformas?**
-Sí. En reformas, piscinas o placas solares cada trabajo es grande y el presupuesto tarda en cerrarse: tener cada presupuesto a la vista, con su estado y la fecha en que toca volver a llamar, evita que se enfríen por olvido.
+Sí. En reformas, piscinas o placas solares cada trabajo es grande y el presupuesto tarda en cerrarse: tener cada presupuesto a la vista, con su estado y la fecha en que toca volver a llamar, evita que se enfríen por olvido. Cómo hacer ese seguimiento lo contamos en nuestra guía de seguimiento de presupuestos.
 
 **¿Hay CRM para autónomos?**
 Sí. Al hacerse a medida, lleva solo lo que necesitas: si trabajas solo, no cargas con pantallas pensadas para una empresa de cien personas.
@@ -3393,7 +3393,7 @@ Lo que cuesta el CRM en un año, menos lo que ya pagas, entre lo que te deja un 
 
 ### Cuenta los presupuestos que hoy se enfrían
 
-Durante un mes, apunta cada presupuesto que mandas, si volviste a llamar y en qué acabó. Si con esa lista delante rescatar esos trabajos te parece realista, compensa. Si no, no lo montes.
+Durante un mes, apunta cada presupuesto que mandas, si volviste a llamar y en qué acabó (en la guía de seguimiento de presupuestos tienes cómo llevar esa lista). Si con esa lista delante rescatar esos trabajos te parece realista, compensa. Si no, no lo montes.
 
 ## Lo que tienes que preguntar antes de firmar.
 
@@ -3569,7 +3569,7 @@ Con cinco presupuestos abiertos, una libreta o una hoja de cálculo bastan. Con 
 
 No es un problema de ganas. Es un problema de sistema. Hace falta ver cada presupuesto con su estado (enviado, dudas resueltas, alternativa enviada, aparcado, firmado) y que el aviso salga solo el día que toca.
 
-Eso es lo que hace un CRM a medida: te enseña cada presupuesto, en qué punto está y a quién toca llamar hoy. El que hacemos en Anomalia se conecta con el asistente de WhatsApp con IA, que contesta al cliente que escribe con dudas, y con la recepcionista telefónica, que coge la llamada cuando tú estás en la obra. Lo que no hace es llamar por ti: la llamada del día 2 o 3 sigue siendo tuya.
+Eso es lo que hace un CRM a medida: te enseña cada presupuesto, en qué punto está y a quién toca llamar hoy. El que hacemos en Anomalia se conecta con el asistente de WhatsApp con IA, que contesta al cliente que escribe con dudas, y con la recepcionista telefónica, que coge la llamada cuando tú estás en la obra. Lo que no hace es llamar por ti: la llamada del día 2 o 3 sigue siendo tuya. Si te preguntas lo que cuesta, lo explicamos en cuánto cuesta un CRM a medida.
 
 Si quieres ver qué otras tareas de tu negocio compensa automatizar, tienes el método en cómo automatizar procesos en una pyme con IA. Y si prefieres que hagamos la cuenta contigo, responde cuatro preguntas y preparamos una llamada de diagnóstico de 30 minutos con lo que marques.
 
