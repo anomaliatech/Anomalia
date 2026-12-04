@@ -188,22 +188,34 @@ async function prueba(nombre, fn) {
   }
   const { OPCIONES } = req('lib/cuestionario');
   const email = req('lib/email');
-  let tel = 600000100;
-  const base = () => ({ negocio: 'reformas', intereses: ['presupuestos', 'crm'], equipo: '2-5', plazo: 'ya', nombre: 'Ana Prueba', telefono: String(++tel), contacto: 'whatsapp', consentimiento: true, pagina: '/empezar', utm: { source: 'whatsapp', campaign: 'alto-ticket' }, ms: 45000 });
+  const registro = req('lib/registro');
+  let n = 0;
+  const base = () => ({ negocio: 'reformas', intereses: ['presupuestos', 'crm'], equipo: '2-5', plazo: 'ya', email: 'ana' + (++n) + '@prueba.es', consentimiento: true, pagina: '/empezar', utm: { source: 'whatsapp', campaign: 'alto-ticket' }, ms: 45000 });
 
   await prueba('validar: cuerpo válido -> ids y textos saneados', () => {
-    const v = validar.cuestionario({ ...base(), detalle: 'hola\u0000 qué tal', pagina: '/EMPEZAR?x=<b>', utm: { source: 'wa<script>' } });
+    const v = validar.cuestionario({ ...base(), negocio: 'otro', negocioOtro: 'Taller\u0000 de motos', pagina: '/EMPEZAR?x=<b>', utm: { source: 'wa<script>' } });
     assert.deepStrictEqual(v.intereses, ['presupuestos', 'crm']);
-    assert.strictEqual(v.detalle, 'hola qué tal'); assert.strictEqual(v.pagina, '/empezarxb'); assert.strictEqual(v.utm.source, 'wascript');
+    assert.strictEqual(v.negocioOtro, 'Taller de motos'); assert.strictEqual(v.pagina, '/empezarxb'); assert.strictEqual(v.utm.source, 'wascript');
+    assert.deepStrictEqual(Object.keys(v).sort(), ['email', 'equipo', 'intereses', 'ms', 'negocio', 'negocioOtro', 'pagina', 'plazo', 'telefono', 'trampa', 'utm']);
   });
-  await prueba('validar: sin casilla, id desconocido, teléfono de 5 cifras, 4 intereses, correo sin email -> 400', () => {
+  await prueba('validar: casilla, ids desconocidos o que no son texto, correo, teléfono, 4 intereses -> 400', () => {
+    const sinEmail = base(); delete sinEmail.email;
     const casos = [
       [{ consentimiento: false }, /privacidad/], [{ consentimiento: 'true' }, /privacidad/],
       [{ negocio: 'hackeo' }, /negocio/], [{ intereses: ['crm', '__proto__'] }, /mejorar/],
       [{ telefono: '12345' }, /teléfono/], [{ intereses: ['crm', 'web', 'horas', 'resenas'] }, /mejorar/],
-      [{ contacto: 'correo' }, /correo/], [{ email: 'malo@' }, /correo/], [{ nombre: '  ' }, /nombre/], [{ plazo: 'ayer' }, /cuándo/],
+      [{ email: 'malo@' }, /correo/], [{ email: ['a@b.es'] }, /correo/], [{ email: '   ' }, /correo/], [{ plazo: 'ayer' }, /cuándo/],
+      [{ negocio: ['reformas'] }, /negocio/], [{ intereses: [['crm']] }, /mejorar/], [{ equipo: 1 }, /cuántos/],
     ];
+    assert.throws(() => validar.cuestionario(sinEmail), (e) => e.code === 400 && /correo/.test(e.message), 'sin email');
     for (const [cambio, re] of casos) assert.throws(() => validar.cuestionario({ ...base(), ...cambio }), (e) => e.code === 400 && re.test(e.message), JSON.stringify(cambio));
+  });
+  await prueba('validar: sin teléfono y sin nombre -> válido; nombre, contacto, empresa y detalle se ignoran', () => {
+    const v = validar.cuestionario({ ...base(), nombre: 'X', contacto: 'correo', empresa: 'Y', detalle: 'Z' });
+    assert.strictEqual(v.telefono, '');
+    for (const k of ['nombre', 'contacto', 'empresa', 'detalle']) assert.ok(!(k in v), 'sobra ' + k);
+    assert.strictEqual(validar.cuestionario({ ...base(), telefono: '' }).telefono, '');
+    assert.strictEqual(validar.cuestionario({ ...base(), telefono: '611 22 33 44' }).telefono, '611 22 33 44');
   });
   await prueba('las ids del navegador (cuestionario.js) son las mismas que las del servidor', () => {
     const js = require('fs').readFileSync(path.join(RAIZ, 'cuestionario.js'), 'utf8');
@@ -215,18 +227,30 @@ async function prueba(nombre, fn) {
     }
   });
   await prueba('plantilla del aviso: todos los campos, wa.me con 34, solo etiquetas de la lista', () => {
-    const d = validar.cuestionario({ ...base(), telefono: '611 22 33 44', email: 'ana@x.com', empresa: 'Reformas Ana', detalle: 'Llevo los presupuestos en una libreta' });
+    const d = validar.cuestionario({ ...base(), telefono: '611 22 33 44', email: 'ana@x.com', negocio: 'otro', negocioOtro: 'Taller' });
     const p = email.plantillaCuestionario(d);
-    assert.ok(/^Cuestionario web: Ana Prueba · Reformas y construcción · presupuestos, CRM$/.test(p.asunto), p.asunto);
-    for (const t of ['611 22 33 44', 'https://wa.me/34611223344', 'WhatsApp', 'ana@x.com', 'Reformas Ana', OPCIONES.intereses.presupuestos, OPCIONES.intereses.crm, '2 a 5', 'Cuanto antes', 'Llevo los presupuestos', '/crm-a-medida', '/empezar', 'utm_source=whatsapp', '24 h laborables']) {
+    assert.ok(/^Cuestionario web: diagnóstico · Otro · presupuestos, CRM · quiere llamada$/.test(p.asunto), p.asunto);
+    for (const t of ['611 22 33 44', 'https://wa.me/34611223344', 'Prefiere que le llaméis', 'ana@x.com', 'Otro: Taller', OPCIONES.intereses.presupuestos, OPCIONES.intereses.crm, '2 a 5', 'Cuanto antes', '/crm-a-medida', '/empezar', 'utm_source=whatsapp', '24 h laborables', '/registrar lead']) {
       assert.ok(p.texto.includes(t), 'falta «' + t + '» en el aviso');
     }
     assert.ok(!p.texto.includes(OPCIONES.intereses.web), 'no debe salir lo que no marcó');
+    assert.ok(!p.asunto.includes('Taller'), 'en el asunto no va texto del visitante');
   });
-  await prueba('envío válido -> {ok:true} y UN aviso a contacto@ con el asunto «Cuestionario web: …»', async () => {
-    let r; const v = await correos(async () => { r = await ejecutar('cuestionario', validar.cuestionario(base())); });
+  await prueba('plantilla sin teléfono: asunto exacto, correo, 30 minutos, sin wa.me ni Nombre ni Prefiere', () => {
+    const d = validar.cuestionario({ ...base(), email: 'ana@x.com' });
+    const p = email.plantillaCuestionario(d);
+    assert.strictEqual(p.asunto, 'Cuestionario web: diagnóstico · Reformas y construcción · presupuestos, CRM');
+    for (const t of ['ana@x.com', '30 minutos', '24 h laborables', '/crm-a-medida', '/empezar', 'utm_source=whatsapp', 'no lo ha dejado']) assert.ok(p.texto.includes(t), 'falta «' + t + '»');
+    for (const t of ['wa.me', 'Nombre:', 'Prefiere:', 'Comentario:', 'Negocio o web:']) assert.ok(!p.texto.includes(t), 'sobra «' + t + '»');
+    const c = email.plantillaCuestionario(validar.cuestionario({ ...base(), telefono: '611 22 33 44' }));
+    assert.ok(c.asunto.endsWith(' · quiere llamada'), c.asunto); assert.ok(c.texto.includes('https://wa.me/34611223344'));
+  });
+  await prueba('envío válido -> {ok:true} y UN aviso a contacto@ con el asunto «Cuestionario web: diagnóstico …» y responder=', async () => {
+    let r; const b = base(); const v = await correos(async () => { r = await ejecutar('cuestionario', validar.cuestionario(b)); });
     assert.deepStrictEqual(r, { ok: true });
-    assert.strictEqual(v.length, 1, v.join('\n')); assert.ok(/para=contacto@anomalia\.business asunto="Cuestionario web: Ana Prueba/.test(v[0]), v[0]);
+    assert.strictEqual(v.length, 1, v.join('\n'));
+    assert.ok(/para=contacto@anomalia\.business asunto="Cuestionario web: diagnóstico · Reformas y construcción · presupuestos, CRM" responder=/.test(v[0]), v[0]);
+    assert.ok(v[0].endsWith(' responder=' + b.email), v[0]);
   });
   await prueba('trampa rellena o envío en menos de 3 s -> {ok:true} y NINGÚN aviso', async () => {
     const v = await correos(async () => {
@@ -235,12 +259,17 @@ async function prueba(nombre, fn) {
     });
     assert.strictEqual(v.length, 0, v.join('\n'));
   });
-  await prueba('el mismo teléfono dos veces seguidas -> un solo aviso', async () => {
+  await prueba('el mismo correo dos veces seguidas -> un solo aviso', async () => {
     const d = base();
     const v = await correos(async () => { await ejecutar('cuestionario', validar.cuestionario(d)); await ejecutar('cuestionario', validar.cuestionario(d)); });
     assert.strictEqual(v.length, 1, v.join('\n'));
   });
-  await prueba('el correo falla -> 503 sin «recibido»; el reintento del mismo teléfono sí envía', async () => {
+  await prueba('el mismo correo con mayúsculas y espacios -> un solo aviso', async () => {
+    const d = { ...base(), email: ' Ana@Prueba.ES ' }; const d2 = { ...base(), email: 'ana@prueba.es' };
+    const v = await correos(async () => { await ejecutar('cuestionario', validar.cuestionario(d)); await ejecutar('cuestionario', validar.cuestionario(d)); await ejecutar('cuestionario', validar.cuestionario(d2)); });
+    assert.strictEqual(v.length, 1, v.join('\n'));
+  });
+  await prueba('el correo falla -> 503 sin «recibido»; el reintento del mismo correo sí envía', async () => {
     const d = base();
     process.env.MODO_PRUEBA = 'no'; const clave = process.env.RESEND_API_KEY; delete process.env.RESEND_API_KEY;
     try {
@@ -258,9 +287,65 @@ async function prueba(nombre, fn) {
       assert.strictEqual(v.length, 1, 'reintento: ' + v.join('\n'));
     } finally { email.enviar = orig; }
   });
-  await prueba('nombre con saltos de línea -> una sola línea (no rompe el asunto)', () => {
-    const v = validar.cuestionario({ ...base(), nombre: 'Ana\r\nBcc: x@y.z', empresa: 'A\nB', negocio: 'otro', negocioOtro: 'X\nY' });
-    assert.ok(!/[\r\n]/.test(v.nombre + v.empresa + v.negocioOtro), JSON.stringify(v));
+  await prueba('dos envíos a la vez con el mismo correo y el primero falla -> un 503, un ok y exactamente 1 aviso', async () => {
+    const d = base(); const orig = email.enviar; let veces = 0;
+    email.enviar = async (x) => { veces++; if (veces === 1) { await new Promise((r) => setTimeout(r, 100)); throw new Error('fallo de red'); } return orig(x); };
+    let res2;
+    try {
+      const v = await correos(async () => {
+        res2 = await Promise.allSettled([ejecutar('cuestionario', validar.cuestionario(d)), ejecutar('cuestionario', validar.cuestionario(d))]);
+      });
+      assert.strictEqual(res2[0].status, 'rejected'); assert.strictEqual(res2[0].reason.code, 503);
+      assert.strictEqual(res2[1].status, 'fulfilled'); assert.deepStrictEqual(res2[1].value, { ok: true });
+      assert.strictEqual(v.length, 1, 'avisos: ' + v.join('\n'));
+    } finally { email.enviar = orig; }
+  });
+  await prueba('el registro no guarda datos personales (ni correo ni teléfono)', async () => {
+    const orig = registro.anota; const vistos = [];
+    registro.anota = async (tipo, datos) => { vistos.push({ tipo, datos }); };
+    const d = { ...base(), telefono: '611 22 33 44' };
+    try {
+      await correos(async () => {
+        await ejecutar('cuestionario', validar.cuestionario(d));
+        await ejecutar('cuestionario', validar.cuestionario(d));
+        await ejecutar('cuestionario', validar.cuestionario({ ...d, web: 'x' }));
+        const eo = email.enviar; email.enviar = async () => { throw new Error('caído'); };
+        try { await ejecutar('cuestionario', validar.cuestionario({ ...base(), telefono: '622 33 44 55' })).catch(() => {}); } finally { email.enviar = eo; }
+      });
+    } finally { registro.anota = orig; }
+    assert.ok(vistos.length >= 4, 'anotaciones: ' + vistos.length);
+    const todo = JSON.stringify(vistos);
+    for (const t of [d.email, 'prueba.es', '611', '223344', '611 22 33 44', '622']) assert.ok(!todo.includes(t), 'el registro lleva «' + t + '»: ' + todo);
+    assert.ok(vistos.some((x) => x.datos.telefono === true) && vistos.some((x) => x.datos.duplicado === true), todo);
+  });
+  await prueba('saltos de línea en «Otro» y en el teléfono -> una sola línea (no rompe el aviso)', () => {
+    const v = validar.cuestionario({ ...base(), negocio: 'otro', negocioOtro: 'X\r\nBcc: x@y.z', telefono: '611\n223344' });
+    assert.ok(!/[\r\n]/.test(v.negocioOtro + v.telefono), JSON.stringify(v));
+    assert.ok(!/[\r\n]/.test(email.plantillaCuestionario(v).asunto));
+  });
+  await prueba('reply_to: Resend da 422 con reply_to -> se reenvía sin él y sale; correo raro -> sin reply_to', async () => {
+    const guardado = { modo: process.env.MODO_PRUEBA, clave: process.env.RESEND_API_KEY, rem: process.env.EMAIL_REMITENTE, fetch: global.fetch };
+    const cuerpos = [];
+    process.env.MODO_PRUEBA = 'no'; process.env.RESEND_API_KEY = 're_falsa_de_prueba'; process.env.EMAIL_REMITENTE = 'Prueba <prueba@prueba.es>';
+    global.fetch = async (url, o) => {
+      const b = JSON.parse(o.body); cuerpos.push(b);
+      if (b.reply_to) return { ok: false, status: 422, json: async () => ({ message: 'invalid reply_to' }) };
+      return { ok: true, status: 200, json: async () => ({ id: 'id-prueba' }) };
+    };
+    try {
+      let r; await correos(async () => { r = await email.enviar({ para: 'contacto@anomalia.business', asunto: 'a', texto: 't', responderA: 'ana@prueba.es' }); });
+      assert.strictEqual(r.enviado, true);
+      assert.strictEqual(cuerpos.length, 2, 'llamadas: ' + cuerpos.length);
+      assert.deepStrictEqual(cuerpos[0].reply_to, ['ana@prueba.es']); assert.ok(!('reply_to' in cuerpos[1]), JSON.stringify(cuerpos[1]));
+      cuerpos.length = 0;
+      const raro = validar.cuestionario({ ...base(), email: '"a,b"@x.es' });
+      await correos(async () => { await email.enviar({ para: 'contacto@anomalia.business', asunto: 'a', texto: 't', responderA: raro.email }); });
+      assert.strictEqual(cuerpos.length, 1); assert.ok(!('reply_to' in cuerpos[0]), JSON.stringify(cuerpos[0]));
+    } finally {
+      global.fetch = guardado.fetch;
+      for (const [k, v] of [['MODO_PRUEBA', guardado.modo], ['RESEND_API_KEY', guardado.clave], ['EMAIL_REMITENTE', guardado.rem]]) { if (v == null) delete process.env[k]; else process.env[k] = v; }
+    }
+    assert.strictEqual(process.env.MODO_PRUEBA, 'si');
   });
   const cuestHttp = manejarRuta('cuestionario');
   const pide = (ip, body, extra = {}) => { const r = res(); return cuestHttp({ method: 'POST', headers: { origin: 'https://anomalia.business', 'x-real-ip': ip, ...extra }, body }, r).then(() => r); };
@@ -270,6 +355,12 @@ async function prueba(nombre, fn) {
     const sin = await pide('7.0.0.2', { ...base(), consentimiento: false }); assert.strictEqual(sin.code, 400); assert.ok(/privacidad/.test(sin.body.error));
     let ok200; await correos(async () => { ok200 = await pide('7.0.0.3', base()); });
     assert.strictEqual(ok200.code, 200, JSON.stringify(ok200.body)); assert.strictEqual(ok200.headers['cache-control'], 'no-store');
+  });
+  await prueba('HTTP: sin correo -> 400 con «correo»; sin nombre -> 200', async () => {
+    const b = base(); delete b.email;
+    const r = await pide('7.0.0.4', b); assert.strictEqual(r.code, 400); assert.ok(/correo/.test(r.body.error), r.body.error);
+    let r2; await correos(async () => { r2 = await pide('7.0.0.5', base()); });
+    assert.strictEqual(r2.code, 200, JSON.stringify(r2.body));
   });
   await prueba('HTTP: el 9.º envío de la misma IP en una hora -> 429 con retry-after', async () => {
     const codigos = [];

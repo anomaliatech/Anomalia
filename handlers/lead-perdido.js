@@ -46,6 +46,27 @@ async function olvidarAviso(clave) {
   try { await comando([['DEL', clave]]); } catch { /* sin Redis: basta con la memoria */ }
 }
 
+// Pareja para «marcar después de enviar» (cuestionario): primero se mira si ya salió
+// un aviso con esa clave; solo cuando el aviso sale bien se marca. Así, si dos envíos
+// coinciden y el primero falla, el segundo no se da por duplicado sin aviso.
+async function yaEnviado(clave) {
+  try {
+    const r = await comando([['EXISTS', clave]]);
+    if (r) return Number(r[0].result) > 0;
+  } catch { /* sin Redis: cae a memoria */ }
+  const v = recientes.get(clave);
+  if (v && v < Date.now()) { recientes.delete(clave); return false; }
+  return Boolean(v);
+}
+
+async function marcarAviso(clave, seg = DEDUP_SEG) {
+  try {
+    const r = await comando([['SET', clave, '1', 'EX', String(seg)]]);
+    if (r) return;
+  } catch { /* sin Redis: cae a memoria */ }
+  recientes.set(clave, Date.now() + seg * 1000);
+}
+
 function transcripcion(historial) {
   return historial
     .filter((m) => typeof m.content === 'string' && !m.content.startsWith(MARCA_LEAD) && !m.content.startsWith(MARCA_HUECOS))
@@ -73,4 +94,4 @@ async function leadPerdido({ sessionId, historial = [], motivo } = {}) {
   return { ok: true, enviado };
 }
 
-module.exports = { leadPerdido, leadDe, yaAvisado, olvidarAviso, MARCA_LEAD };
+module.exports = { leadPerdido, leadDe, yaAvisado, olvidarAviso, yaEnviado, marcarAviso, MARCA_LEAD };
