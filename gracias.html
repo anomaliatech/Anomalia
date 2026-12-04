@@ -95,7 +95,7 @@
     if (q.get('v') === 'tel') {
       document.querySelector('.hero h1 em').textContent = 'Te contactamos';
       document.querySelector('.hero .lead').textContent = 'Te llamamos o te escribimos por WhatsApp para fijar la hora de tu llamada de diagnóstico: 30 minutos en los que te decimos las 3 cosas que cambiaríamos primero en tu negocio y por dónde empezar. La preparamos nosotros, los mismos que haríamos tu proyecto.';
-      document.querySelector('.gracias-desde').textContent = 'Te llamamos o te escribimos desde el 601 44 91 73.';
+      document.querySelector('.gracias-desde').remove();
       document.querySelector('[data-agchat]').setAttribute('data-agchat-sugerencias', 'Sí, búscame un hueco');
     }
     var vistos = {}, ul = document.querySelector('.gracias-lista');
