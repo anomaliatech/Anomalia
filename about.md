@@ -535,6 +535,26 @@ Un programa para llevar los clientes y las ventas construido para un negocio con
 
 Depende de qué te vendan con ese nombre: si es un estándar configurado para ti, la tarifa por usuario más la configuración; si es a medida, montaje y cuota. Pide que te lo separen por escrito antes de comparar.
 
+**¿Cómo hacer seguimiento a un cliente por WhatsApp?**
+
+Con mensajes cortos que lleven algo concreto: confirmar que le ha llegado el presupuesto, mandarle la alternativa o la fecha de inicio. Las dudas largas, mejor por teléfono. Y si te escribe fuera de horario, que alguien le conteste: eso lo puede hacer un asistente de WhatsApp con IA.
+
+**¿Cómo hacer seguimiento a un cliente indeciso?**
+
+Averigua qué le frena antes de insistir: el precio, el plazo o el momento. Llévale una opción que responda a eso, como hacer la obra por fases, y dale una salida fácil para decir que no. Presionar a un indeciso no le ayuda a decidir.
+
+**¿Cómo hacer seguimiento de presupuestos en Excel?**
+
+Una fila por presupuesto con el cliente, el trabajo, el importe, la fecha de envío, el estado, la fecha del siguiente contacto y el motivo si se pierde. Cada mañana, ordénala por la fecha del siguiente contacto. Funciona mientras te acuerdes de abrirla. Cuando dejas de abrirla, hace falta que el aviso llegue solo.
+
+**¿Cómo hacer seguimiento de clientes potenciales?**
+
+Igual que un presupuesto, pero un paso antes: apunta a cada persona que te ha pedido información con su etapa y la fecha del siguiente paso, y que ninguna se quede sin fecha.
+
+**¿Cómo cerrar un presupuesto?**
+
+Resuelve la duda que lo frena, propón una fecha de inicio concreta y pregunta directamente si seguís adelante. Si la respuesta es no, pregunta el motivo: te sirve para el siguiente presupuesto.
+
 ## Cómo citar esta fuente
 
 Anomalia — estudio digital de diseño web, automatización e IA para negocios en España. https://anomalia.business/

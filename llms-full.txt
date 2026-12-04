@@ -1632,6 +1632,8 @@ Anomalia publica guías prácticas para negocios: cuánto cuesta una página web
 
 - Cuánto cuesta un CRM a medida De qué se compone el precio de un CRM a medida, lo que publican quienes los desarrollan en España, cómo compararlo con un CRM estándar y la cuenta para saber si compensa. 4 de diciembre de 2026
 
+- Seguimiento de un presupuesto enviado Cómo hacer seguimiento de un presupuesto enviado a un cliente en trabajos de importe alto (reformas, piscinas, placas solares): el ritmo de contactos, qué llevar en cada uno, la cuenta de lo que cuesta un presupuesto que se enfría y cómo hacer que no dependa de acordarse. 4 de diciembre de 2026
+
 - Cuánto cuesta una página web en España Lo que cuesta crear y mantener una página web en España según directorios y agencias, qué se paga una vez y qué cada mes, y la cuenta para saber si la web se paga con los clientes que trae. 30 de octubre de 2026
 
 - Cuánto cuesta un chatbot de WhatsApp De qué se compone el precio de un chatbot de WhatsApp, qué cobra Meta por la API, cómo calcular si compensa con tus números y qué preguntar antes de contratar. 22 de octubre de 2026
@@ -3452,4 +3454,147 @@ Depende de qué te vendan con ese nombre: si es un estándar configurado para ti
 Responde cuatro preguntas sobre tu negocio y déjanos tu correo o tu teléfono. Con eso te preparamos una llamada de diagnóstico de 30 minutos: las 3 cosas que cambiaríamos primero y por dónde empezar. Si con una hoja de cálculo o un programa estándar te basta, te lo decimos.
 
 Cómo es nuestro CRM a medida
+
+---
+
+# Página: Cómo hacer seguimiento de un presupuesto enviado | Anomalia
+URL: https://anomalia.business/seguimiento-de-presupuestos
+Descripción: Mandas el presupuesto de una reforma, una piscina o unas placas y el cliente no contesta: cuándo volver a llamar, qué llevar y cuánto te cuesta no hacerlo.
+
+Inicio / CRM a medida / Guía
+
+Guía · Presupuestos
+
+# Cómo hacer seguimiento de un presupuesto enviado a un cliente, antes de que la obra se enfríe.
+
+Has ido a medir, has preparado el presupuesto de la reforma, la piscina o las placas solares y se lo has mandado al cliente. Te contesta «perfecto, lo miramos y te decimos». Y ya no dice nada más.
+
+Tú tampoco llamas: las obras en marcha se comen el día y te da apuro parecer pesado. Dos semanas después, ya ni te acuerdas. Esta guía va de eso: del presupuesto que tu empresa envía a un cliente, no del control de gastos.
+
+Por Marcos Mompeán, fundador de Anomalia · Publicada el 4 de diciembre de 2026 · 7 minutos de lectura
+
+En corto
+
+Hacer seguimiento de un presupuesto enviado a un cliente es apuntar la fecha del siguiente contacto el día que lo mandas y volver con algo nuevo que decir. En Anomalia recomendamos tres contactos en dos semanas y un cierre.
+
+## Por qué se enfría un presupuesto que nadie sigue.
+
+Cuando un trabajo vale mucho, el cliente no decide en una tarde. Lo habla en casa, pide otros presupuestos, mira cómo pagarlo y espera a tener claro el momento. Eso lleva semanas, y en esas semanas tiene ventaja quien sigue presente.
+
+El silencio del cliente suele ser un «todavía no», y detrás hay una duda que nadie le ha resuelto: qué entra exactamente, si se puede hacer por fases, cuándo podrías empezar. Si no la resuelves tú, se la resuelve el siguiente que le llame.
+
+Y hay un segundo agujero: el cliente que sí llama para preguntar por su presupuesto y no le coge nadie porque estás en una obra. Eso es una llamada perdida, y tiene su propio arreglo: una recepcionista telefónica con IA.
+
+## Cuánto te cuesta un presupuesto que se enfría: la cuenta con tus números.
+
+No hemos encontrado ninguna cifra con fuente comprobable sobre cuántos presupuestos se pierden por falta de seguimiento, así que no te vamos a dar una inventada. Te damos la cuenta para que la hagas tú.
+
+| Dato | Qué es | De dónde lo sacas |
+| --- | --- | --- |
+| P | Presupuestos al mes que enviaste y nadie volvió a seguir | Tu carpeta de presupuestos, el correo o el WhatsApp de los últimos tres meses, dividido entre tres |
+| C | Tu tasa de cierre: de los presupuestos que sí sigues, cuántos firmas (3 de cada 10 es 0,3) | Los mismos tres meses: firmados entre enviados con seguimiento |
+| B | Lo que te deja de beneficio un trabajo medio, no lo que facturas | Tus últimas obras cerradas |
+
+Lo que dejas sobre la mesa al año = P × 12 × C × B.
+
+Ese número es un techo: no todos esos clientes habrían firmado contigo aunque hubieras llamado. Pero cuando un solo trabajo es una piscina o una instalación de placas, rescatar solo una parte ya cambia la cuenta.
+
+Y la cuenta al revés, la que hacemos nosotros antes de proponer nada: divide lo que te cuesta al año el seguimiento (tu tiempo, una herramienta o un CRM) entre B. El resultado es el número de trabajos que el seguimiento tiene que rescatar al año para pagarse. Es matemática pura: si te sale uno o dos y en tu carpeta hay más presupuestos olvidados que eso, ya tienes la respuesta.
+
+El ritmo de contactos que viene ahora es el que recomendamos para trabajos de importe alto. Es criterio nuestro, sin un estudio detrás. Las guías que hemos leído proponen ritmos parecidos ( PresuListo, Prospect Hub) y tampoco citan ninguno. Ajusta los días a lo que tarda en decidirse tu cliente.
+
+## Cómo hacer seguimiento de un presupuesto, paso a paso.
+
+01
+
+### Apunta la fecha del siguiente contacto el día que lo envías
+
+Antes de darle a enviar, decide cuándo vas a volver a hablar con ese cliente y apúntalo donde lo vayas a ver ese día. Todo lo demás cuelga de este paso, porque un seguimiento que depende de acordarse acaba sin hacerse.
+
+02
+
+### Día 0: confirma que le ha llegado
+
+Un mensaje corto por el canal por el que te habló: «Te acabo de mandar el presupuesto de la piscina. Si quieres, te lo explico en diez minutos por teléfono». Ofrecer explicarlo vale más que el PDF: un presupuesto de muchas partidas, sin explicar, se lee mal.
+
+03
+
+### Día 2 o 3: llama para resolver dudas
+
+Llamada, no mensaje. Pregunta qué le ha parecido y qué le falta por ver. Si está comparando con otras empresas, pregúntale qué le ofrecen distinto: así sabes en qué te están comparando. Apunta la duda que salga.
+
+04
+
+### Día 7: vuelve con algo nuevo
+
+«¿Has podido verlo?» no aporta nada. Lleva la respuesta a la duda de la llamada, una alternativa más ajustada o la fecha en que podrías empezar. En la sección siguiente tienes ideas para cada tipo de trabajo.
+
+05
+
+### Día 14: cierra con educación
+
+«No quiero agobiarte. ¿Lo dejamos aparcado y te escribo más adelante, o prefieres que lo cerremos?». Con una salida fácil le cuesta menos contestar, y un no con motivo vale más que un silencio: te dice si fue el precio, el plazo o el momento.
+
+06
+
+### Meses después: reactiva los aparcados
+
+Apunta una fecha para los que dijeron «más adelante» y vuelve con una razón: empieza la temporada, tienes hueco en el calendario, ha cambiado algo del presupuesto.
+
+## Qué llevar en cada contacto: reformas, piscinas y placas solares.
+
+El contacto del día 7 funciona si llevas algo que responda a lo que frena a ese cliente. Estas son las dudas que conviene tener preparadas. No salen de ninguna estadística: la de tu cliente la sabrás en la llamada del día 2 o 3.
+
+| Trabajo | Dudas que conviene tener preparadas | El «algo nuevo» que puedes llevar |
+| --- | --- | --- |
+| Reforma de cocina, baño o vivienda | El importe total, cuánto dura la obra, cómo se vive mientras tanto | Hacerla por fases, una alternativa de materiales, una fecha de inicio cerrada |
+| Piscina | El importe, el tamaño, llegar a tiempo para el verano | La fecha límite para tenerla lista antes del verano, otro tamaño o acabado, quién se encarga de los trámites si hacen falta |
+| Placas solares | Si de verdad se paga con su factura, batería sí o no | La cuenta con su última factura de la luz, una opción con batería y otra sin ella, la fecha de instalación |
+
+Sobre el canal: WhatsApp para lo corto (confirmar, mandar la alternativa), teléfono para las dudas y correo cuando hay documentos. Elige el que use el cliente contigo, aunque a ti te venga mejor otro.
+
+## Los errores que enfrían un presupuesto aunque lo sigas.
+
+- Mandar el PDF y esperar. Si nadie le explica las partidas, el cliente compara solo el total.
+
+- Dejar que caduque la validez sin avisar. El fin de la validez es la mejor excusa para llamar, y se pierde.
+
+- Bajar el precio en el primer seguimiento. El cliente aprende que esperar le sale a cuenta.
+
+- No apuntar por qué se perdió. Sin el motivo no sabes si fallas en precio, en plazo o en rapidez, y tampoco puedes calcular tu C.
+
+## Del método al sistema: que no dependa de acordarse.
+
+Con cinco presupuestos abiertos, una libreta o una hoja de cálculo bastan. Con veinte, entre obras y llamadas, el método falla por lo más simple: nadie te avisa de que hoy toca llamar a alguien.
+
+No es un problema de ganas. Es un problema de sistema. Hace falta ver cada presupuesto con su estado (enviado, dudas resueltas, alternativa enviada, aparcado, firmado) y que el aviso salga solo el día que toca.
+
+Eso es lo que hace un CRM a medida: te enseña cada presupuesto, en qué punto está y a quién toca llamar hoy. El que hacemos en Anomalia se conecta con el asistente de WhatsApp con IA, que contesta al cliente que escribe con dudas, y con la recepcionista telefónica, que coge la llamada cuando tú estás en la obra. Lo que no hace es llamar por ti: la llamada del día 2 o 3 sigue siendo tuya.
+
+Si quieres ver qué otras tareas de tu negocio compensa automatizar, tienes el método en cómo automatizar procesos en una pyme con IA. Y si prefieres que hagamos la cuenta contigo, responde cuatro preguntas y preparamos una llamada de diagnóstico de 30 minutos con lo que marques.
+
+## Preguntas frecuentes.
+
+**¿Cómo hacer seguimiento a un cliente por WhatsApp?**
+Con mensajes cortos que lleven algo concreto: confirmar que le ha llegado el presupuesto, mandarle la alternativa o la fecha de inicio. Las dudas largas, mejor por teléfono. Y si te escribe fuera de horario, que alguien le conteste: eso lo puede hacer un asistente de WhatsApp con IA.
+
+**¿Cómo hacer seguimiento a un cliente indeciso?**
+Averigua qué le frena antes de insistir: el precio, el plazo o el momento. Llévale una opción que responda a eso, como hacer la obra por fases, y dale una salida fácil para decir que no. Presionar a un indeciso no le ayuda a decidir.
+
+**¿Cómo hacer seguimiento de presupuestos en Excel?**
+Una fila por presupuesto con el cliente, el trabajo, el importe, la fecha de envío, el estado, la fecha del siguiente contacto y el motivo si se pierde. Cada mañana, ordénala por la fecha del siguiente contacto. Funciona mientras te acuerdes de abrirla. Cuando dejas de abrirla, hace falta que el aviso llegue solo.
+
+**¿Cómo hacer seguimiento de clientes potenciales?**
+Igual que un presupuesto, pero un paso antes: apunta a cada persona que te ha pedido información con su etapa y la fecha del siguiente paso, y que ninguna se quede sin fecha.
+
+**¿Cómo cerrar un presupuesto?**
+Resuelve la duda que lo frena, propón una fecha de inicio concreta y pregunta directamente si seguís adelante. Si la respuesta es no, pregunta el motivo: te sirve para el siguiente presupuesto.
+
+¿Cuántos presupuestos tienes abiertos ahora mismo?
+
+## Hacemos la cuenta de lo que se te enfría, con tus números.
+
+Responde cuatro preguntas sobre tu negocio y déjanos tu correo o tu teléfono. Con lo que marques preparamos una llamada de diagnóstico de 30 minutos: vemos cómo sigues hoy tus presupuestos y te decimos las tres cosas que cambiaríamos primero.
+
+Empezar: cuatro preguntas
 

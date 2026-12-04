@@ -37,6 +37,7 @@ Anomalia (también escrito "Anomalía") es un estudio digital con sede en Alican
 - [Cuánto cuesta un chatbot de WhatsApp](https://anomalia.business/cuanto-cuesta-chatbot-whatsapp): Guía: de qué se compone el precio de un chatbot de WhatsApp, qué cobra Meta por la API, cómo calcular si compensa con tus números y qué preguntar antes de contratar.
 - [Cuánto cuesta una página web en España](https://anomalia.business/cuanto-cuesta-una-pagina-web): Guía: lo que cuesta crear y mantener una página web en España según directorios y agencias, qué se paga una vez y qué cada mes, y la cuenta para saber si la web se paga con los clientes que trae.
 - [Cuánto cuesta un CRM a medida](https://anomalia.business/cuanto-cuesta-un-crm-a-medida): Guía: de qué se compone el precio de un CRM a medida, lo que publican quienes los desarrollan en España, cómo compararlo con un CRM estándar y la cuenta para saber si compensa.
+- [Seguimiento de un presupuesto enviado](https://anomalia.business/seguimiento-de-presupuestos): Guía: cómo hacer seguimiento de un presupuesto enviado a un cliente en trabajos de importe alto (reformas, piscinas, placas solares): el ritmo de contactos, qué llevar en cada uno, la cuenta de lo que cuesta un presupuesto que se enfría y cómo hacer que no dependa de acordarse.
 
 ## Por qué elegir Anomalia
 
@@ -168,6 +169,11 @@ Anomalia (también escrito "Anomalía") es un estudio digital con sede en Alican
 - **¿Cuánto cuesta desarrollar un CRM?** Los estudios publican de 3.000 € para una primera versión sencilla a 40.000 € o más para uno completo, en semanas o meses. Si lo montas tú con herramientas genéricas, no pagas montaje: lo pagas en horas.
 - **¿Qué es un CRM a medida?** Un programa para llevar los clientes y las ventas construido para un negocio concreto, a partir de cómo trabaja, con lo que ese negocio necesita ver y nada más. Lo explicamos en la página del CRM a medida.
 - **¿Cuánto cuesta un CRM personalizado?** Depende de qué te vendan con ese nombre: si es un estándar configurado para ti, la tarifa por usuario más la configuración; si es a medida, montaje y cuota. Pide que te lo separen por escrito antes de comparar.
+- **¿Cómo hacer seguimiento a un cliente por WhatsApp?** Con mensajes cortos que lleven algo concreto: confirmar que le ha llegado el presupuesto, mandarle la alternativa o la fecha de inicio. Las dudas largas, mejor por teléfono. Y si te escribe fuera de horario, que alguien le conteste: eso lo puede hacer un asistente de WhatsApp con IA.
+- **¿Cómo hacer seguimiento a un cliente indeciso?** Averigua qué le frena antes de insistir: el precio, el plazo o el momento. Llévale una opción que responda a eso, como hacer la obra por fases, y dale una salida fácil para decir que no. Presionar a un indeciso no le ayuda a decidir.
+- **¿Cómo hacer seguimiento de presupuestos en Excel?** Una fila por presupuesto con el cliente, el trabajo, el importe, la fecha de envío, el estado, la fecha del siguiente contacto y el motivo si se pierde. Cada mañana, ordénala por la fecha del siguiente contacto. Funciona mientras te acuerdes de abrirla. Cuando dejas de abrirla, hace falta que el aviso llegue solo.
+- **¿Cómo hacer seguimiento de clientes potenciales?** Igual que un presupuesto, pero un paso antes: apunta a cada persona que te ha pedido información con su etapa y la fecha del siguiente paso, y que ninguna se quede sin fecha.
+- **¿Cómo cerrar un presupuesto?** Resuelve la duda que lo frena, propón una fecha de inicio concreta y pregunta directamente si seguís adelante. Si la respuesta es no, pregunta el motivo: te sirve para el siguiente presupuesto.
 
 ## Contacto
 
