@@ -285,7 +285,7 @@ Ese es el siguiente paso natural: la recepcionista telefónica con IA trabaja so
 
 **¿Cuánto cuesta un CRM a medida?**
 
-Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar.
+Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar. Los ajustes cuando tu negocio cambia entran en esa cuota.
 
 **¿Se puede conectar el CRM con WhatsApp?**
 

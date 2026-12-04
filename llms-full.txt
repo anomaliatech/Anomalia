@@ -1466,7 +1466,7 @@ En Anomalia construimos CRM a medida para negocios: un programa hecho para el tu
 | Para quién | Negocios de cualquier sector que hoy llevan sus clientes repartidos entre hojas de cálculo, libretas, el correo y la memoria. |
 | Cómo se hace | Se construye a partir de cómo trabajas. No es un programa estándar que se configura. |
 | Se conecta con | El asistente de WhatsApp con IA y la recepcionista telefónica con IA de Anomalia, si los tienes o los quieres. |
-| Precio | Montaje más cuota mensual, a presupuesto cerrado según lo que lleve. No hay tarifa publicada. |
+| Precio | Montaje más cuota mensual, a presupuesto cerrado según lo que lleve. Los ajustes cuando cambia tu negocio entran en la cuota. No hay tarifa publicada. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
 
 Lo que pasa sin él
@@ -1531,7 +1531,7 @@ Tres maneras de llevar tus clientes y tus ventas, y en qué se diferencian.
 | --- | --- | --- | --- |
 | Quién se adapta a quién | Tú a la hoja | Tu negocio al programa | El programa a tu negocio |
 | Qué ves al entrar | Filas que hay que interpretar | Pantallas pensadas para cualquier empresa | Lo que tú necesitas ver |
-| Si cambia tu forma de trabajar | Rehaces la hoja | Depende de lo que permita el programa | Lo ajustamos |
+| Si cambia tu forma de trabajar | Rehaces la hoja | Depende de lo que permita el programa | Lo ajustamos, dentro de la cuota |
 | Qué pagas | Tu tiempo | Lo que marque su tarifa | Montaje y cuota mensual, cerrados por escrito antes de empezar |
 
 Crecer no es suerte. Es sistema.
@@ -1568,7 +1568,7 @@ Lo dejamos funcionando en tu día a día y te enseñamos a manejarlo.
 
 ### Acompañamiento
 
-Si tu negocio cambia, el CRM cambia contigo.
+Si tu negocio cambia, el CRM cambia contigo. Esos ajustes entran en la cuota mensual.
 
 Precio
 
@@ -1584,7 +1584,7 @@ Preguntas frecuentes
 ## Lo que se suele preguntar.
 
 **¿Cuánto cuesta un CRM a medida?**
-Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar.
+Depende de lo que lleve: no cuesta lo mismo uno para clientes y ventas que otro que además lleva la facturación y las estadísticas. En Anomalia no hay tarifa publicada. Se paga un montaje y una cuota mensual, y tras una primera cita gratuita te damos los dos precios cerrados, por escrito y antes de empezar. Los ajustes cuando tu negocio cambia entran en esa cuota.
 
 **¿Se puede conectar el CRM con WhatsApp?**
 Sí. El CRM se conecta con nuestro asistente de WhatsApp con IA y con la recepcionista telefónica. En la primera cita vemos qué necesitas que haga esa conexión en tu negocio.
