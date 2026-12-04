@@ -311,11 +311,14 @@ async function prueba(nombre, fn) {
         await ejecutar('cuestionario', validar.cuestionario({ ...d, web: 'x' }));
         const eo = email.enviar; email.enviar = async () => { throw new Error('caído'); };
         try { await ejecutar('cuestionario', validar.cuestionario({ ...base(), telefono: '622 33 44 55' })).catch(() => {}); } finally { email.enviar = eo; }
+        const soloTel = base(); delete soloTel.email; soloTel.telefono = '666 40 00 04';
+        await ejecutar('cuestionario', validar.cuestionario(soloTel));
       });
     } finally { registro.anota = orig; }
     assert.ok(vistos.length >= 4, 'anotaciones: ' + vistos.length);
     const todo = JSON.stringify(vistos);
-    for (const t of [d.email, 'prueba.es', '611', '223344', '611 22 33 44', '622']) assert.ok(!todo.includes(t), 'el registro lleva «' + t + '»: ' + todo);
+    for (const t of [d.email, 'prueba.es', '611', '223344', '611 22 33 44', '622', '666', '400004']) assert.ok(!todo.includes(t), 'el registro lleva «' + t + '»: ' + todo);
+    assert.ok(vistos.length >= 5, 'falta el envío solo con teléfono: ' + vistos.length);
     assert.ok(vistos.some((x) => x.datos.telefono === true) && vistos.some((x) => x.datos.duplicado === true), todo);
   });
   await prueba('saltos de línea en «Otro» y en el teléfono -> una sola línea (no rompe el aviso)', () => {
@@ -367,6 +370,91 @@ async function prueba(nombre, fn) {
     await correos(async () => { for (let i = 0; i < 9; i++) codigos.push((await pide('7.0.0.9', base())).code); });
     assert.deepStrictEqual(codigos, [200, 200, 200, 200, 200, 200, 200, 200, 429]);
     const r = await pide('7.0.0.9', base()); assert.ok(r.headers['retry-after']);
+  });
+
+  console.log('cuestionario: correo o teléfono (con uno basta)');
+  const { telefonoNormal } = req('lib/cuestionario');
+  const soloTel = (tel) => { const b = base(); delete b.email; b.telefono = tel; return b; };
+  await prueba('telefonoNormal: 611 22 33 44, +34 611223344 y 0034611223344 son el mismo', () => {
+    for (const t of ['611 22 33 44', '+34 611223344', '0034611223344', '34611223344']) assert.strictEqual(telefonoNormal(t), '34611223344', t);
+    assert.strictEqual(telefonoNormal(''), ''); assert.strictEqual(telefonoNormal(undefined), '');
+  });
+  await prueba('validar: solo teléfono -> válido con correo vacío; ni correo ni teléfono -> 400 «correo o tu teléfono»', () => {
+    const v = validar.cuestionario({ ...base(), email: undefined, telefono: '611 22 33 44' });
+    assert.strictEqual(v.email, ''); assert.strictEqual(v.telefono, '611 22 33 44');
+    const sin = base(); delete sin.email;
+    for (const cambio of [{ email: '   ', telefono: '  ' }, { email: ['a@b.es'] }, {}]) {
+      assert.throws(() => validar.cuestionario({ ...sin, ...cambio }), (e) => e.code === 400 && /correo o tu teléfono/.test(e.message), JSON.stringify(cambio));
+    }
+  });
+  await prueba('validar: lo que llega se valida (teléfono corto, correo malo con teléfono bueno); los dos válidos -> valen los dos', () => {
+    assert.throws(() => validar.cuestionario(soloTel('12345')), (e) => e.code === 400 && /teléfono/.test(e.message));
+    assert.throws(() => validar.cuestionario({ ...base(), email: 'malo@', telefono: '611 22 33 44' }), (e) => e.code === 400 && /correo/.test(e.message));
+    const v = validar.cuestionario({ ...base(), email: 'ana@x.com', telefono: '611 22 33 44' });
+    assert.strictEqual(v.email, 'ana@x.com'); assert.strictEqual(v.telefono, '611 22 33 44');
+  });
+  await prueba('plantilla solo con teléfono: asunto exacto, sin correo, wa.me con 34, «Ha elegido…» y «llamarle o escribirle por WhatsApp»', () => {
+    const p = email.plantillaCuestionario(validar.cuestionario(soloTel('633 10 00 01')));
+    assert.strictEqual(p.asunto, 'Cuestionario web: diagnóstico · Reformas y construcción · presupuestos, CRM · quiere llamada');
+    for (const t of ['Correo: - (no lo ha dejado', 'https://wa.me/34633100001', 'Ha elegido que le contactéis por teléfono', 'llamarle o escribirle por WhatsApp', '30 minutos']) assert.ok(p.texto.includes(t), 'falta «' + t + '»');
+    assert.ok(!p.texto.includes('Prefiere que le llaméis'), 'sobra «Prefiere que le llaméis»');
+  });
+  await prueba('envío solo con teléfono -> {ok:true} y UN aviso «· quiere llamada» sin responder=', async () => {
+    let r; const v = await correos(async () => { r = await ejecutar('cuestionario', validar.cuestionario(soloTel('633 10 00 01'))); });
+    assert.deepStrictEqual(r, { ok: true });
+    assert.strictEqual(v.length, 1, v.join('\n'));
+    assert.ok(/asunto="Cuestionario web: diagnóstico · Reformas y construcción · presupuestos, CRM · quiere llamada"$/.test(v[0]), v[0]);
+    assert.ok(!v[0].includes(' responder='), v[0]);
+  });
+  await prueba('duplicados por teléfono: 644 20 00 02, +34 644200002 y 0034644200002 -> 1 aviso; 655 30 00 03 -> 2.º aviso', async () => {
+    const v = await correos(async () => {
+      for (const t of ['644 20 00 02', '+34 644200002', '0034644200002']) await ejecutar('cuestionario', validar.cuestionario(soloTel(t)));
+    });
+    assert.strictEqual(v.length, 1, v.join('\n'));
+    const v2 = await correos(async () => { await ejecutar('cuestionario', validar.cuestionario(soloTel('655 30 00 03'))); });
+    assert.strictEqual(v2.length, 1, v2.join('\n'));
+  });
+  await prueba('HTTP: solo teléfono -> 200; sin correo ni teléfono -> 400 «correo o tu teléfono»', async () => {
+    let r; await correos(async () => { r = await pide('7.0.0.6', soloTel('688 60 00 06')); });
+    assert.strictEqual(r.code, 200, JSON.stringify(r.body));
+    const sin = base(); delete sin.email;
+    const r2 = await pide('7.0.0.7', sin); assert.strictEqual(r2.code, 400); assert.ok(/correo o tu teléfono/.test(r2.body.error), r2.body.error);
+  });
+  await prueba('Upstash (simulado): ni correo ni teléfono en claro; cuest: EX 600, lead: EX 86400, lim: con la IP EXPIRE ≤ 3600', async () => {
+    const guardado = { url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN, fetch: global.fetch };
+    const ordenes = [];
+    process.env.UPSTASH_REDIS_REST_URL = 'https://upstash.prueba'; process.env.UPSTASH_REDIS_REST_TOKEN = 'x';
+    global.fetch = async (url, o) => {
+      assert.ok(String(url).startsWith('https://upstash.prueba/'), 'fetch inesperado a ' + url);
+      const cmds = JSON.parse(o.body); ordenes.push(...cmds);
+      return { ok: true, status: 200, json: async () => cmds.map((c) => ({ result: c[0] === 'EXISTS' ? 0 : c[0] === 'INCR' ? 1 : 'OK' })) };
+    };
+    const conCorreo = base(); const tel = '677 50 00 05';
+    try {
+      await correos(async () => {
+        assert.strictEqual((await pide('7.0.1.1', conCorreo)).code, 200);
+        assert.strictEqual((await pide('7.0.1.1', soloTel(tel))).code, 200);
+        assert.strictEqual((await pide('7.0.1.1', base())).code, 200);
+        const r = await ejecutar('lead-perdido', validar['lead-perdido']({ sessionId: 'u1', historial: histLead, motivo: 'salida' }));
+        assert.ok(r.ok && r.enviado === true, 'aviso de casi cliente: ' + JSON.stringify(r));
+      });
+    } finally {
+      global.fetch = guardado.fetch;
+      for (const [k, v] of [['UPSTASH_REDIS_REST_URL', guardado.url], ['UPSTASH_REDIS_REST_TOKEN', guardado.token]]) { if (v == null) delete process.env[k]; else process.env[k] = v; }
+    }
+    const todo = JSON.stringify(ordenes);
+    for (const t of [conCorreo.email, 'prueba.es', '677500005', '677 50 00 05', '600112233', '600 11 22 33']) assert.ok(!todo.includes(t), 'en Upstash va «' + t + '»: ' + todo);
+    const set = (re, ex) => ordenes.some((c) => c[0] === 'SET' && re.test(c[1]) && c.includes('EX') && c[c.indexOf('EX') + 1] === ex);
+    assert.ok(set(/^cuest:[0-9a-f]{32}$/, '600'), 'cuest: con EX 600: ' + todo);
+    assert.ok(set(/^lead:[0-9a-f]{32}$/, '86400'), 'lead: con EX 86400: ' + todo);
+    assert.ok(ordenes.some((c) => c[0] === 'EXPIRE' && c[1].startsWith('lim:cuestionario:7.0.1.1:') && c[2] === '3600'), 'lim: con EXPIRE 3600: ' + todo);
+    const conIp = ordenes.filter((c) => c.some((x) => String(x).includes('7.0.1.1')));
+    assert.ok(conIp.length >= 6, 'órdenes con la IP: ' + conIp.length);
+    for (const c of conIp) {
+      const i = c[0] === 'EXPIRE' ? 2 : c.indexOf('EX') + 1;
+      if (c[0] === 'EXPIRE' || c.includes('EX')) assert.ok(Number(c[i]) <= 3600, 'caducidad > 1 h: ' + JSON.stringify(c));
+    }
+    assert.ok(!process.env.UPSTASH_REDIS_REST_URL && global.fetch === guardado.fetch, 'Upstash y fetch vuelven a como estaban');
   });
 
   console.log(`\n${ok} pruebas correctas${process.exitCode ? ', CON FALLOS' : ''}`);

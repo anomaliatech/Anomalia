@@ -3,6 +3,7 @@
 // (o tras unos minutos sin escribir) y se manda un email al equipo con sus datos
 // y la conversación, para llamarle. Solo vale un lead FIRMADO por el servidor
 // (línea [LEAD] del historial): nadie puede fabricar avisos desde fuera.
+const crypto = require('crypto');
 const { cargar } = require('../lib/config');
 const firma = require('../lib/firma');
 const email = require('../lib/email');
@@ -80,7 +81,9 @@ async function leadPerdido({ sessionId, historial = [], motivo } = {}) {
   const lead = leadDe(historial);
   if (!lead || !(lead.telefono || lead.email)) return { ok: true, enviado: false };
 
-  const clave = 'lead:' + (lead.telefono ? String(lead.telefono).replace(/\D/g, '') : String(lead.email).toLowerCase());
+  // En la caché nunca va el teléfono ni el correo, solo su huella.
+  const dato = lead.telefono ? String(lead.telefono).replace(/\D/g, '') : String(lead.email).toLowerCase();
+  const clave = 'lead:' + crypto.createHash('sha256').update(dato).digest('hex').slice(0, 32);
   if (await yaAvisado(clave)) return { ok: true, enviado: false };
 
   const dest = process.env.EMAIL_AVISOS || negocio.emailAvisos;

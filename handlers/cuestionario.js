@@ -1,6 +1,6 @@
 // Cuestionario por pasos de la web: el visitante marca su negocio, qué quiere mejorar,
-// cuántos son y para cuándo, deja su correo (y, si quiere, su teléfono) y pide la llamada
-// de diagnóstico; aquí se manda el aviso al equipo por correo. Nunca se responde
+// cuántos son y para cuándo, deja su correo o su teléfono (el que prefiera) y pide la
+// llamada de diagnóstico; aquí se manda el aviso al equipo por correo. Nunca se responde
 // «recibido» sin haber enviado el aviso: si el correo no sale, 503 y el navegador ofrece
 // WhatsApp con el resumen ya escrito. No se manda nada al visitante (así el formulario
 // no sirve para enviar correos a terceros). El registro no guarda datos personales.
@@ -9,9 +9,10 @@ const { cargar } = require('../lib/config');
 const email = require('../lib/email');
 const registro = require('../lib/registro');
 const { yaEnviado, marcarAviso } = require('./lead-perdido');
+const { telefonoNormal } = require('../lib/cuestionario');
 
 const MIN_MS = 3000;   // nadie rellena cuatro pasos en menos de 3 s
-const DEDUP_SEG = 600; // el mismo correo en 10 min: un solo aviso (doble clic, recarga)
+const DEDUP_SEG = 600; // el mismo correo o teléfono en 10 min: un solo aviso (doble clic, recarga)
 
 async function cuestionario(d) {
   const negocio = cargar();
@@ -25,8 +26,10 @@ async function cuestionario(d) {
     return { ok: true };
   }
 
-  // La clave es la huella (sha256) del correo normalizado: en la caché nunca va el correo.
-  const clave = 'cuest:' + crypto.createHash('sha256').update(String(d.email).trim().toLowerCase()).digest('hex').slice(0, 32);
+  // La clave es la huella (sha256) del correo normalizado o, si no hay correo, del teléfono
+  // normalizado: en la caché nunca va ni el correo ni el teléfono.
+  const base = d.email ? String(d.email).trim().toLowerCase() : 'tel:' + telefonoNormal(d.telefono);
+  const clave = 'cuest:' + crypto.createHash('sha256').update(base).digest('hex').slice(0, 32);
   if (await yaEnviado(clave)) {
     await registro.anota('cuestionario', { ...resumen, enviado: false, duplicado: true }).catch(() => {});
     return { ok: true };
