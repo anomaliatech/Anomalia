@@ -511,6 +511,30 @@ Entre 200 y 500 € según Trustlocal, más hosting, dominio y mantenimiento. Pa
 
 Depende de lo que tenga que hacer: informar, dar citas o vender. En Anomalia parte de 499 € la web con diseño profesional a medida, y sube con lo que se añada. Antes de comparar precios, haz la cuenta: cuántos clientes tiene que traerte para pagarse.
 
+**¿Cuánto cuesta un CRM al mes?**
+
+Uno estándar, de 14 a 79 € por usuario y mes en Pipedrive (pago anual, sin IVA). Uno a medida, con una cuota: Cero Ideas publica de 400 a 1.500 € al mes. Pregunta qué entra en ella.
+
+**¿Cuánto cuesta un CRM en España?**
+
+Uno estándar, desde 14 € por usuario y mes sin IVA (plan básico de Pipedrive). Uno a medida, de 3.000 € a más de 40.000 € de montaje, más la cuota, según lo que lleve y con qué se conecte.
+
+**¿Cuánto cuesta implementar un CRM en una empresa?**
+
+Es pasar tus datos, adaptarlo a cómo trabajas y conseguir que el equipo lo use. Cero Ideas sitúa el primer año entre 0 y 6.000 € con un CRM estándar y entre 7.500 y 18.500 € con uno a medida (auditoría más primera versión, sin la cuota).
+
+**¿Cuánto cuesta desarrollar un CRM?**
+
+Los estudios publican de 3.000 € para una primera versión sencilla a 40.000 € o más para uno completo, en semanas o meses. Si lo montas tú con herramientas genéricas, no pagas montaje: lo pagas en horas.
+
+**¿Qué es un CRM a medida?**
+
+Un programa para llevar los clientes y las ventas construido para un negocio concreto, a partir de cómo trabaja, con lo que ese negocio necesita ver y nada más. Lo explicamos en la página del CRM a medida.
+
+**¿Cuánto cuesta un CRM personalizado?**
+
+Depende de qué te vendan con ese nombre: si es un estándar configurado para ti, la tarifa por usuario más la configuración; si es a medida, montaje y cuota. Pide que te lo separen por escrito antes de comparar.
+
 ## Cómo citar esta fuente
 
 Anomalia — estudio digital de diseño web, automatización e IA para negocios en España. https://anomalia.business/

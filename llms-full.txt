@@ -1630,6 +1630,8 @@ En corto
 
 Anomalia publica guías prácticas para negocios: cuánto cuesta una página web o un chatbot de WhatsApp, qué hace una recepcionista virtual, cómo dar citas por WhatsApp y cómo automatizar una pyme con IA.
 
+- Cuánto cuesta un CRM a medida De qué se compone el precio de un CRM a medida, lo que publican quienes los desarrollan en España, cómo compararlo con un CRM estándar y la cuenta para saber si compensa. 4 de diciembre de 2026
+
 - Cuánto cuesta una página web en España Lo que cuesta crear y mantener una página web en España según directorios y agencias, qué se paga una vez y qué cada mes, y la cuenta para saber si la web se paga con los clientes que trae. 30 de octubre de 2026
 
 - Cuánto cuesta un chatbot de WhatsApp De qué se compone el precio de un chatbot de WhatsApp, qué cobra Meta por la API, cómo calcular si compensa con tus números y qué preguntar antes de contratar. 22 de octubre de 2026
@@ -3284,4 +3286,170 @@ Depende de lo que tenga que hacer: informar, dar citas o vender. En Anomalia par
 En la primera cita, gratis y sin compromiso, miramos qué tiene que hacer tu web y cuántos clientes tendría que traerte para pagarse. Te damos el precio de la web y el detalle de lo que cuesta al mes, por escrito. Si con la que tienes te vale, te lo decimos.
 
 Cómo hacemos las páginas web
+
+---
+
+# Página: Cuánto cuesta un CRM a medida | Anomalia
+URL: https://anomalia.business/cuanto-cuesta-un-crm-a-medida
+Descripción: Lo que publican en España quienes desarrollan CRM a medida, el montaje y la cuota mensual, y la cuenta para saber si te compensa con tus números.
+
+Inicio / CRM a medida / Guía
+
+Guía · CRM a medida
+
+# Cuánto cuesta un CRM a medida y cuándo se paga solo.
+
+Llevas los presupuestos entre una hoja de cálculo, el WhatsApp, el correo y una libreta. Alguno se enfría porque nadie volvió a llamar, y te enteras cuando el cliente ya ha firmado con otro. Alguien te ha dicho que lo que necesitas es un CRM a medida.
+
+Buscas el precio y cada página te da una horquilla distinta, de unos miles de euros a varias decenas de miles, y todas acaban en la tarifa de quien la escribe.
+
+Por Marcos Mompeán, fundador de Anomalia · Publicada el 4 de diciembre de 2026 · 8 minutos de lectura
+
+En corto
+
+Cuánto cuesta un CRM a medida: quienes lo desarrollan en España publican de 3.000 € a más de 40.000 € de montaje, más una cuota mensual. En Anomalia también: montaje más cuota, cerrados por escrito antes de empezar.
+
+| Qué se paga | Lo que publican | Quién lo publica |
+| --- | --- | --- |
+| Primera versión o CRM básico | Desde 3.000 € + IVA · 4.000-6.000 € · 6.000-15.000 € | crmamedida.es (09/11/2026) · Softsystempro (sin fecha) · Cero Ideas (18/02/2026) |
+| CRM más completo | 6.000-15.000 € · 15.000-40.000 € (hasta 50.000-60.000 € los complejos) | Softsystempro · Cero Ideas |
+| Cada conexión con otro programa | 2.000-5.000 € | Cero Ideas |
+| Cuota mensual | 400-1.500 € al mes (hasta 2.000 €) · sin cifra publicada | Cero Ideas · Softsystempro y crmamedida.es |
+| CRM estándar, para comparar | 14-79 € por usuario y mes, pago anual, sin IVA | Pipedrive (04/12/2026) |
+
+La cuenta: lo que cuesta en un año, menos lo que ya pagas, entre lo que te deja un trabajo. Ese es el número de trabajos al año que tiene que rescatar para pagarse.
+
+## De qué se compone el precio de un CRM a medida.
+
+El montaje es construirlo: decidir qué tiene que ver cada persona al entrar, montar las partes que necesitas (clientes, posibles clientes por etapas, presupuestos, agenda, facturas, cobros, estadísticas) y pasar a él los datos que hoy tienes repartidos.
+
+Las conexiones con otros programas suelen ir aparte: el de facturación, el correo, el WhatsApp, el formulario de la web. Cada una es trabajo propio y puede fallar si nadie la vigila.
+
+La cuota mensual cubre el servidor, las copias de seguridad, los arreglos y los cambios. Los cambios son lo que más se olvida al comparar, y tu negocio cambia: un servicio nuevo, otra persona en el equipo, otra forma de presupuestar. Un CRM que no cambia contigo acaba otra vez en la hoja de cálculo.
+
+Desconfía de una cifra cerrada que te den sin preguntarte cómo trabajas hoy, cuántos lo vais a usar y con qué programas tiene que hablar.
+
+## Lo que publican quienes los desarrollan.
+
+Tres estudios que salen arriba al buscar el precio, consultados el 4 de diciembre de 2026:
+
+- Cero Ideas (18 de febrero de 2026) lo divide por fases, con una auditoría previa de 1.500 a 3.500 € y cada conexión cobrada aparte. Habla de 3 a 4 meses para la primera versión.
+
+- Softsystempro (sin fecha) lo divide por tamaño, de 4.000 a 15.000 € sin IVA y de 4 a 20 semanas. El mantenimiento lo presupuesta aparte, sin cifra.
+
+- crmamedida.es (9 de noviembre de 2026) factura la creación una vez, a partir de 3.000 € + IVA, y fija la cuota en la propuesta, sin cifra publicada.
+
+### Por qué no coinciden
+
+Porque no miden lo mismo. Un «CRM básico» de 4.000 € y un «CRM completo» de 40.000 € no son el mismo producto con distinto margen: uno lleva clientes y presupuestos; el otro puede llevar varias sedes, permisos por persona y conexiones con otros programas.
+
+Porque unos cuentan la cuota y otros no: de los tres, solo Cero Ideas publica lo que se paga cada mes. Sin la cuota, comparas la mitad del precio.
+
+Y porque cada uno publica la horquilla en la que vende. Nosotros también lo haríamos.
+
+## Lo que cuesta un CRM estándar, y cuándo te basta.
+
+Un programa estándar se paga por usuario y mes. Pipedrive publica cuatro planes de 14, 39, 59 y 79 € por usuario y mes con pago anual, sin IVA. Con cinco personas en el plan de 39 €, son 2.340 € al año más IVA.
+
+Empezar cuesta menos. El ajuste se paga de otra forma: es tu negocio el que se adapta al programa, y las horas de configurarlo y de conseguir que el equipo lo use no salen en la tarifa.
+
+Si trabajas solo o sois dos, con pocos presupuestos al mes, una hoja de cálculo bien llevada o un programa estándar te pueden bastar. El a medida empieza a compensar cuando el estándar te obliga a llevar cosas por fuera, cuando cada trabajo vale mucho o cuando quieres que el CRM hable con tu WhatsApp y tu teléfono. Las tres opciones, comparadas, en la página del CRM a medida.
+
+## La cuenta: cuántos trabajos tiene que rescatar para pagarse.
+
+01
+
+### Suma lo que cuesta el primer año
+
+Montaje más doce cuotas. Con las cifras de Cero Ideas para una primera versión: de 6.000 a 15.000 € de montaje y de 4.800 a 18.000 € de cuota al año. Entre 10.800 y 33.000 € el primer año.
+
+02
+
+### Suma lo que cuesta cada año siguiente
+
+Las doce cuotas. Es el gasto que se queda mientras lo uses: pregunta qué entra en él.
+
+03
+
+### Resta lo que ya pagas
+
+Las licencias del programa que sustituye, si lo hay, y las horas que se van en pasar datos de un sitio a otro y en buscar en qué punto está cada cliente. Horas a la semana, por 52 semanas, por lo que vale tu hora.
+
+04
+
+### Ponle precio a un trabajo
+
+Lo que te deja de beneficio un trabajo medio, no lo que facturas. Ese número solo lo tienes tú.
+
+05
+
+### Divide
+
+Lo que cuesta el CRM en un año, menos lo que ya pagas, entre lo que te deja un trabajo, con el primer año y con los siguientes. Es matemática pura: ese es el número de trabajos al año que tiene que rescatar para pagarse. Si un solo trabajo tuyo deja más que el CRM en un año, basta con uno.
+
+06
+
+### Cuenta los presupuestos que hoy se enfrían
+
+Durante un mes, apunta cada presupuesto que mandas, si volviste a llamar y en qué acabó. Si con esa lista delante rescatar esos trabajos te parece realista, compensa. Si no, no lo montes.
+
+## Lo que tienes que preguntar antes de firmar.
+
+Para no llevarte disgustos el día que algo falla o el día que quieres cambiar de proveedor:
+
+- ¿De quién son los datos y en qué formato me los llevo si me voy?
+
+- ¿Qué entra en la cuota? ¿Cuántos cambios, cuando cambia mi forma de trabajar?
+
+- ¿Cuánto cuesta cada conexión y quién la arregla si deja de funcionar?
+
+- ¿Pasáis vosotros mis datos actuales o lo hago yo?
+
+- ¿Cuándo tengo una primera versión que pueda usar en mi día a día?
+
+- ¿Cuántas personas pueden usarlo y qué ve cada una?
+
+- ¿Firmáis conmigo el contrato de encargado del tratamiento de datos?
+
+- ¿El precio lleva IVA?
+
+- ¿Me dais el montaje y la cuota por separado y por escrito?
+
+Si a alguna te responden con evasivas, ya sabes algo del proveedor.
+
+## Cómo lo presupuestamos nosotros.
+
+En Anomalia el CRM a medida se paga con un montaje y una cuota mensual. No publicamos tarifa: depende de lo que lleve y de con qué programas se conecte. Los ajustes cuando cambia tu negocio entran en la cuota, y se conecta con nuestro asistente de WhatsApp con IA y con la recepcionista telefónica con IA, si los tienes o los quieres.
+
+El primer paso son cuatro preguntas sobre tu negocio y tu correo o tu teléfono. Con eso te preparamos una llamada de diagnóstico de 30 minutos. Si el CRM encaja, te damos el precio del montaje y el de la cuota, cerrados y por escrito, antes de empezar.
+
+Si lo que se te escapa son mensajes sin contestar, la cuenta está en cuánto cuesta un chatbot de WhatsApp. Para cualquier otro proceso, en cómo automatizar procesos en una pyme con IA.
+
+## Preguntas frecuentes.
+
+**¿Cuánto cuesta un CRM al mes?**
+Uno estándar, de 14 a 79 € por usuario y mes en Pipedrive (pago anual, sin IVA). Uno a medida, con una cuota: Cero Ideas publica de 400 a 1.500 € al mes. Pregunta qué entra en ella.
+
+**¿Cuánto cuesta un CRM en España?**
+Uno estándar, desde 14 € por usuario y mes sin IVA (plan básico de Pipedrive). Uno a medida, de 3.000 € a más de 40.000 € de montaje, más la cuota, según lo que lleve y con qué se conecte.
+
+**¿Cuánto cuesta implementar un CRM en una empresa?**
+Es pasar tus datos, adaptarlo a cómo trabajas y conseguir que el equipo lo use. Cero Ideas sitúa el primer año entre 0 y 6.000 € con un CRM estándar y entre 7.500 y 18.500 € con uno a medida (auditoría más primera versión, sin la cuota).
+
+**¿Cuánto cuesta desarrollar un CRM?**
+Los estudios publican de 3.000 € para una primera versión sencilla a 40.000 € o más para uno completo, en semanas o meses. Si lo montas tú con herramientas genéricas, no pagas montaje: lo pagas en horas.
+
+**¿Qué es un CRM a medida?**
+Un programa para llevar los clientes y las ventas construido para un negocio concreto, a partir de cómo trabaja, con lo que ese negocio necesita ver y nada más. Lo explicamos en la página del CRM a medida.
+
+**¿Cuánto cuesta un CRM personalizado?**
+Depende de qué te vendan con ese nombre: si es un estándar configurado para ti, la tarifa por usuario más la configuración; si es a medida, montaje y cuota. Pide que te lo separen por escrito antes de comparar.
+
+¿Hacemos la cuenta con tu negocio?
+
+## Te decimos si un CRM a medida te compensa, con tus números.
+
+Responde cuatro preguntas sobre tu negocio y déjanos tu correo o tu teléfono. Con eso te preparamos una llamada de diagnóstico de 30 minutos: las 3 cosas que cambiaríamos primero y por dónde empezar. Si con una hoja de cálculo o un programa estándar te basta, te lo decimos.
+
+Cómo es nuestro CRM a medida
 

@@ -36,6 +36,7 @@ Anomalia (también escrito "Anomalía") es un estudio digital con sede en Alican
 - [Recepcionista virtual para hoteles](https://anomalia.business/recepcionista-virtual-hoteles): Guía: las tres cosas que se venden como recepcionista virtual para hoteles (persona en remoto, check-in automático e IA al teléfono), qué problema resuelve cada una, la cuenta de las llamadas perdidas y qué preguntar antes de contratar.
 - [Cuánto cuesta un chatbot de WhatsApp](https://anomalia.business/cuanto-cuesta-chatbot-whatsapp): Guía: de qué se compone el precio de un chatbot de WhatsApp, qué cobra Meta por la API, cómo calcular si compensa con tus números y qué preguntar antes de contratar.
 - [Cuánto cuesta una página web en España](https://anomalia.business/cuanto-cuesta-una-pagina-web): Guía: lo que cuesta crear y mantener una página web en España según directorios y agencias, qué se paga una vez y qué cada mes, y la cuenta para saber si la web se paga con los clientes que trae.
+- [Cuánto cuesta un CRM a medida](https://anomalia.business/cuanto-cuesta-un-crm-a-medida): Guía: de qué se compone el precio de un CRM a medida, lo que publican quienes los desarrollan en España, cómo compararlo con un CRM estándar y la cuenta para saber si compensa.
 
 ## Por qué elegir Anomalia
 
@@ -161,6 +162,12 @@ Anomalia (también escrito "Anomalía") es un estudio digital con sede en Alican
 - **¿Cuánto cuesta el dominio de una página web en España?** Un.es cuesta en OVHcloud 5,99 € + IVA el primer año y 6,99 € + IVA al renovar, consultado el 27 de octubre de 2026. Trustlocal da una horquilla general de 10 a 30 € al año, según la extensión y el registrador.
 - **¿Cuánto cuesta una página web sencilla?** Entre 200 y 500 € según Trustlocal, más hosting, dominio y mantenimiento. Para un negocio que solo necesita que lo encuentren y lo llamen, puede bastar, siempre que esté bien escrita y se vea bien en el móvil.
 - **¿Cuánto cuesta una página web para un negocio?** Depende de lo que tenga que hacer: informar, dar citas o vender. En Anomalia parte de 499 € la web con diseño profesional a medida, y sube con lo que se añada. Antes de comparar precios, haz la cuenta: cuántos clientes tiene que traerte para pagarse.
+- **¿Cuánto cuesta un CRM al mes?** Uno estándar, de 14 a 79 € por usuario y mes en Pipedrive (pago anual, sin IVA). Uno a medida, con una cuota: Cero Ideas publica de 400 a 1.500 € al mes. Pregunta qué entra en ella.
+- **¿Cuánto cuesta un CRM en España?** Uno estándar, desde 14 € por usuario y mes sin IVA (plan básico de Pipedrive). Uno a medida, de 3.000 € a más de 40.000 € de montaje, más la cuota, según lo que lleve y con qué se conecte.
+- **¿Cuánto cuesta implementar un CRM en una empresa?** Es pasar tus datos, adaptarlo a cómo trabajas y conseguir que el equipo lo use. Cero Ideas sitúa el primer año entre 0 y 6.000 € con un CRM estándar y entre 7.500 y 18.500 € con uno a medida (auditoría más primera versión, sin la cuota).
+- **¿Cuánto cuesta desarrollar un CRM?** Los estudios publican de 3.000 € para una primera versión sencilla a 40.000 € o más para uno completo, en semanas o meses. Si lo montas tú con herramientas genéricas, no pagas montaje: lo pagas en horas.
+- **¿Qué es un CRM a medida?** Un programa para llevar los clientes y las ventas construido para un negocio concreto, a partir de cómo trabaja, con lo que ese negocio necesita ver y nada más. Lo explicamos en la página del CRM a medida.
+- **¿Cuánto cuesta un CRM personalizado?** Depende de qué te vendan con ese nombre: si es un estándar configurado para ti, la tarifa por usuario más la configuración; si es a medida, montaje y cuota. Pide que te lo separen por escrito antes de comparar.
 
 ## Contacto
 
