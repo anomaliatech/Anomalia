@@ -178,7 +178,7 @@
           '<div class="cq-campo cq-telcampo" id="' + P + 'telcampo" hidden><label for="' + P + 'tel">Teléfono <span class="cq-opc">(opcional)</span></label><input id="' + P + 'tel" name="telefono" type="tel" maxlength="30" autocomplete="tel" inputmode="tel"></div>' +
           '<div class="cq-hp" aria-hidden="true"><label for="' + P + 'web">Deja este campo vacío</label><input id="' + P + 'web" name="web" type="text" tabindex="-1" autocomplete="off"></div>' +
           '<label class="cq-casilla"><input type="checkbox" name="consentimiento" required><span>He leído la <a href="/#legal-privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>' +
-          '<p class="cq-legal">Responsable: Marcos Mompeán López (Anomalia). Para qué: escribirte para fijar la llamada de diagnóstico y hacerla, por teléfono o por videollamada. Tus derechos: acceso, rectificación, supresión y los demás, en contacto@anomalia.business.</p>' +
+          '<p class="cq-legal">Responsable: Marcos Mompeán López (Anomalia). Para qué: escribirte para fijar la llamada de diagnóstico y hacerla, por teléfono o por videollamada. Base legal: tu solicitud. Tus derechos: acceso, rectificación, supresión y los demás, en contacto@anomalia.business.</p>' +
         '</div>' +
         '<div class="cq-error" role="alert"></div>' +
         '<div class="cq-nav">' +
