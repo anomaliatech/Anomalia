@@ -163,7 +163,7 @@ Ver todas las guías →
 
 ## Cuéntanos sobre tu negocio.
 
-Sin compromiso. Contesta cuatro preguntas y te contactamos nosotros, o cuéntale a nuestro asistente qué necesita tu negocio y deja tu cita agendada al momento.
+Contesta cuatro preguntas, déjanos tu correo y te preparamos una llamada de diagnóstico de 30 minutos. O cuéntale a nuestro asistente qué necesita tu negocio y deja tu cita agendada al momento.
 
 Hablas con quien construye tu proyecto, no con un departamento de atención al cliente. Respondemos en menos de 24 h laborables.
 
@@ -1470,7 +1470,7 @@ En Anomalia construimos CRM a medida para negocios: un programa hecho para el tu
 | Cómo se hace | Se construye a partir de cómo trabajas. No es un programa estándar que se configura. |
 | Se conecta con | El asistente de WhatsApp con IA y la recepcionista telefónica con IA de Anomalia, si los tienes o los quieres. |
 | Precio | Montaje más cuota mensual, a presupuesto cerrado según lo que lleve. Los ajustes cuando cambia tu negocio entran en la cuota. No hay tarifa publicada. |
-| Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
+| Cómo empezar | Cuatro preguntas y tu correo en esta página, y te preparamos una llamada de diagnóstico de 30 minutos. O la primera cita gratuita, que reservas al momento con el asistente. |
 
 Lo que pasa sin él
 
@@ -1673,21 +1673,21 @@ CRM a medida
 
 # Página: Cuéntanos tu negocio en un minuto | Anomalia
 URL: https://anomalia.business/empezar
-Descripción: Cuatro preguntas sobre tu negocio y lo que quieres mejorar. En Anomalia te respondemos en menos de 24 h laborables, sin compromiso.
+Descripción: Cuatro preguntas sobre tu negocio y tu correo. Con eso, en Anomalia preparamos una llamada de diagnóstico de 30 minutos: las 3 cosas que cambiaríamos primero.
 
 Inicio / Empezar
 
-Primera cita gratis y sin compromiso
+Llamada de diagnóstico de 30 minutos
 
 # Cuéntanos tu negocio en un minuto.
 
-Cuatro preguntas: qué negocio tienes, qué te gustaría mejorar, cuántos sois y para cuándo, y cómo te contactamos. Con eso ya sabemos por dónde empezar y te respondemos en menos de 24 h laborables.
+Cuatro preguntas rápidas (qué negocio tienes, qué te gustaría mejorar, cuántos sois y para cuándo) y tu correo. Con eso te preparamos una llamada de diagnóstico de 30 minutos: las 3 cosas que cambiaríamos primero en tu negocio y por dónde empezar. Te escribimos en menos de 24 h laborables para fijar la hora.
 
 ## ¿Cómo se empieza a trabajar con Anomalia?
 
 En corto
 
-Con Anomalia empiezas contando tu caso: contestas cuatro preguntas sobre tu negocio y lo que quieres mejorar, y te respondemos en menos de 24 h laborables para una primera cita gratis y sin compromiso.
+Con Anomalia, el primer paso son cuatro preguntas rápidas sobre tu negocio y tu correo. Con eso te preparamos una llamada de diagnóstico de 30 minutos: las 3 cosas que cambiaríamos primero y por dónde empezar.
 
 Preguntas frecuentes
 

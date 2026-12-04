@@ -386,7 +386,7 @@ function llmsTxt(infos) {
   L.push('');
   L.push(`- Web: ${o.url}`);
   L.push(`- Reservar una primera cita gratuita (asistente con IA, 24/7): ${D}/#contacto`);
-  L.push(`- Contar tu caso en un minuto (cuestionario de cuatro preguntas): ${D}/empezar`);
+  L.push(`- Contar tu caso en un minuto (cuestionario de cuatro preguntas y llamada de diagnóstico de 30 minutos): ${D}/empezar`);
   L.push(`- Email: ${o.email}`);
   L.push(`- Teléfono: ${o.telefonoHumano}`);
   L.push(`- WhatsApp: https://wa.me/${o.telefono.replace(/\D/g, '')}`);
