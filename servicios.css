@@ -1,23 +1,11 @@
 /* ============================================================
-   ANOMALIA · Hoja de estilo de las páginas de servicio.
-   Comparte tokens, barra, pie, modal y decoración con index.html.
-   Se carga DESPUÉS de motion.css para reaprovechar sus patrones
-   (mk-glow, mk-split, mk-reveal, mk-marquee, mk-counter, mk-card…).
+   ANOMALIA · Hoja de estilo de las páginas interiores (servicios,
+   sectores y artículos). Va detrás de marca.css y motion.css y antes
+   de premium.css. Los colores, radios y letras salen de marca.css:
+   aquí no se escribe ninguno. Liso: sin degradados, sin brillos, sin
+   sombras, sin grano y sin desenfoques.
    ============================================================ */
 
-:root{
-  --bg:#0A0A0A; --bg2:#151515;
-  --paper:#FDFDFC; --mist:#C2C2C2; --mist-dim:#9B9B9B;
-  --gold:#C6A15B; --gold-deep:#8A6D2C; --gold-light:#D9C08A;
-  --line:rgba(255,255,255,.12);
-
-  --mk-primario:#C6A15B; --mk-secundario:#8A6D2C; --mk-fondo:#0A0A0A; --mk-texto:#FDFDFC;
-
-  --font-display:'Fraunces',ui-serif,Georgia,serif;
-  --font-body:'Manrope',system-ui,-apple-system,sans-serif;
-  --pad:clamp(1.4rem,4vw,3.5rem);
-  --ease:cubic-bezier(.16,1,.3,1);
-}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 img,svg{display:block;max-width:100%}
@@ -26,88 +14,65 @@ ul{list-style:none}
 button{font:inherit;color:inherit;cursor:pointer}
 body{
   font-family:var(--font-body);
-  background:var(--bg);
-  color:var(--paper);
+  background:var(--an-blanco);
+  color:var(--an-tinta);
   font-size:1.0625rem;line-height:1.6;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
   position:relative;
 }
-h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:var(--an-peso-titular);line-height:1.08;letter-spacing:var(--an-tracking-titular);text-wrap:balance}
 p{text-wrap:pretty}
-::selection{background:var(--gold);color:#111}
-:focus-visible{outline:2px solid var(--gold-light);outline-offset:3px;border-radius:4px}
+::selection{background:var(--an-acento);color:var(--an-sobre-acento)}
+:focus-visible{outline:2px solid var(--an-acento);outline-offset:2px}
+.an-fondo-tinta :focus-visible{outline-color:var(--an-sobre-acento)}
 
-/* ============ FONDO VIVO (toda la página) ============ */
-.site-bg{
-  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:
-    radial-gradient(60% 50% at 12% 8%,rgba(198,161,91,.14),transparent 60%),
-    radial-gradient(55% 45% at 92% 22%,rgba(138,109,44,.12),transparent 60%),
-    radial-gradient(70% 60% at 50% 108%,rgba(198,161,91,.10),transparent 60%),
-    var(--bg);
-}
-.site-bg::before{
-  content:"";position:absolute;inset:-20%;
-  background-image:
-    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(70% 70% at 50% 40%,#000,transparent 78%);
-  animation:bgDrift 34s linear infinite;
-}
-.site-bg i{
-  position:absolute;border-radius:50%;filter:blur(46px);opacity:.5;
-  background:radial-gradient(circle at 30% 30%,var(--gold-light),transparent 70%);
-}
-.site-bg i:nth-child(1){width:44vw;height:44vw;left:-10vw;top:-8vw;animation:orb1 26s ease-in-out infinite alternate}
-.site-bg i:nth-child(2){width:38vw;height:38vw;right:-12vw;top:18vh;background:radial-gradient(circle at 30% 30%,var(--gold-deep),transparent 70%);animation:orb2 32s ease-in-out infinite alternate}
-.site-bg i:nth-child(3){width:50vw;height:50vw;left:20vw;bottom:-24vw;animation:orb3 40s ease-in-out infinite alternate}
-@keyframes bgDrift{to{transform:translate3d(64px,64px,0)}}
-@keyframes orb1{to{transform:translate3d(6vw,4vh,0) scale(1.15)}}
-@keyframes orb2{to{transform:translate3d(-5vw,-6vh,0) scale(1.1)}}
-@keyframes orb3{to{transform:translate3d(-8vw,-3vh,0) scale(1.2)}}
+/* la «A» de fondo: motion.css pone position:relative a los hijos de .mk-glow;
+   la «A» tiene que seguir colocada en su esquina */
+/* en las cabeceras largas (artículos con el «En corto» y su tabla) la «A» no crece con la sección:
+   se queda arriba, detrás del titular, y no se mezcla con las tarjetas del mismo color */
+.hero>.an-marca{height:min(95%,40rem)}
+@media(max-width:700px){.hero>.an-marca{height:min(80%,24rem)}}
 
 /* ============ BARRA FIJA ============ */
 .bar{
   position:fixed;top:0;left:0;right:0;z-index:300;
   display:flex;align-items:center;justify-content:space-between;gap:.6rem;
   padding:.8rem clamp(.9rem,4vw,3.5rem);
-  background:linear-gradient(to bottom,rgba(10,10,10,.92),rgba(10,10,10,.55) 70%,transparent);
-  backdrop-filter:blur(10px);
-  transition:background .3s;
+  background:var(--an-blanco);border-bottom:1px solid transparent;
+  transition:border-color .3s;
 }
-.bar.solid{background:rgba(10,10,10,.94)}
+.bar.solid{border-bottom-color:var(--an-linea)}
 .bar-brand{display:inline-flex;align-items:center;gap:.6em;flex-shrink:0}
 .bar-brand img{height:21px;width:auto;flex-shrink:0}
-.bar-word{font-family:var(--font-body);font-weight:600;letter-spacing:.17em;text-transform:uppercase;font-size:.92rem;color:var(--paper)}
 .bar-nav{display:none;gap:1.6rem;margin:0 auto}
-.bar-nav a{font-size:.9rem;font-weight:600;color:var(--mist);transition:color .25s;white-space:nowrap}
-.bar-nav a:hover,.bar-nav a[aria-current="page"]{color:var(--gold-light)}
+.bar-nav a{font-size:.9rem;font-weight:600;color:var(--an-tinta);transition:color .25s;white-space:nowrap}
+.bar-nav a:hover,.bar-nav a[aria-current="page"]{color:var(--an-acento)}
 .bar-actions{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
 .bar-tel{
   display:inline-flex;align-items:center;gap:.5em;
-  font-weight:600;font-size:.95rem;padding:.55em .9em;border-radius:100px;
-  border:1px solid var(--line);color:var(--paper);white-space:nowrap;
-  transition:border-color .3s,background .3s;
+  font-weight:600;font-size:.95rem;padding:.55em .9em;border-radius:var(--an-radio-boton);
+  border:1px solid var(--an-linea);color:var(--an-tinta);white-space:nowrap;
+  transition:border-color .3s,color .3s;
 }
-.bar-tel:hover{border-color:var(--gold-light);background:rgba(255,255,255,.05)}
+.bar-tel:hover{border-color:var(--an-acento);color:var(--an-acento)}
 .bar-tel svg{width:15px;height:15px}
+/* botón principal: uno por pantalla, en el acento */
 .btn-gold{
   display:inline-flex;align-items:center;gap:.5em;white-space:nowrap;
-  font-weight:700;font-size:.95rem;padding:.62em 1.2em;border-radius:100px;
-  background:var(--gold);color:#141007;
-  box-shadow:0 8px 24px -10px rgba(198,161,91,.6);
-  transition:transform .3s var(--ease),background .3s;
+  font-weight:600;font-size:.95rem;padding:.62em 1.2em;border-radius:var(--an-radio-boton);
+  background:var(--an-acento);color:var(--an-sobre-acento);border:1px solid var(--an-acento);
+  transition:background .25s,border-color .25s,color .25s;
 }
-.btn-gold:hover{background:var(--gold-light);transform:translateY(-2px)}
+.btn-gold:hover{background:var(--an-acento-oscuro);border-color:var(--an-acento-oscuro)}
+/* secundario: contorno */
 .btn-ghost{
   display:inline-flex;align-items:center;gap:.5em;white-space:nowrap;
-  font-weight:600;font-size:.95rem;padding:.62em 1.2em;border-radius:100px;
-  border:1px solid var(--line);color:var(--paper);background:transparent;
-  transition:border-color .3s,background .3s;
+  font-weight:600;font-size:.95rem;padding:.62em 1.2em;border-radius:var(--an-radio-boton);
+  border:1px solid var(--an-borde-campo);color:var(--paper);background:transparent;
+  transition:border-color .25s,color .25s;
 }
-.btn-ghost:hover{border-color:var(--gold-light);background:rgba(255,255,255,.05)}
+.btn-ghost:hover{border-color:var(--gold-light);color:var(--gold-light)}
 @media(max-width:920px){
   .bar-tel .num{display:none}
   .bar-tel{padding:.55em .62em}
@@ -123,14 +88,16 @@ p{text-wrap:pretty}
 /* ============ ESTRUCTURA ============ */
 main{position:relative;z-index:1}
 .wrap{max-width:1080px;margin-inline:auto;padding-inline:var(--pad)}
-.section{padding-block:clamp(3.5rem,9vw,7rem);border-top:1px solid var(--line)}
+.section{position:relative;padding-block:clamp(3.5rem,9vw,7rem);border-top:1px solid var(--line)}
 .section:first-of-type{border-top:0}
+/* entre un bloque blanco y uno de apoyo el cambio de color ya separa: sin línea */
+section.an-fondo-apoyo,.an-fondo-apoyo+section{border-top-color:transparent}
 .eyebrow{
-  display:inline-block;font-family:var(--font-body);
-  font-size:.74rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+  display:inline-block;font-family:var(--font-mono);
+  font-size:.74rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
   color:var(--gold-light);margin-bottom:1.1em;
 }
-.section h2{font-size:clamp(1.8rem,4vw,2.9rem);color:#fff}
+.section h2{font-size:clamp(1.8rem,4vw,2.9rem);color:var(--paper)}
 .section > .wrap > .lead,.section-lead{
   color:var(--mist);font-size:clamp(1.05rem,1.8vw,1.28rem);
   margin-top:1.1rem;max-width:46rem;
@@ -138,84 +105,65 @@ main{position:relative;z-index:1}
 
 /* ============ MIGA DE PAN ============ */
 .crumbs{font-size:.82rem;color:var(--mist-dim);padding-top:clamp(6.5rem,12vw,8rem)}
-.crumbs a:hover{color:var(--gold-light)}
+.crumbs a{transition:color .25s}
+.crumbs a:hover{color:var(--an-acento)}
 .crumbs span{color:var(--mist)}
 
-/* ============ HERO ============ */
+/* ============ CABECERA ============ */
 .hero{position:relative;overflow:hidden;padding-block:clamp(2rem,5vw,3.5rem) clamp(3.5rem,9vw,6rem)}
 .hero .wrap{position:relative;z-index:1}
-.hero h1{font-size:clamp(2.2rem,5.4vw,3.9rem);color:#fff;max-width:20ch}
+.hero h1{font-size:clamp(2.2rem,5.4vw,3.9rem);color:var(--paper);max-width:20ch}
 /* titulares troceados: aire suficiente para no recortar g/p/j/tildes */
 .hero h1.mk-split{line-height:1.24}
 .mk-split .mk-w{padding:.16em .07em .32em;margin:0 -.07em}
 .mk-split .mk-w>span{transform:translateY(170%)}
 .hero .lead{color:var(--mist);font-size:clamp(1.1rem,2vw,1.42rem);margin-top:1.4rem;max-width:40rem}
+/* la frase de la cabecera: en la letra de texto y seminegra, para que no compita con el H1 */
 .hero-claim{
-  font-family:var(--font-display);font-style:italic;font-weight:500;
-  color:var(--gold-light);font-size:clamp(1.15rem,2.4vw,1.6rem);margin-top:1rem;
+  font-family:var(--font-body);font-weight:600;line-height:1.35;
+  color:var(--paper);font-size:clamp(1.1rem,2.1vw,1.4rem);margin-top:1rem;
 }
-/* palabra destacada dentro de la frase del hero:
-   romana dentro de la itálica, en claro, con un filete dorado fino que se traza */
-.hero-claim .hl{
-  font-style:normal;font-weight:600;color:var(--paper);
-  position:relative;padding-bottom:.06em;
-}
-.hero-claim .hl::after{
-  content:"";position:absolute;left:.03em;right:.03em;bottom:0;height:1px;
-  background:var(--gold-light);
-  transform:scaleX(0);transform-origin:left;
-  animation:claimHl .8s var(--ease) .5s forwards;
-}
-@keyframes claimHl{to{transform:scaleX(1)}}
-@media (prefers-reduced-motion:reduce){
-  .hero-claim .hl::after{transform:scaleX(1);animation:none}
-}
+/* palabra destacada de la frase: solo cambia el color */
+.hero-claim .hl{font-weight:inherit;color:var(--gold-light)}
 .hero-cta{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:2.2rem}
-.hero-motif{
-  position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;
-  display:grid;place-items:center;
-}
-.hero-motif svg{grid-area:1/1;width:min(88vw,780px);height:auto;transform-origin:center}
-.hero-motif .spin{animation:spin 70s linear infinite}
-.hero-motif .spin-rev{animation:spin 100s linear infinite reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-/* hero de landing: texto + chat visible sin hacer scroll en escritorio */
+/* cabecera de landing: texto + chat visible sin hacer scroll en escritorio */
 .hero-grid{display:grid;gap:2.2rem;align-items:center}
 @media(min-width:1000px){.hero-grid{grid-template-columns:1.05fr .95fr;gap:3rem}.hero-grid h1{max-width:16ch}}
 .hero-chat{position:relative;z-index:1}
 /* el chat lo pinta agchat.js después de cargar: en una columna, sin hueco reservado
-   la cabecera crecía ~570 px de golpe y movía el motivo y el brillo (CLS 0,35) */
+   la cabecera crecía ~570 px de golpe y movía lo que hay debajo (CLS 0,35) */
 @media(max-width:999px){.hero-chat{min-height:570px}.hero-chat:has([data-agchat-demo]){min-height:625px}}
-.hero-chat .agchat{box-shadow:0 46px 130px -50px rgba(0,0,0,.8)}
 .hero-proof{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:1.4rem;padding:0;list-style:none}
-.hero-proof li{display:inline-flex;align-items:center;gap:.45em;font-size:.9rem;color:var(--mist);font-weight:600}
-.hero-proof li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-light);flex-shrink:0}
+.hero-proof li{display:inline-flex;align-items:center;gap:.5em;font-family:var(--font-mono);font-size:.78rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--mist)}
+.hero-proof li::before{content:"";width:6px;height:6px;background:var(--gold-light);flex-shrink:0}
 
 /* ============ REJILLA DE TARJETAS ============ */
 .grid{display:grid;gap:1.2rem;margin-top:2.6rem}
 @media(min-width:680px){.grid.cols-2{grid-template-columns:1fr 1fr}}
 @media(min-width:820px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+/* tarjeta: el fondo contrario al de su sección y el borde en el acento al pasar */
 .card{
-  position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--bg2);
-  border:1px solid var(--line);border-radius:16px;padding:1.6rem 1.5rem;
-  transition:transform .45s var(--ease),border-color .45s,box-shadow .45s;
+  position:relative;background:var(--tarjeta);
+  border:1px solid transparent;border-radius:var(--an-radio-tarjeta);padding:1.6rem 1.5rem;
+  transition:transform .45s var(--ease),border-color .35s;
 }
-.card:hover{border-color:rgba(217,192,138,.4)}
-.card h3{font-size:1.2rem;color:#fff;margin-bottom:.5rem}
+.card:hover{border-color:var(--an-acento)}
+.card h3{font-size:1.2rem;color:var(--paper);margin-bottom:.5rem}
 .card p{color:var(--mist);font-size:.98rem}
 .card .ico{
-  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
-  border:1px solid var(--line);color:var(--gold-light);margin-bottom:1rem;
-  background:rgba(198,161,91,.08);
+  width:38px;height:38px;border-radius:var(--an-radio-etiqueta);display:grid;place-items:center;
+  border:1px solid var(--tarjeta-linea);color:var(--gold-light);margin-bottom:1rem;
+  background:transparent;
 }
 .card .ico svg{width:19px;height:19px}
-.card code,.checks code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;color:var(--gold-light);background:rgba(198,161,91,.1);padding:.1em .4em;border-radius:5px}
+/* nombres técnicos dentro del texto: letra de datos, sin caja detrás */
+.card code,.checks code{font-family:var(--font-mono);font-size:.86em;font-weight:500;color:var(--gold-light)}
 
 /* ============ LISTA CON CHECK ============ */
 .checks{margin-top:1.6rem;display:flex;flex-direction:column;gap:.9rem;max-width:44rem}
 .checks li{display:flex;gap:.8rem;align-items:flex-start;color:var(--mist);font-size:1.02rem;line-height:1.5}
 .checks li svg{flex-shrink:0;margin-top:.3rem;color:var(--gold-light);width:17px;height:17px}
-.checks li b{color:var(--paper);font-weight:700}
+.checks li b{color:var(--paper);font-weight:600}
 
 /* ============ DOS COLUMNAS ============ */
 .split{display:grid;gap:clamp(1.8rem,5vw,3.4rem);align-items:start}
@@ -227,65 +175,63 @@ main{position:relative;z-index:1}
 .steps{margin-top:2.2rem;max-width:44rem;display:flex;flex-direction:column}
 .step{display:grid;grid-template-columns:3rem 1fr;gap:1rem;padding:1.2rem 0;border-top:1px solid var(--line)}
 .step:last-child{border-bottom:1px solid var(--line)}
-.step b{font-family:var(--font-body);font-weight:700;color:var(--gold-light);font-size:1rem}
-.step h3{font-family:var(--font-display);font-size:1.18rem;color:#fff;margin-bottom:.2rem}
+.step b{font-family:var(--font-mono);font-weight:500;letter-spacing:.12em;color:var(--gold-light);font-size:.8rem}
+.step h3{font-size:1.18rem;font-weight:600;letter-spacing:-.02em;color:var(--paper);margin-bottom:.2rem}
 .step p{color:var(--mist);font-size:.98rem}
 
 /* ============ CONTADORES ============ */
 .counters{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(1.2rem,3.5vw,2.4rem);margin-top:2.4rem}
 @media(min-width:760px){.counters{grid-template-columns:repeat(4,1fr)}}
 .counter b{
-  display:block;font-family:var(--font-display);font-weight:600;
-  font-size:clamp(2rem,4.6vw,3.1rem);color:#fff;line-height:1.05;
+  display:block;font-family:var(--font-display);font-weight:var(--an-peso-titular);letter-spacing:var(--an-tracking-titular);
+  font-size:clamp(2rem,4.6vw,3.1rem);color:var(--paper);line-height:1.05;
 }
 .counter span{display:block;margin-top:.6rem;color:var(--mist);font-size:.95rem;max-width:15rem}
 
 /* ============ FRASE GIGANTE ============ */
 .statement{
+  position:relative;
   min-height:clamp(340px,52vh,560px);display:grid;place-items:center;text-align:center;
   padding-block:clamp(3rem,10vw,6rem);border-top:1px solid var(--line);
 }
 .statement p{
-  font-family:var(--font-display);font-style:italic;font-weight:500;
-  font-size:clamp(1.7rem,4.6vw,3.4rem);color:#fff;line-height:1.28;
-  max-width:22ch;margin-inline:auto;
+  font-family:var(--font-display);font-weight:var(--an-peso-titular);letter-spacing:var(--an-tracking-titular);
+  font-size:clamp(1.9rem,5vw,3.6rem);color:var(--paper);line-height:1.15;
+  max-width:22ch;margin-inline:auto;padding-inline:var(--pad);
 }
+/* la palabra clave de la frase */
 .statement .accent{color:var(--gold-light)}
 
 /* ============ MARQUESINA ============ */
-.marquee-sec{padding-block:clamp(2.4rem,6vw,4rem);border-top:1px solid var(--line);overflow:hidden}
+.marquee-sec{position:relative;padding-block:clamp(2.4rem,6vw,4rem);border-top:1px solid var(--line);overflow:hidden}
 .marquee-sec .mk-marquee-track span{
-  font-family:var(--font-display);font-size:clamp(1.4rem,3.4vw,2.6rem);
-  color:#fff;opacity:.9;
+  font-family:var(--font-display);font-weight:var(--an-peso-titular);letter-spacing:var(--an-tracking-titular);
+  font-size:clamp(1.4rem,3.4vw,2.6rem);color:var(--paper);
 }
-.marquee-sec .mk-marquee-track span::after{content:"·";margin:0 1.3rem;color:var(--gold)}
+.marquee-sec .mk-marquee-track span::after{content:"·";margin:0 1.3rem;color:var(--gold-light)}
 
 /* ============ TARJETA DE PRECIO ============ */
 .pricing{display:grid;gap:1.2rem;margin-top:2.6rem}
 @media(min-width:720px){.pricing{grid-template-columns:1fr 1fr;align-items:start}}
 .price-card{
-  position:relative;border:1px solid var(--line);border-radius:18px;
-  background:radial-gradient(120% 120% at 50% 0%,rgba(198,161,91,.09),transparent 60%),var(--bg2);
-  padding:2rem 1.8rem;
+  position:relative;border:1px solid transparent;border-radius:var(--an-radio-tarjeta);
+  background:var(--tarjeta);padding:2rem 1.8rem;
 }
-.price-card.featured{
-  border-color:rgba(217,192,138,.55);
-  background:radial-gradient(120% 130% at 50% 0%,rgba(198,161,91,.16),transparent 62%),var(--bg2);
-  box-shadow:0 44px 110px -55px rgba(198,161,91,.6);
-}
+.price-card.featured{border-color:var(--an-acento)}
 @media(min-width:720px){.price-card.featured{transform:translateY(-10px)}}
-.price-tag{font-family:var(--font-display);font-weight:600;font-size:clamp(2.4rem,6vw,3.4rem);color:#fff;line-height:1}
-.price-tag small{font-family:var(--font-body);font-size:1rem;font-weight:600;color:var(--mist);margin-left:.3rem}
-.price-card h3{font-size:1.15rem;color:#fff;margin-bottom:.9rem}
+.price-tag{font-family:var(--font-display);font-weight:var(--an-peso-titular);letter-spacing:var(--an-tracking-titular);font-size:clamp(2.4rem,6vw,3.4rem);color:var(--paper);line-height:1}
+.price-tag small{font-family:var(--font-body);font-size:1rem;font-weight:600;letter-spacing:0;color:var(--mist);margin-left:.3rem}
+.price-card h3{font-size:1.15rem;color:var(--paper);margin-bottom:.9rem}
 .price-card .cond{margin-top:.6rem;color:var(--mist);font-size:.95rem}
 .price-card ul{margin-top:1.3rem;display:flex;flex-direction:column;gap:.7rem}
 .price-card li{display:flex;gap:.7rem;align-items:flex-start;color:var(--mist);font-size:.96rem}
 .price-card li svg{flex-shrink:0;margin-top:.28rem;color:var(--gold-light);width:16px;height:16px}
 .price-note{margin-top:1.6rem;font-size:.9rem;color:var(--mist-dim);max-width:44rem}
 .price-badge{
-  position:absolute;top:-.8rem;left:1.6rem;font-size:.68rem;font-weight:700;
-  letter-spacing:.14em;text-transform:uppercase;color:#141007;background:var(--gold);
-  padding:.35em .8em;border-radius:100px;
+  position:absolute;top:-.8rem;left:1.6rem;
+  font-family:var(--font-mono);font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--an-sobre-acento);background:var(--an-acento);
+  padding:.35em .8em;border-radius:var(--an-radio-etiqueta);
 }
 
 /* ============ FAQ ============ */
@@ -293,71 +239,75 @@ main{position:relative;z-index:1}
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{
   display:flex;justify-content:space-between;align-items:center;gap:1rem;
-  padding:1.3rem 0;font-family:var(--font-display);font-size:1.08rem;font-weight:500;
-  cursor:pointer;list-style:none;color:#fff;
+  padding:1.3rem 0;font-family:var(--font-display);font-size:1.08rem;font-weight:600;letter-spacing:-.02em;
+  cursor:pointer;list-style:none;color:var(--paper);
 }
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-family:var(--font-body);font-size:1.4rem;color:var(--gold-light);transition:transform .3s;flex-shrink:0}
+.faq summary::after{content:"+";font-family:var(--font-body);font-weight:400;font-size:1.5rem;color:var(--gold-light);transition:transform .3s;flex-shrink:0}
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq .a{padding-bottom:1.4rem;color:var(--mist);max-width:46rem}
 
-/* ============ CTA FINAL ============ */
-.cta-final{text-align:center;padding-block:clamp(3.5rem,9vw,6.5rem);border-top:1px solid var(--line)}
-.cta-final h2{font-size:clamp(2rem,5vw,3.4rem);color:#fff}
+/* ============ CIERRE ============ */
+/* liso: el botón principal no lleva el anillo que late alrededor (mk-pulse de motion.css) */
+.btn-gold.mk-pulse::after{display:none}
+.cta-final{position:relative;text-align:center;padding-block:clamp(3.5rem,9vw,6.5rem);border-top:1px solid var(--line)}
+.cta-final h2{font-size:clamp(2rem,5vw,3.4rem);color:var(--paper)}
 .cta-final .lead{margin:1.1rem auto 0;color:var(--mist);max-width:40rem}
 .cta-final .hero-cta{justify-content:center;margin-top:2rem}
 
-/* ============ PIE ============ */
-.foot{border-top:1px solid var(--line);position:relative;z-index:1;background:var(--bg)}
+/* ============ PIE (bloque inverso con .an-fondo-tinta) ============ */
+.foot{border-top:1px solid var(--line);position:relative;z-index:1}
+.foot.an-fondo-tinta{border-top:0}
 .foot .wrap{padding-block:clamp(3rem,6vw,4.5rem) 2rem}
 .foot-grid{display:grid;gap:2.2rem;grid-template-columns:1fr;padding-bottom:2.5rem;border-bottom:1px solid var(--line)}
 @media(min-width:760px){.foot-grid{grid-template-columns:1.5fr 1fr 1fr}}
 .foot-brand .bar-brand{margin-bottom:.9rem}
 .foot-brand p{color:var(--mist-dim);max-width:24rem;font-size:.94rem}
-.foot-col h3{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim);margin-bottom:1rem;font-weight:700}
+.foot-col h3{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist-dim);margin-bottom:1rem;font-weight:500}
 .foot-col a,.foot-col span{display:block;color:var(--mist);font-size:.93rem;margin-bottom:.6rem}
-.foot-col a:hover{color:#fff}
+.foot-col a:hover{color:var(--gold-light)}
 .foot-bottom{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;align-items:center;padding-top:1.6rem}
 .foot-bottom span,.foot-bottom a{font-size:.8rem;color:var(--mist-dim)}
 .foot-legal{display:flex;gap:1.2rem}
-.foot-legal a:hover{color:#fff}
+.foot-legal a:hover{color:var(--paper)}
 
-/* ============ BANNER COOKIES ============ */
+/* ============ AVISO DE COOKIES ============ */
 .cookie{
   position:fixed;left:0;right:0;bottom:0;z-index:350;
-  background:var(--bg2);border-top:1px solid var(--line);padding:1.3rem var(--pad);
+  background:var(--an-blanco);border-top:1px solid var(--an-linea);padding:1.3rem var(--pad);
   transform:translateY(120%);transition:transform .5s var(--ease);
 }
 .cookie.show{transform:none}
 .cookie-in{max-width:1140px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center;justify-content:space-between}
-.cookie p{color:var(--mist);font-size:.86rem;max-width:52rem;line-height:1.6}
-.cookie p a{color:var(--gold-light);border-bottom:1px solid currentColor}
+.cookie p{color:var(--an-tinta);font-size:.86rem;max-width:52rem;line-height:1.6}
+.cookie p a{color:var(--an-acento);border-bottom:1px solid currentColor}
 .cookie-act{display:flex;gap:.6rem;flex-shrink:0}
 .cookie .btn-ghost,.cookie .btn-gold{padding:.6em 1.1em;font-size:.85rem}
 @media(max-width:640px){.cookie-in{flex-direction:column;align-items:stretch}.cookie-act{width:100%}.cookie-act>*{flex:1}}
 
 /* ============================================================
-   DECORACIÓN VIVA DE LAS TARJETAS
-   Cada nicho de web y cada vía de "Visible en Google" lleva una
-   animación propia, ligada a lo que representa. CSS puro (+ algún
-   SVG): sin dependencias y sin coste de JS.
+   DIBUJOS CON MOVIMIENTO DE LAS TARJETAS
+   Cada nicho de web y cada vía de «Visible en Google» lleva un
+   dibujo propio, de línea y en el acento, muy suave: acompaña al
+   texto, no compite con él. CSS puro (+ algún SVG), sin JS.
+   Los patrones repetidos (código de barras, retícula) son máscaras
+   de SVG, no degradados.
    ============================================================ */
 .card{overflow:hidden;isolation:isolate}
 .card > *:not(.niche-art){position:relative;z-index:1}
 .niche-art{
   position:absolute;inset:0;z-index:0;pointer-events:none;
-  color:var(--gold-light);opacity:.3;
+  color:var(--an-acento);opacity:.22;
   transition:opacity .45s var(--ease);
 }
-.card:hover .niche-art{opacity:.82}
+.card:hover .niche-art{opacity:.5}
 .niche-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .niche-art i{font-style:normal}
 
 /* 1 · Restaurantes y locales — el vaho que sube de un plato caliente (esquina superior derecha) */
 .niche-art--resto i{
-  position:absolute;top:14%;width:2px;height:18px;border-radius:2px;
-  background:linear-gradient(to top,transparent,currentColor);
-  filter:blur(.4px);animation:naSteam 3.4s ease-in-out infinite;
+  position:absolute;top:14%;width:2px;height:18px;
+  background:currentColor;animation:naSteam 3.4s ease-in-out infinite;
 }
 .niche-art--resto i:nth-child(1){right:20%}
 .niche-art--resto i:nth-child(2){right:13%;height:24px;animation-delay:.8s}
@@ -369,23 +319,21 @@ main{position:relative;z-index:1}
 }
 
 /* 2 · Tiendas y ecommerce — el código de barras del catálogo, desplazándose */
-.niche-art--shop{opacity:.18}
-.card:hover .niche-art--shop{opacity:.5}
+.niche-art--shop{opacity:.22}
+.card:hover .niche-art--shop{opacity:.46}
+/* una etiqueta de código de barras en la esquina, lejos del texto */
 .niche-art--shop::before{
-  content:"";position:absolute;top:0;bottom:0;right:0;width:50%;
-  background:repeating-linear-gradient(90deg,
-    currentColor 0 2px,transparent 2px 5px,
-    currentColor 5px 7px,transparent 7px 13px,
-    currentColor 13px 16px,transparent 16px 22px);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 72%);
-  mask:linear-gradient(90deg,transparent,#000 72%);
+  content:"";position:absolute;top:1.6rem;right:1.5rem;width:84px;height:38px;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h2v10H0zM5 0h2v10H5zM13 0h3v10h-3z'/%3E%3C/svg%3E") 0 0 / 22px 100% repeat-x;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0h2v10H0zM5 0h2v10H5zM13 0h3v10h-3z'/%3E%3C/svg%3E") 0 0 / 22px 100% repeat-x;
   animation:naBarcode 5s linear infinite;
 }
-@keyframes naBarcode{to{background-position-x:-44px}}
+@keyframes naBarcode{to{-webkit-mask-position:-44px 0;mask-position:-44px 0}}
 
 /* 3 · Clínicas y despachos — el latido en el monitor (franja inferior) */
-.niche-art--clinic{opacity:.26}
-.card:hover .niche-art--clinic{opacity:.72}
+.niche-art--clinic{opacity:.22}
+.card:hover .niche-art--clinic{opacity:.5}
 .niche-art--clinic svg{top:auto;bottom:0;height:30%}
 .niche-art--clinic path{
   stroke-dasharray:46 420;stroke-dashoffset:0;
@@ -394,8 +342,8 @@ main{position:relative;z-index:1}
 @keyframes naPulse{to{stroke-dashoffset:-466}}
 
 /* 4 · Inmobiliarias — el plano de la casa dibujándose (esquina inferior derecha) */
-.niche-art--realty{opacity:.24}
-.card:hover .niche-art--realty{opacity:.66}
+.niche-art--realty{opacity:.2}
+.card:hover .niche-art--realty{opacity:.46}
 .niche-art--realty svg{left:auto;right:-2%;top:auto;bottom:4%;width:38%;height:52%}
 .niche-art--realty path{
   --len:340px;stroke-dasharray:340;stroke-dashoffset:340;
@@ -422,23 +370,23 @@ main{position:relative;z-index:1}
 .niche-art--landing::after{width:44px;height:44px;margin:-22px -22px 0 0;border:1.5px solid currentColor;animation:naTarget 2.9s var(--ease) infinite}
 @keyframes naTarget{0%{transform:scale(.3);opacity:0}38%{opacity:1}100%{transform:scale(2);opacity:0}}
 
-/* 7 · SEO técnico — el rastreador escaneando la página */
+/* 7 · SEO técnico — el rastreador recorriendo la página (retícula de puntos + línea que barre) */
 .niche-art--seo-tech::before{
-  content:"";position:absolute;inset:0;
-  background-image:radial-gradient(currentColor .8px,transparent .9px);
-  background-size:15px 15px;opacity:.3;
+  content:"";position:absolute;inset:0;opacity:.4;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Ccircle cx='7.5' cy='7.5' r='.9'/%3E%3C/svg%3E") 0 0 / 15px 15px repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Ccircle cx='7.5' cy='7.5' r='.9'/%3E%3C/svg%3E") 0 0 / 15px 15px repeat;
 }
 .niche-art--seo-tech::after{
-  content:"";position:absolute;top:-12%;bottom:-12%;width:2px;left:-6%;
-  background:linear-gradient(to bottom,transparent,currentColor,transparent);
-  box-shadow:0 0 12px 2px color-mix(in srgb,var(--gold-light) 45%,transparent);
+  content:"";position:absolute;top:0;bottom:0;width:1px;left:-6%;opacity:.55;
+  background:currentColor;
   animation:naScan 3.6s cubic-bezier(.5,0,.5,1) infinite;
 }
 @keyframes naScan{0%{left:-6%}70%,100%{left:106%}}
 
 /* 8 · SEO de contenido — el tráfico orgánico que sube con el tiempo */
-.niche-art--seo-content{opacity:.24}
-.card:hover .niche-art--seo-content{opacity:.6}
+.niche-art--seo-content{opacity:.2}
+.card:hover .niche-art--seo-content{opacity:.46}
 .niche-art--seo-content svg{top:auto;bottom:0;height:60%}
 .niche-art--seo-content path{
   --len:260px;stroke-dasharray:260;stroke-dashoffset:260;
@@ -459,15 +407,15 @@ main{position:relative;z-index:1}
 /* ---- Sección "herramientas de IA" (automatización) ---- */
 
 /* Agente que agenda citas 24/7 — el calendario con un hueco que se reserva */
-.niche-art--agenda{display:flex;align-items:flex-start;justify-content:flex-end;padding:.95rem 1.05rem;opacity:.34}
+.niche-art--agenda{display:flex;align-items:flex-start;justify-content:flex-end;padding:.95rem 1.05rem;opacity:.3}
 .niche-art--agenda span{display:grid;grid-template-columns:repeat(4,7px);grid-auto-rows:7px;gap:4px}
-.niche-art--agenda i{width:7px;height:7px;border-radius:2px;background:currentColor;opacity:.35}
+.niche-art--agenda i{width:7px;height:7px;background:currentColor;opacity:.35}
 .niche-art--agenda i:nth-child(7){animation:naBooked 3s ease-in-out infinite}
-@keyframes naBooked{0%,100%{opacity:.35;transform:scale(1)}45%{opacity:1;transform:scale(1.45);box-shadow:0 0 10px currentColor}}
+@keyframes naBooked{0%,100%{opacity:.35;transform:scale(1)}45%{opacity:1;transform:scale(1.45)}}
 
 /* Recepcionista telefónica — las ondas de señal de la llamada (esquina inferior derecha) */
-.niche-art--phone{opacity:.32}
-.card:hover .niche-art--phone{opacity:.78}
+.niche-art--phone{opacity:.28}
+.card:hover .niche-art--phone{opacity:.56}
 .niche-art--phone i{
   position:absolute;right:16px;bottom:14px;border:2px solid currentColor;
   border-right-color:transparent;border-bottom-color:transparent;border-radius:50%;
@@ -480,9 +428,9 @@ main{position:relative;z-index:1}
 @keyframes naWave{0%,100%{opacity:.25}50%{opacity:1}}
 
 /* Presupuestos y facturas — las líneas del documento escribiéndose */
-.niche-art--invoice{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:1.1rem 1.1rem 0 0;opacity:.22}
-.card:hover .niche-art--invoice{opacity:.55}
-.niche-art--invoice i{display:block;height:3px;border-radius:2px;background:currentColor;transform-origin:left;animation:naType 3.6s var(--ease) infinite}
+.niche-art--invoice{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:1.1rem 1.1rem 0 0;opacity:.2}
+.card:hover .niche-art--invoice{opacity:.42}
+.niche-art--invoice i{display:block;height:3px;background:currentColor;transform-origin:left;animation:naType 3.6s var(--ease) infinite}
 .niche-art--invoice i:nth-child(1){width:58px}
 .niche-art--invoice i:nth-child(2){width:44px;animation-delay:.35s}
 .niche-art--invoice i:nth-child(3){width:52px;animation-delay:.7s}
@@ -491,14 +439,14 @@ main{position:relative;z-index:1}
 @keyframes naType{0%,100%{transform:scaleX(0)}22%,82%{transform:scaleX(1)}}
 
 /* Recordatorios — la campana que suena */
-.niche-art--remind{opacity:.26}
-.card:hover .niche-art--remind{opacity:.66}
+.niche-art--remind{opacity:.22}
+.card:hover .niche-art--remind{opacity:.48}
 .niche-art--remind svg{left:auto;right:3%;top:7%;bottom:auto;width:34%;height:50%}
 .niche-art--remind path{transform-box:fill-box;transform-origin:50% 10%;animation:naRing 3.4s ease-in-out infinite}
 @keyframes naRing{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(13deg)}76%{transform:rotate(-10deg)}85%{transform:rotate(6deg)}93%{transform:rotate(-3deg)}}
 
 /* Seguimiento de clientes — el mensaje que va y vuelve (franja inferior) */
-.niche-art--follow{opacity:.3}
+.niche-art--follow{opacity:.28}
 .niche-art--follow::before,.niche-art--follow::after{
   content:"";position:absolute;top:82%;width:6px;height:6px;border-radius:50%;
   background:currentColor;margin-top:-3px;opacity:.5;
@@ -507,14 +455,14 @@ main{position:relative;z-index:1}
 .niche-art--follow::after{right:16%}
 .niche-art--follow i{
   position:absolute;top:82%;left:16%;width:9px;height:9px;border-radius:50%;
-  background:currentColor;margin-top:-4.5px;box-shadow:0 0 9px currentColor;
+  background:currentColor;margin-top:-4.5px;
   animation:naPing 3s var(--ease) infinite;
 }
 @keyframes naPing{0%,4%{left:16%}46%,54%{left:calc(84% - 9px)}96%,100%{left:16%}}
 
 /* Lo que necesites — el sistema a medida que se conecta */
-.niche-art--custom{opacity:.24}
-.card:hover .niche-art--custom{opacity:.62}
+.niche-art--custom{opacity:.2}
+.card:hover .niche-art--custom{opacity:.46}
 .niche-art--custom svg{left:auto;right:2%;top:auto;bottom:4%;width:42%;height:52%}
 .niche-art--custom path{stroke-dasharray:4 6;animation:naMarch 1.4s linear infinite}
 .niche-art--custom circle{animation:naNode 2.8s ease-in-out infinite}
@@ -526,22 +474,20 @@ main{position:relative;z-index:1}
 
 /* ---- Sección "cómo se audita" (auditoría) ---- */
 
-/* Por fuera — el barrido que revisa todo lo público (esquina superior derecha) */
-.niche-art--audit-out{opacity:.3}
-.card:hover .niche-art--audit-out{opacity:.7}
+/* Por fuera — el barrido que revisa todo lo público (esquina superior derecha): un arco que gira */
+.niche-art--audit-out{opacity:.26}
+.card:hover .niche-art--audit-out{opacity:.52}
 .niche-art--audit-out::before{
   content:"";position:absolute;top:-34%;right:-24%;width:78%;aspect-ratio:1;border-radius:50%;
-  background:conic-gradient(from 120deg,rgba(217,192,138,.42),transparent 40%);
-  -webkit-mask:radial-gradient(circle,transparent 56%,#000 59%,#000 90%,transparent 95%);
-  mask:radial-gradient(circle,transparent 56%,#000 59%,#000 90%,transparent 95%);
+  border:2px solid transparent;border-top-color:currentColor;
   animation:naRadar 5.5s linear infinite;
 }
 @keyframes naRadar{to{transform:rotate(360deg)}}
 
 /* Por dentro — el formulario que se va rellenando */
-.niche-art--audit-in{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:1.1rem 1.1rem 0 0;opacity:.28}
-.card:hover .niche-art--audit-in{opacity:.62}
-.niche-art--audit-in i{position:relative;display:block;width:52px;height:9px;border:1.5px solid currentColor;border-radius:2px;overflow:hidden}
+.niche-art--audit-in{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding:1.1rem 1.1rem 0 0;opacity:.24}
+.card:hover .niche-art--audit-in{opacity:.48}
+.niche-art--audit-in i{position:relative;display:block;width:52px;height:9px;border:1.5px solid currentColor;overflow:hidden}
 .niche-art--audit-in i::after{content:"";position:absolute;inset:0;background:currentColor;transform-origin:left;transform:scaleX(0);animation:naFill 4.4s var(--ease) infinite}
 .niche-art--audit-in i:nth-child(2)::after{animation-delay:.6s}
 .niche-art--audit-in i:nth-child(3)::after{animation-delay:1.2s}
@@ -549,8 +495,8 @@ main{position:relative;z-index:1}
 @keyframes naFill{0%,100%{transform:scaleX(0)}28%,84%{transform:scaleX(1)}}
 
 /* El cruce — las dos mitades que se acercan y se solapan (esquina inferior derecha) */
-.niche-art--audit-x{opacity:.28}
-.card:hover .niche-art--audit-x{opacity:.68}
+.niche-art--audit-x{opacity:.24}
+.card:hover .niche-art--audit-x{opacity:.5}
 .niche-art--audit-x i{
   position:absolute;bottom:12%;right:22%;width:38px;height:38px;margin:0 19px 19px 0;
   border:1.6px solid currentColor;border-radius:50%;
@@ -570,55 +516,26 @@ main{position:relative;z-index:1}
 
 /* menos protagonismo en móvil: el texto ocupa toda la tarjeta */
 @media(max-width:600px){
-  .niche-art{opacity:.18}
-  .card:hover .niche-art{opacity:.3}
-  .niche-art--shop{opacity:.1}
-  .niche-art--realty{opacity:.15}
-  .niche-art--clinic{opacity:.18}
-  .niche-art--seo-content{opacity:.16}
-  .niche-art--invoice{opacity:.14}
-  .niche-art--custom{opacity:.15}
-  .niche-art--follow{opacity:.18}
-  .niche-art--remind{opacity:.16}
-  .niche-art--phone{opacity:.2}
-  .niche-art--agenda{opacity:.22}
-  .niche-art--audit-in{opacity:.16}
-  .niche-art--audit-x{opacity:.2}
-  .niche-art--audit-out{opacity:.2}
+  .niche-art{opacity:.14}
+  .card:hover .niche-art{opacity:.24}
+  .niche-art--shop{opacity:.08}
+  .niche-art--realty{opacity:.12}
+  .niche-art--clinic{opacity:.14}
+  .niche-art--seo-content{opacity:.12}
+  .niche-art--invoice{opacity:.12}
+  .niche-art--custom{opacity:.12}
+  .niche-art--follow{opacity:.14}
+  .niche-art--remind{opacity:.12}
+  .niche-art--phone{opacity:.16}
+  .niche-art--agenda{opacity:.18}
+  .niche-art--audit-in{opacity:.12}
+  .niche-art--audit-x{opacity:.16}
+  .niche-art--audit-out{opacity:.16}
 }
-
-/* ============================================================
-   SEPARADOR ENTRE SECCIONES
-   Ni corte plano ni destello: la línea se difumina en los
-   extremos y una luz cálida y ancha la recorre muy despacio,
-   como una corriente. Nada llamativo.
-   ============================================================ */
-.section,.statement,.marquee-sec,.cta-final{position:relative;border-top:0}
-.section::before,.statement::before,.marquee-sec::before,.cta-final::before{
-  content:"";position:absolute;left:0;right:0;top:-1px;height:1px;
-  background:linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 88%,transparent);
-}
-.section::after,.statement::after,.marquee-sec::after,.cta-final::after{
-  content:"";position:absolute;top:-1px;left:0;right:0;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(217,192,138,.34) 45%,rgba(217,192,138,.34) 55%,transparent) 0 0/620px 100% repeat-x;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
-  mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
-  animation:naDivider 34s linear infinite;
-}
-@keyframes naDivider{to{background-position:620px 0}}
-.section:nth-of-type(3)::after{animation-duration:40s;animation-direction:reverse}
-.section:nth-of-type(4)::after{animation-duration:31s}
-.section:nth-of-type(5)::after{animation-duration:44s;animation-direction:reverse}
-.section:nth-of-type(6)::after{animation-duration:37s}
-.section:nth-of-type(7)::after{animation-duration:29s;animation-direction:reverse}
-.section:nth-of-type(8)::after{animation-duration:42s}
-.statement::after{animation-duration:46s;animation-direction:reverse}
-.cta-final::after{animation-duration:33s}
 
 /* ============ MOVIMIENTO REDUCIDO / SIN JS ============ */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .site-bg::before,.site-bg i,.hero-motif .spin,.hero-motif .spin-rev{animation:none}
   .niche-art,.niche-art *,.niche-art::before,.niche-art::after,.niche-art i,.niche-art i::after{animation:none!important}
   .niche-art--clinic path,.niche-art--realty path,.niche-art--seo-content path{
     stroke-dasharray:none!important;stroke-dashoffset:0!important;
@@ -630,7 +547,6 @@ main{position:relative;z-index:1}
   .niche-art--follow i{display:none!important}
   .niche-art--audit-x i:nth-child(1){transform:translateX(-14px)!important}
   .niche-art--audit-x i:nth-child(2){transform:translateX(14px)!important}
-  .section::after,.statement::after,.marquee-sec::after,.cta-final::after{display:none!important}
 }
 
 /* landing en móvil: el botón de reservar sube justo debajo del titular */
@@ -644,22 +560,32 @@ main{position:relative;z-index:1}
 /* ============ GUÍAS (texto largo) ============ */
 .guia-meta{margin-top:1.3rem;font-size:.88rem;color:var(--mist-dim)}
 .guia-meta b{color:var(--mist);font-weight:600}
-.resumen{margin-top:2rem;max-width:46rem;border:1px solid rgba(217,192,138,.35);border-radius:18px;padding:1.5rem 1.6rem;background:radial-gradient(120% 130% at 0% 0%,rgba(198,161,91,.1),transparent 60%),var(--bg2)}
-.resumen p:first-child{font-size:.72rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.7rem}
+.guia-meta a{color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.guia-meta a b{color:inherit}
+.guia-meta a:hover{color:var(--an-acento-oscuro)}
+/* «En corto»: tarjeta lisa, sin borde ni franja */
+.resumen{margin-top:2rem;max-width:46rem;border-radius:var(--an-radio-tarjeta);padding:1.5rem 1.6rem;background:var(--tarjeta)}
+.resumen p:first-child{font-family:var(--font-mono);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-light);margin-bottom:.7rem}
 .resumen p,.resumen li{color:var(--mist);font-size:1.02rem;line-height:1.6}
 .resumen ol{margin:.8rem 0 0;padding-left:1.3rem;list-style:decimal;display:flex;flex-direction:column;gap:.35rem}
+.resumen .comparativa th,.resumen .comparativa td{border-top-color:var(--tarjeta-linea)}
 .prosa{max-width:46rem}
 .prosa > * + *{margin-top:1.05rem}
 .prosa p,.prosa li{color:var(--mist);font-size:1.06rem;line-height:1.7}
-.prosa strong{color:var(--paper);font-weight:700}
-.prosa a{color:var(--gold-light);border-bottom:1px solid rgba(217,192,138,.4)}
-.prosa a:hover{border-color:var(--gold-light)}
-.prosa h3{font-size:clamp(1.2rem,2.2vw,1.45rem);color:#fff;margin-top:2rem}
+.prosa strong{color:var(--paper);font-weight:600}
+/* enlaces en el texto: acento con subrayado fino */
+.prosa a{color:var(--gold-light);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;transition:color .25s}
+.prosa a:hover{color:var(--an-acento-oscuro)}
+.prosa h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:600;letter-spacing:-.02em;color:var(--paper);margin-top:2rem}
 .prosa ul,.prosa ol{padding-left:1.3rem;display:flex;flex-direction:column;gap:.5rem}
 .prosa ul{list-style:disc}
 .prosa ol{list-style:decimal}
 .prosa li::marker{color:var(--gold-light)}
-.prosa .formula,.resumen .formula{font-family:var(--font-display);font-size:1.12rem;color:var(--paper);border-left:2px solid var(--gold);padding:.4rem 0 .4rem 1rem}
+/* fórmula destacada: tarjeta lisa en el texto; dentro del «En corto», sin fondo propio */
+.prosa .formula,.resumen .formula{font-family:var(--font-display);font-weight:600;letter-spacing:-.02em;font-size:1.12rem;color:var(--paper)}
+.prosa .formula{background:var(--tarjeta);border-radius:var(--an-radio-tarjeta);padding:.9rem 1.1rem}
+.resumen .formula{padding:.4rem 0}
+/* mensaje de ejemplo para copiar (plantillas de WhatsApp y similares): tarjeta lisa */
+.prosa .mensaje-ejemplo{margin:.8rem 0 1.4rem;padding:1rem 1.2rem;background:var(--tarjeta);border-radius:var(--an-radio-tarjeta)}
+.prosa .mensaje-ejemplo p{color:var(--paper)}
 .section h2 + .prosa{margin-top:1.4rem}
-.guia-meta a{border-bottom:1px solid rgba(217,192,138,.4)}
-.guia-meta a:hover{border-color:var(--gold-light)}

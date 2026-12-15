@@ -1,57 +1,57 @@
 /* Cuestionario por pasos de Anomalia: lo monta cuestionario.js dentro de cualquier
-   <div data-cuestionario>. Misma caja que el chat (agchat.css), con el halo de la marca;
-   el oro solo como acento: lo seleccionado, el progreso, el botón y una palabra de cada
-   pregunta. Tokens heredados de la página, con reserva. Las columnas dependen del ancho
-   del propio componente (@container), porque vive en tres anchos distintos. */
+   <div data-cuestionario>. Misma tarjeta que el chat (agchat.css): color de apoyo sobre
+   fondo blanco, liso. Dentro, los controles van en blanco con borde de campo; el acento
+   solo marca lo elegido, el progreso, el botón y los enlaces. Las columnas dependen del
+   ancho del propio componente (@container), porque vive en tres anchos distintos. */
 [data-cuestionario]{container-type:inline-size}
-.cq{--cq-pad:clamp(1.15rem,3vw,1.7rem);position:relative;background:radial-gradient(120% 90% at 50% 0%,rgba(198,161,91,.07),transparent 60%),var(--bg2,#151515);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:20px;padding:var(--cq-pad);text-align:left;color:var(--paper,#FDFDFC);font-family:var(--font-body,system-ui,sans-serif);scroll-margin-top:90px;box-shadow:0 46px 130px -50px rgba(0,0,0,.8)}
-.cq ::selection{background:rgba(198,161,91,.35);color:#fff}
+.cq{--cq-pad:clamp(1.15rem,3vw,1.7rem);position:relative;background:var(--an-apoyo);border:1px solid var(--an-apoyo-fuerte);border-radius:var(--an-radio-tarjeta);padding:var(--cq-pad);text-align:left;color:var(--an-tinta);font-family:var(--font-body);scroll-margin-top:90px}
+.cq ::selection{background:var(--an-acento);color:var(--an-sobre-acento)}
 .cq fieldset{border:0;margin:0;padding:0;min-width:0}
 .cq [hidden]{display:none!important}
 .cq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px}
 /* Cabecera: «Paso N de 4» y 4 tramos con su nombre */
 .cq-head{margin-bottom:1.3rem}
-.cq-paso{display:flex;gap:.55rem;align-items:baseline;margin:0 0 .6rem;font-size:.78rem;font-weight:600;color:var(--mist-dim,#9B9B9B);font-variant-numeric:tabular-nums}
-.cq-nombre{color:var(--gold-light,#D9C08A)}
+.cq-paso{display:flex;gap:.55rem;align-items:baseline;margin:0 0 .6rem;font-family:var(--font-mono);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--an-texto-secundario);font-variant-numeric:tabular-nums}
+.cq-nombre{color:var(--an-acento)}
 .cq-tramos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .cq-tramo{display:block;font-style:normal}
-.cq-tramo b{position:relative;display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
-.cq-tramo b::after{content:"";position:absolute;inset:0;background:var(--gold,#C6A15B);transform:scaleX(0);transform-origin:left}
+.cq-tramo b{position:relative;display:block;height:3px;border-radius:var(--an-radio-etiqueta);background:var(--an-apoyo-fuerte);overflow:hidden}
+.cq-tramo b::after{content:"";position:absolute;inset:0;background:var(--an-acento);transform:scaleX(0);transform-origin:left}
 .cq-tramo.is-hecho b::after{transform:none}
 .cq-tramo span{display:none}
 @container (min-width:30rem){
   .cq-nombre{display:none}
-  .cq-tramo span{display:block;margin-top:.5rem;font-size:.74rem;font-weight:600;color:var(--mist-dim,#9B9B9B);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .cq-tramo.is-act span{color:var(--gold-light,#D9C08A)}
+  .cq-tramo span{display:block;margin-top:.5rem;font-family:var(--font-mono);font-size:.66rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--an-texto-secundario);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cq-tramo.is-act span{color:var(--an-acento)}
 }
-/* La pregunta es el titular: Fraunces 600 con una palabra en cursiva oro */
-.cq-q{display:block;font-family:var(--font-display,Georgia,serif);font-weight:600;font-size:1.6rem;font-size:clamp(1.45rem,4.2cqi,1.9rem);line-height:1.1;letter-spacing:-.015em;color:#fff;margin:0 0 1rem;padding:0;outline:none;text-wrap:balance}
-.cq-q em{font-style:italic;font-weight:400;color:var(--gold-light,#D9C08A)}
-.cq-q:focus-visible{outline:2px solid var(--gold-light,#D9C08A);outline-offset:4px;border-radius:4px}
-.cq-sub{font-size:.95rem;font-weight:600;color:var(--mist,#C2C2C2);margin:0 0 .55rem;padding:0}
+/* La pregunta es el titular: una palabra en el acento, recta */
+.cq-q{display:block;font-family:var(--font-display);font-weight:600;font-size:1.6rem;font-size:clamp(1.45rem,4.2cqi,1.9rem);line-height:1.1;letter-spacing:-.02em;color:var(--an-tinta);margin:0 0 1rem;padding:0;outline:none;text-wrap:balance}
+.cq-q em{font-style:normal;font-weight:inherit;color:var(--an-acento)}
+.cq-q:focus-visible{outline:2px solid var(--an-acento);outline-offset:4px;border-radius:var(--an-radio-etiqueta)}
+.cq-sub{font-size:.95rem;font-weight:600;color:var(--an-tinta);margin:0 0 .55rem;padding:0}
 .cq-grupo{margin-bottom:1.1rem}
-.cq-ayuda{font-size:.88rem;color:var(--mist-dim,#9B9B9B);margin:-.35rem 0 .75rem}
-.cq-cuenta{color:var(--mist,#C2C2C2);font-variant-numeric:tabular-nums}
+.cq-ayuda{font-size:.88rem;color:var(--an-texto-secundario);margin:-.35rem 0 .75rem}
+.cq-cuenta{color:var(--an-tinta);font-variant-numeric:tabular-nums}
 /* Tarjetas: un input real (opacidad 0) dentro de cada label */
 .cq-ops{display:grid;gap:.55rem}
-.cq-op{position:relative;display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.75rem .9rem;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:14px;background:rgba(255,255,255,.02);cursor:pointer;font-size:.92rem;font-weight:600;line-height:1.25;color:var(--paper,#FDFDFC);-webkit-tap-highlight-color:transparent;transition:border-color .2s,background-color .2s,box-shadow .2s,opacity .2s,color .2s}
+.cq-op{position:relative;display:flex;align-items:center;gap:.7rem;min-height:48px;padding:.75rem .9rem;border:1px solid var(--an-borde-campo);border-radius:var(--an-radio-boton);background:var(--an-blanco);cursor:pointer;font-size:.92rem;font-weight:600;line-height:1.25;color:var(--an-tinta);-webkit-tap-highlight-color:transparent;transition:border-color .2s,background-color .2s,opacity .2s,color .2s}
 .cq-op input{position:absolute;top:0;left:0;opacity:0;width:1px;height:1px;margin:0}
-.cq-ico{width:24px;height:24px;flex-shrink:0;color:var(--mist,#C2C2C2);transition:color .2s}
+.cq-ico{width:24px;height:24px;flex-shrink:0;color:var(--an-texto-secundario);transition:color .2s}
 .cq-txt{display:block;flex:1;min-width:0;text-wrap:pretty}
-.cq-marca{flex-shrink:0;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--gold,#C6A15B);color:#0A0A0A;opacity:0}
+.cq-marca{flex-shrink:0;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--an-acento);color:var(--an-sobre-acento);opacity:0}
 .cq-marca .cq-check{width:14px;height:14px;stroke-width:2.6}
 .cq-marca path{stroke-dasharray:18;stroke-dashoffset:18}
-.cq-op.is-on,.cq-op:has(input:checked){border-color:var(--gold,#C6A15B);box-shadow:inset 0 0 0 1.5px var(--gold,#C6A15B);background:radial-gradient(120% 140% at 0 0,rgba(198,161,91,.16),transparent 60%),rgba(198,161,91,.06);color:#fff}
-.cq-op.is-on .cq-ico,.cq-op:has(input:checked) .cq-ico{color:var(--gold-light,#D9C08A)}
+/* Elegida: borde del acento de 2 px (borde + contorno), marca visible y icono en el acento */
+.cq-op.is-on,.cq-op:has(input:checked){border-color:var(--an-acento);outline:1px solid var(--an-acento);outline-offset:0;background:var(--an-blanco);color:var(--an-tinta)}
+.cq-op.is-on .cq-ico,.cq-op:has(input:checked) .cq-ico{color:var(--an-acento)}
 .cq-op.is-on .cq-marca,.cq-op:has(input:checked) .cq-marca{opacity:1;transform:none}
 .cq-op.is-on .cq-marca path,.cq-op:has(input:checked) .cq-marca path{stroke-dashoffset:0}
-.cq-op:has(input:focus-visible),.cq-op.is-focus{outline:2px solid var(--gold-light,#D9C08A);outline-offset:2px}
+.cq-op:has(input:focus-visible),.cq-op.is-focus{outline:2px solid var(--an-acento);outline-offset:2px}
 .cq-op.cq-off{opacity:.4;cursor:not-allowed}
-.cq-ops:has([aria-invalid=true]) .cq-op{border-color:rgba(224,122,106,.5)}
+.cq-ops:has([aria-invalid=true]) .cq-op{border-color:var(--an-error)}
 @media (hover:hover) and (pointer:fine){
-  .cq-op:not(.cq-off):hover{border-color:rgba(217,192,138,.55);background:radial-gradient(180px at var(--mx,50%) var(--my,50%),rgba(198,161,91,.1),transparent),rgba(255,255,255,.02);box-shadow:0 14px 30px -18px rgba(0,0,0,.9)}
-  .cq-op:not(.cq-off):hover .cq-ico{color:var(--gold-light,#D9C08A)}
-  .cq-op.is-on:hover,.cq-op:has(input:checked):hover{background:radial-gradient(180px at var(--mx,50%) var(--my,50%),rgba(198,161,91,.12),transparent),radial-gradient(120% 140% at 0 0,rgba(198,161,91,.16),transparent 60%),rgba(198,161,91,.06);box-shadow:inset 0 0 0 1.5px var(--gold,#C6A15B),0 14px 30px -18px rgba(0,0,0,.9)}
+  .cq-op:not(.cq-off):hover{border-color:var(--an-acento)}
+  .cq-op:not(.cq-off):hover .cq-ico{color:var(--an-acento)}
 }
 /* Paso 1: mosaico de iconos (2, 3 o 4 columnas; «Otro» cierra la rejilla) */
 .cq-ops-negocio{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -69,63 +69,66 @@
 .cq-ops-intereses{grid-template-columns:minmax(0,1fr)}
 .cq-ops-intereses .cq-op-auditoria{grid-column:1/-1;border-style:dashed;margin-top:.35rem}
 @container (min-width:34rem){.cq-ops-intereses{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Pasos 3 y 4: pastillas, sin icono ni marca */
+/* Pasos 3 y 4: opciones cortas, sin icono ni marca */
 .cq-ops-4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @container (min-width:30rem){.cq-ops-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cq-ops-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .cq-ops-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cq-ops-2 .cq-op,.cq-ops-3 .cq-op,.cq-ops-4 .cq-op{justify-content:center;text-align:center;padding:.55rem .6rem;border-radius:999px}
+.cq-ops-2 .cq-op,.cq-ops-3 .cq-op,.cq-ops-4 .cq-op{justify-content:center;text-align:center;padding:.55rem .6rem}
 .cq-ops-2 .cq-txt,.cq-ops-3 .cq-txt,.cq-ops-4 .cq-txt{flex:0 1 auto}
+.cq-ops-2 .cq-op:is(.is-on,:has(input:checked)),.cq-ops-3 .cq-op:is(.is-on,:has(input:checked)),.cq-ops-4 .cq-op:is(.is-on,:has(input:checked)){color:var(--an-acento)}
 /* Paso 4: la ficha de la llamada */
-.cq-ficha{border:1px solid rgba(217,192,138,.35);border-radius:16px;padding:.85rem .9rem .9rem;margin:0 0 1.15rem;background:radial-gradient(90% 120% at 0 0,rgba(198,161,91,.12),transparent 55%),rgba(255,255,255,.015)}
-.cq-ficha-t{margin:0 0 .45rem;font-size:.95rem;font-weight:700;line-height:1.35;color:var(--paper,#FDFDFC)}
+.cq-ficha{border:1px solid var(--an-apoyo-fuerte);border-radius:var(--an-radio-tarjeta);padding:.85rem .9rem .9rem;margin:0 0 1.15rem;background:var(--an-blanco)}
+.cq-ficha-t{margin:0 0 .45rem;font-size:.95rem;font-weight:700;line-height:1.35;color:var(--an-tinta)}
 .cq-lleva{list-style:none;margin:0 0 .7rem;padding:0;display:grid;gap:.2rem}
-.cq-lleva li{display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;line-height:1.35;color:var(--mist,#C2C2C2)}
-.cq-lleva .cq-check{width:18px;height:18px;flex-shrink:0;margin-top:.05rem;color:var(--gold-light,#D9C08A);stroke-width:2}
+.cq-lleva li{display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;line-height:1.35;color:var(--an-tinta)}
+.cq-lleva .cq-check{width:18px;height:18px;flex-shrink:0;margin-top:.05rem;color:var(--an-acento);stroke-width:2}
 .cq-lleva path{stroke-dasharray:18;stroke-dashoffset:0}
-.cq-ficha-s{margin:0 0 .5rem;font-size:.8rem;font-weight:600;color:var(--mist-dim,#9B9B9B)}
+.cq-ficha-s{margin:0 0 .5rem;font-family:var(--font-mono);font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--an-texto-secundario)}
 .cq-chips{display:flex;flex-wrap:wrap;gap:8px}
-.cq-chip{min-height:32px;padding:.3rem .7rem;border:1px solid rgba(217,192,138,.3);border-radius:999px;background:rgba(198,161,91,.07);color:var(--paper,#FDFDFC);font:inherit;font-size:.78rem;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;transition:border-color .2s,color .2s}
-.cq-chip:hover{border-color:var(--gold-light,#D9C08A);color:#fff}
-.cq-chip:focus-visible,.cq-atras:focus-visible{outline:2px solid var(--gold-light,#D9C08A);outline-offset:2px}
+.cq-chip{min-height:32px;padding:.3rem .7rem;border:1px solid var(--an-borde-campo);border-radius:var(--an-radio-etiqueta);background:var(--an-apoyo);color:var(--an-tinta);font:inherit;font-size:.78rem;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;transition:border-color .2s,color .2s}
+.cq-chip:hover{border-color:var(--an-acento);color:var(--an-acento)}
+.cq-chip:focus-visible,.cq-atras:focus-visible{outline:2px solid var(--an-acento);outline-offset:2px}
 /* Campos */
 .cq-campo{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem}
-.cq-campo label{font-size:.92rem;font-weight:600;color:var(--mist,#C2C2C2)}
-.cq-opc{font-weight:400;color:var(--mist-dim,#9B9B9B)}
-.cq input[type=text],.cq input[type=tel],.cq input[type=email]{font:inherit;font-size:16px;color:#fff;caret-color:var(--gold-light,#D9C08A);background:var(--bg,#0A0A0A);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:10px;padding:.7rem .85rem;min-height:48px;width:100%;box-sizing:border-box}
-.cq input:focus{outline:none;border-color:var(--gold-light,#D9C08A);box-shadow:0 0 0 3px rgba(198,161,91,.18)}
-.cq [aria-invalid=true]{border-color:#E07A6A!important}
+.cq-campo label{font-size:.92rem;font-weight:600;color:var(--an-tinta)}
+.cq-opc{font-weight:400;color:var(--an-texto-secundario)}
+.cq input[type=text],.cq input[type=tel],.cq input[type=email]{font:inherit;font-size:16px;color:var(--an-tinta);caret-color:var(--an-acento);background:var(--an-blanco);border:1px solid var(--an-borde-campo);border-radius:var(--an-radio-boton);padding:.7rem .85rem;min-height:48px;width:100%;box-sizing:border-box}
+.cq input::placeholder{color:var(--an-texto-secundario);opacity:1}
+.cq input:focus{outline:2px solid var(--an-acento);outline-offset:2px}
+.cq [aria-invalid=true]{border-color:var(--an-error)!important}
 .cq-otro{margin-top:.8rem}
 .cq-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .cq-casilla{display:flex;gap:.65rem;align-items:flex-start;font-size:.95rem;line-height:1.45;cursor:pointer;margin:.2rem 0 .5rem}
-.cq-casilla input{width:22px;height:22px;flex-shrink:0;margin:.05rem 0 0;accent-color:var(--gold,#C6A15B)}
-.cq-casilla a{color:var(--gold-light,#D9C08A);text-decoration:underline;text-underline-offset:2px}
-.cq-legal{font-size:.8rem;line-height:1.5;color:var(--mist-dim,#9B9B9B);margin:0 0 .4rem}
-.cq-error{font-size:.93rem;color:#F0A495;margin:.4rem 0 0}
+.cq-casilla input{width:22px;height:22px;flex-shrink:0;margin:.05rem 0 0;accent-color:var(--an-acento)}
+.cq-casilla a{color:var(--an-acento);text-decoration:underline;text-underline-offset:2px}
+.cq-legal{font-size:.8rem;line-height:1.5;color:var(--an-texto-secundario);margin:0 0 .4rem}
+.cq-error{font-size:.93rem;color:var(--an-error);margin:.4rem 0 0}
 .cq-error:empty{display:none}
-.cq-error:not(:empty){padding:.7rem .85rem;border:1px solid rgba(224,122,106,.4);border-radius:10px;background:rgba(224,122,106,.08)}
-.cq-error a{color:#fff;text-decoration:underline;font-weight:600}
+.cq-error:not(:empty){padding:.7rem .85rem;border:1px solid var(--an-error);border-radius:var(--an-radio-boton);background:var(--an-error-fondo)}
+.cq-error a{color:var(--an-error);text-decoration:underline;font-weight:600}
 /* Barra fija dentro del formulario: siguiente y atrás siempre a mano, por encima del
-   aviso de cookies o de la barra del chat (--cq-tapa la pone cuestionario.js) */
-.cq-nav{position:sticky;bottom:calc(var(--cq-tapa,0px) + 10px);z-index:2;display:flex;gap:.7rem;align-items:center;justify-content:space-between;margin:1.1rem calc(-1 * var(--cq-pad)) 0;padding:.9rem var(--cq-pad) .15rem;background:linear-gradient(to top,var(--bg2,#151515) 72%,transparent)}
-.cq-sig{margin-left:auto;min-height:48px;min-width:9rem;border:0;cursor:pointer;font:inherit;font-weight:700}
+   aviso de cookies o de la barra del chat (--cq-tapa la pone cuestionario.js). Color
+   liso del mismo tono que la tarjeta, con un filete arriba para separarla del contenido. */
+.cq-nav{position:sticky;bottom:calc(var(--cq-tapa,0px) + 10px);z-index:2;display:flex;gap:.7rem;align-items:center;justify-content:space-between;margin:1.1rem calc(-1 * var(--cq-pad)) 0;padding:.9rem var(--cq-pad) .15rem;background:var(--an-apoyo);border-top:1px solid var(--an-apoyo-fuerte)}
+.cq-sig{margin-left:auto;min-height:48px;min-width:9rem;cursor:pointer;font:inherit;font-weight:600}
 .cq-sig:disabled{opacity:.7;cursor:progress}
-.cq-atras{min-height:48px;padding:0 1.1rem;background:var(--bg2,#151515);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:999px;color:var(--mist,#C2C2C2);font:inherit;cursor:pointer;transition:border-color .2s,color .2s}
-.cq-atras:hover{border-color:var(--gold-light,#D9C08A);color:#fff}
-.cq-pie{font-size:.85rem;color:var(--mist-dim,#9B9B9B);margin:.8rem 0 0;text-align:right}
+.cq-atras{min-height:48px;padding:0 1.1rem;background:var(--an-blanco);border:1px solid var(--an-borde-campo);border-radius:var(--an-radio-boton);color:var(--an-tinta);font:inherit;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s}
+.cq-atras:hover{border-color:var(--an-acento);color:var(--an-acento)}
+.cq-pie{font-size:.85rem;color:var(--an-texto-secundario);margin:.8rem 0 0;text-align:right}
 /* En /empezar y /crm-a-medida el cuestionario va dentro de .hero{overflow:hidden}, que
    anula position:sticky; clip recorta igual sin romperlo. */
 @supports (overflow:clip){.hero:has([data-cuestionario]){overflow:clip}}
 /* Movimiento: paso lateral, marca que se dibuja y la ficha que se monta */
 @media(prefers-reduced-motion:no-preference){
-  .cq-step:not([hidden]){animation:cq-lado .34s var(--ease,cubic-bezier(.16,1,.3,1)) both}
+  .cq-step:not([hidden]){animation:cq-lado .34s var(--ease) both}
   .cq[data-dir=atras]{--cq-dx:-24px}
-  .cq-tramo b::after{transition:transform .45s var(--ease,cubic-bezier(.16,1,.3,1))}
-  .cq-op{transition:border-color .2s,background-color .2s,box-shadow .2s,opacity .2s,color .2s,transform .16s var(--ease,cubic-bezier(.16,1,.3,1))}
-  .cq-marca{transform:scale(.6);transition:opacity .2s,transform .22s var(--ease,cubic-bezier(.16,1,.3,1))}
-  .cq-marca path{transition:stroke-dashoffset .22s var(--ease,cubic-bezier(.16,1,.3,1)) .04s}
-  .cq-step[data-paso="4"]:not([hidden]) .cq-chip{animation:cq-chip .3s var(--ease,cubic-bezier(.16,1,.3,1)) both;animation-delay:calc(var(--i,0) * 40ms)}
-  .cq-step[data-paso="4"]:not([hidden]) .cq-lleva path{animation:cq-traza .42s var(--ease,cubic-bezier(.16,1,.3,1)) .12s both}
+  .cq-tramo b::after{transition:transform .45s var(--ease)}
+  .cq-op{transition:border-color .2s,background-color .2s,opacity .2s,color .2s,transform .16s var(--ease)}
+  .cq-marca{transform:scale(.6);transition:opacity .2s,transform .22s var(--ease)}
+  .cq-marca path{transition:stroke-dashoffset .22s var(--ease) .04s}
+  .cq-step[data-paso="4"]:not([hidden]) .cq-chip{animation:cq-chip .3s var(--ease) both;animation-delay:calc(var(--i,0) * 40ms)}
+  .cq-step[data-paso="4"]:not([hidden]) .cq-lleva path{animation:cq-traza .42s var(--ease) .12s both}
   .cq-step[data-paso="4"]:not([hidden]) .cq-lleva li+li path{animation-delay:.24s}
 }
 @media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
@@ -143,9 +146,9 @@
 @keyframes cq-chip{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes cq-traza{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
 .cta-final .cta-chat{max-width:40rem;margin:2rem auto 0;min-height:0}
-.cq-noscript{color:var(--mist,#C2C2C2);font-size:1rem;line-height:1.6}
-.cq-noscript a{color:var(--gold-light,#D9C08A);text-decoration:underline}
+.cq-noscript{color:var(--an-tinta);font-size:1rem;line-height:1.6}
+.cq-noscript a{color:var(--an-acento);text-decoration:underline}
 .empezar-cq{max-width:46rem;margin-top:2rem}
-.gracias-lista{margin:.6rem 0 0;padding-left:1.2rem;color:var(--mist,#C2C2C2)}
-.gracias-desde{margin-top:.7rem;font-size:.92rem;color:var(--mist-dim,#9B9B9B)}
-.gracias-lista a{color:var(--gold-light,#D9C08A);text-decoration:underline}
+.gracias-lista{margin:.6rem 0 0;padding-left:1.2rem;color:var(--an-tinta)}
+.gracias-desde{margin-top:.7rem;font-size:.92rem;color:var(--an-texto-secundario)}
+.gracias-lista a{color:var(--an-acento);text-decoration:underline}

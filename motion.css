@@ -35,7 +35,7 @@
 /* --- GLOW de fondo con el color primario --------------------- */
 .mk-glow { position: relative; overflow: hidden; }
 .mk-glow::before { content: ""; position: absolute; inset: -20%; z-index: 0; pointer-events: none;
-  background: radial-gradient(ellipse 60% 45% at 50% 0%, color-mix(in srgb, var(--mk-primario) 26%, transparent), transparent 70%);
+  background: none;
   animation: mkGlow 9s ease-in-out infinite alternate; }
 .mk-glow > * { position: relative; z-index: 1; }
 @keyframes mkGlow { from { transform: translateX(-4%) scale(1); opacity: .8; } to { transform: translateX(4%) scale(1.08); opacity: 1; } }
@@ -61,11 +61,10 @@
 @supports (-webkit-touch-callout: none) { .mk-parallax { background-attachment: scroll; } }
 
 /* --- CARDS con tilt 3D (motion.js) --------------------------- */
-.mk-card { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s; will-change: transform; transform-style: preserve-3d; }
-.mk-card:hover { box-shadow: 0 24px 60px color-mix(in srgb, var(--mk-primario) 22%, rgba(0,0,0,.25)); }
+.mk-card { transition: transform .45s cubic-bezier(.22,1,.36,1); will-change: transform; transform-style: preserve-3d; }
 
 /* --- MARQUEE (reseñas / platos / marcas) --------------------- */
-.mk-marquee { overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.mk-marquee { overflow: hidden; white-space: nowrap; }
 .mk-marquee-track { display: inline-flex; gap: 3rem; padding-right: 3rem; animation: mkMarquee 26s linear infinite; }
 .mk-marquee:hover .mk-marquee-track { animation-play-state: paused; }
 @keyframes mkMarquee { to { transform: translateX(-50%); } }
@@ -106,7 +105,6 @@
 .mk-zoomout {
   width: 100%; height: 100%; object-fit: cover;
   transform: scale(calc(1.25 - 0.25 * var(--mk-p, 0)));
-  filter: brightness(calc(0.55 + 0.25 * var(--mk-p, 0)));
 }
 
 /* --- TILT por scroll: el producto rota en 3D ------------------ */
@@ -150,13 +148,6 @@
 .mk-wipe {
   clip-path: circle(calc(var(--mk-p, 0) * 120%) at 50% 50%);
   will-change: clip-path;
-}
-
-/* --- COLORMORPH: el fondo de la sección muta con el progreso -- */
-.mk-colormorph {
-  background: color-mix(in srgb,
-    var(--mk-fondo) calc(100% - var(--mk-p, 0) * 22%),
-    var(--mk-primario) calc(var(--mk-p, 0) * 22%));
 }
 
 /* ============================================================
@@ -252,24 +243,23 @@
 .mk-fx-dive { width: 100%; height: 100%; object-fit: cover; }
 
 /* Niebla de profundidad: oscurece lo lejano para dar volumen al túnel */
-.mk-zfog { filter: brightness(calc(1 + min(0, var(--f)) * 0.22)); }
+.mk-zfog { }
 
 /* Raíl de progreso de la película (lado derecho) — lo crea motion.js.
    Es un SCRUBBER: se puede pinchar y arrastrar para moverse por la película. */
 .mk-rail {
   position: fixed; right: 12px; top: 50%; transform: translateY(-50%);
-  width: 5px; height: 60vh; border-radius: 5px;
-  background: rgba(255,255,255,0.22); z-index: 9997;
+  width: 5px; height: 60vh;
+  background: var(--an-apoyo-fuerte); z-index: 9997;
   pointer-events: auto; cursor: grab; touch-action: none;
 }
 /* zona de agarre generosa (invisible) alrededor del raíl */
 .mk-rail::before { content: ""; position: absolute; inset: -10px -16px; }
 .mk-rail.mk-dragging { cursor: grabbing; }
 .mk-rail-thumb {
-  position: absolute; left: 0; width: 100%; height: 10%; border-radius: 5px;
-  background: var(--mk-primario, #fff);
+  position: absolute; left: 0; width: 100%; height: 10%;
+  background: var(--mk-primario);
   top: calc(var(--mk-p, 0) * 90%);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--mk-primario, #fff) 60%, transparent);
   transition: transform .2s;
 }
 .mk-rail:hover .mk-rail-thumb, .mk-rail.mk-dragging .mk-rail-thumb { transform: scaleX(2.2); }
