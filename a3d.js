@@ -1,14 +1,16 @@
 // Cargador de la «A» 3D de la portada. Pesa casi nada y no bloquea: el motor (three) solo se descarga
 // después de que la página haya cargado, y solo si este equipo puede pintarlo bien (WebGL 2 con tarjeta
-// gráfica, sin ahorro de datos). Si no, se queda la «A» plana de la pantalla de entrada (.a3d-entrada).
+// gráfica, sin ahorro de datos). Si no, se quedan las piezas planas: la «A» de la entrada (.a3d-entrada), la de
+// «Crecer» (.an-a3d) y el sello de la tercera pantalla (.a3d-sello).
 // El nombre del motor lo escribe scripts/a3d/construir.js.
 // Pruebas: ?a3d=no (fuerza la plana) · ?a3d=forzar (salta las comprobaciones) · ?a3d=frente (silueta de frente)
+//          ?a3d=prueba (como forzar, sin vaivén ni ratón y con el lienzo legible: las medidas salen iguales cada vez)
 //          ?a=prompt (el material del prompt; por defecto, el fiel al manual)
-const MOTOR = /*motor*/'/assets/a3d/motor-edb17ce8.js'/*/motor*/;
+const MOTOR = /*motor*/'/assets/a3d/motor-9d9c1d13.js'/*/motor*/;
 
 const consulta = new URLSearchParams(location.search);
 const modo = consulta.get('a3d');
-const forzar = modo === 'forzar' || modo === 'frente';
+const forzar = modo === 'forzar' || modo === 'frente' || modo === 'prueba';
 
 function arrancar() {
   const escenario = document.querySelector('.mk-film-stage');
@@ -24,7 +26,7 @@ function arrancar() {
     gl = lienzo.getContext('webgl2', {
       alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true,
       failIfMajorPerformanceCaveat: !forzar,      // con WebGL por software iría a tirones: mejor la plana
-      preserveDrawingBuffer: modo === 'frente',
+      preserveDrawingBuffer: modo === 'frente' || modo === 'prueba',
     });
   } catch { /* sin WebGL */ }
   if (!gl) return;
@@ -33,7 +35,8 @@ function arrancar() {
     reducido: matchMedia('(prefers-reduced-motion: reduce)').matches,
     material: consulta.get('a') === 'prompt' ? 'prompt' : 'manual',
     frente: modo === 'frente',
-  })).catch(() => { lienzo.remove(); document.documentElement.classList.remove('a3d-listo'); });
+    prueba: modo === 'prueba',
+  })).catch(() => { lienzo.remove(); document.documentElement.classList.remove('a3d-listo', 'a3d-recorre', 'a3d-viaje'); });
 }
 
 const tranquilo = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 200);
