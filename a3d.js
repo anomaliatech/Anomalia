@@ -1,16 +1,19 @@
 // Cargador de la «A» 3D de la portada. Pesa casi nada y no bloquea: el motor (three) solo se descarga
 // después de que la página haya cargado, y solo si este equipo puede pintarlo bien (WebGL 2 con tarjeta
 // gráfica, sin ahorro de datos). Si no, se quedan las piezas planas: la «A» de la entrada (.a3d-entrada), la de
-// «Crecer» (.an-a3d) y el sello de la tercera pantalla (.a3d-sello).
+// «Crecer» (.an-a3d) con su eco (.an-eco) y el punto final de la frase de la tercera pantalla (.an-punto).
 // El nombre del motor lo escribe scripts/a3d/construir.js.
 // Pruebas: ?a3d=no (fuerza la plana) · ?a3d=forzar (salta las comprobaciones) · ?a3d=frente (silueta de frente)
 //          ?a3d=prueba (como forzar, sin vaivén ni ratón y con el lienzo legible: las medidas salen iguales cada vez)
-//          ?a=prompt (el material del prompt; por defecto, el fiel al manual)
-const MOTOR = /*motor*/'/assets/a3d/motor-9d9c1d13.js'/*/motor*/;
+//          ?a=luz (con luz y sombra de contacto) · ?a=prompt (el material del prompt) · por defecto, la versión lisa
+//          ?eco=no · ?pies=no · ?lineas=no (apagan, cada uno, una de las cosas de alrededor de la «A»)
+const MOTOR = /*motor*/'/assets/a3d/motor-1d25f1eb.js'/*/motor*/;
 
 const consulta = new URLSearchParams(location.search);
 const modo = consulta.get('a3d');
 const forzar = modo === 'forzar' || modo === 'frente' || modo === 'prueba';
+const material = { luz: 'luz', prompt: 'prompt' }[consulta.get('a')] || 'liso';
+if (consulta.get('eco') === 'no') document.documentElement.classList.add('a3d-sin-eco');   // también el eco plano de respaldo
 
 function arrancar() {
   const escenario = document.querySelector('.mk-film-stage');
@@ -33,7 +36,8 @@ function arrancar() {
   import(MOTOR).then((m) => m.iniciar({
     escenario, pantalla, lienzo, gl,
     reducido: matchMedia('(prefers-reduced-motion: reduce)').matches,
-    material: consulta.get('a') === 'prompt' ? 'prompt' : 'manual',
+    material,
+    eco: consulta.get('eco') !== 'no', pies: consulta.get('pies') !== 'no', lineas: consulta.get('lineas') !== 'no',
     frente: modo === 'frente',
     prueba: modo === 'prueba',
   })).catch(() => { lienzo.remove(); document.documentElement.classList.remove('a3d-listo', 'a3d-recorre', 'a3d-viaje'); });

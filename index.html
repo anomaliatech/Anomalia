@@ -139,17 +139,43 @@ p{text-wrap:pretty}
 @media(max-height:560px){.hx-scroll.a3d-desliza{display:none}}
 
 /* ============ SEGUNDA PANTALLA (escena 1) ============ */
-/* La «A» plana de esta pantalla: en pantallas anchas, a la derecha y en pavo real; en estrechas, de fondo
-   y en el color de apoyo. En el paso 3 la «A» 3D viajará hasta este sitio. */
-.an-a3d{
+/* La «A» plana de esta pantalla: en pantallas anchas, a la derecha y en pavo real, centrada en altura con el
+   bloque de texto (el `top` descuenta la diferencia entre el relleno de arriba y el de abajo de .mk-zshot); en
+   estrechas, de fondo y en el color de apoyo. La «A» 3D viaja hasta este sitio.
+   .an-eco es la misma «A», más grande, plana y en el color de apoyo, detrás y un poco a la derecha (la firma «A» de
+   fondo). Con el 3D en marcha el eco se pinta en el lienzo con estas mismas cifras (ECO en scripts/a3d/src/motor.js)
+   y este se esconde; sin 3D se queda este. */
+.an-a3d,.an-eco{
+  --a3d-alto:min(54vh,29rem,30vw);--a3d-medio:calc(50% + (clamp(4.5rem,10vw,7rem) - clamp(2rem,6vw,4rem))/2);
   position:absolute;z-index:0;pointer-events:none;aspect-ratio:1380/1060;
-  background:var(--an-acento);
   -webkit-mask:var(--an-isotipo) center/contain no-repeat;mask:var(--an-isotipo) center/contain no-repeat;
-  height:min(54vh,29rem,30vw);top:50%;right:max(var(--pad),calc(50% - 38rem));translate:0 -52%;
+}
+.an-a3d{
+  background:var(--an-acento);
+  height:var(--a3d-alto);top:var(--a3d-medio);right:max(var(--pad),calc(50% - 38rem));translate:0 -50%;
   transform:translate(calc(var(--mx,0)*-12px),calc(var(--my,0)*-9px));will-change:transform;
 }
+.an-eco{
+  background:var(--an-apoyo);
+  height:calc(var(--a3d-alto)*1.45);top:calc(var(--a3d-medio) - var(--a3d-alto)*.04);
+  right:calc(max(var(--pad),calc(50% - 38rem)) - var(--a3d-alto)*.4492);translate:0 -50%;
+  transform:translate(calc(var(--mx,0)*-5px),calc(var(--my,0)*-3.75px));
+}
+.a3d-sin-eco .an-eco{display:none}
 @media(max-width:1099.98px){
   .an-a3d{background:var(--an-apoyo);height:min(60vh,34rem);top:auto;bottom:0;right:0;translate:20% 10%;transform:none}
+  .an-eco{display:none}
+}
+/* El texto comparte espacio con la «A»: cada bloque va en su plano y se mueve unos píxeles con el ratón, en el
+   mismo sentido que ella y menos cuanto más al fondo. Solo `translate`, en píxeles enteros (el texto no se emborrona)
+   y en .hx-ctas, no en el botón (que tiene su imán). Nada en pantallas estrechas, táctiles o con movimiento reducido. */
+@media(min-width:1100px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .hx-h{translate:round(calc(var(--mx,0)*-8px),1px) round(calc(var(--my,0)*-6px),1px)}
+  .hx-lead{translate:round(calc(var(--mx,0)*-6px),1px) round(calc(var(--my,0)*-4px),1px)}
+  .hx-ctas{translate:round(calc(var(--mx,0)*-5px),1px) round(calc(var(--my,0)*-4px),1px)}
+  .hx-try{translate:round(calc(var(--mx,0)*-4px),1px) round(calc(var(--my,0)*-3px),1px)}
+  .hx-eyebrow{translate:round(calc(var(--mx,0)*-3px),1px) round(calc(var(--my,0)*-2px),1px)}
+  .hx-foot{translate:round(calc(var(--mx,0)*-2px),1px) round(calc(var(--my,0)*-2px),1px)}
 }
 .hx-inner{width:min(76rem,100%);position:relative;z-index:1;text-align:left}
 .hx-inner>*{max-width:min(37rem,100%)}
@@ -195,33 +221,34 @@ p{text-wrap:pretty}
   .mk-zshot.a3d-pantalla{min-height:100vh;min-height:100svh}
   .a3d-entrada{transition:none}
   .z-sectors-bg{display:none} /* quieto, el rótulo de fondo solo estorba la lectura */
-  .an-a3d{transform:none}
+  .an-a3d,.an-eco{transform:none}
 }
 
-/* ============ TERCERA PANTALLA (escena 2): el sello ============ */
-/* El pie de la «A» (el punto cortado de la firma), en grande y debajo de la frase. Con el 3D en marcha, el pie de la
-   «A» de «Crecer» cae hasta aquí: mientras viaja, .a3d-viaje en <html> esconde este sello plano; al aterrizar
-   (y siempre que no hay 3D) se ve este. Su ancho es el del pie de la «A» de «Crecer», limitado también por el alto. */
-.a3d-sello{
-  display:block;width:min(clamp(4.5rem,9.6vw,9rem),22vh);aspect-ratio:340/200;margin:clamp(1.1rem,4.4vh,2.6rem) auto 0;
-  background:var(--an-acento);clip-path:polygon(32.35% 0,100% 0,67.65% 100%,0 100%);
-}
-/* en pantallas anchas va más abajo, con aire, como firma al pie: así queda por debajo del pie de la «A» de
-   «Crecer» y el pie cae de verdad hasta él (en estrechas el pie llega desde abajo y no hace falta) */
-@media(min-width:1100px){.a3d-sello{margin-top:clamp(1.1rem,26vh,18rem)}}
-.a3d-viaje .a3d-sello{opacity:0}
-/* la frase: cada oración en su línea desde unos 770 px de ancho (el titular va un punto más pequeño y la caja
-   más ancha que en las otras pantallas); en estrecho reparte las líneas parejas, y en pantallas bajas encoge
-   para que el sello quepa debajo */
+/* ============ TERCERA PANTALLA (escena 2): la frase y su punto final ============ */
+/* El punto final de la frase es el pie de la «A» (.an-punto, el punto cortado de la firma). Con el 3D en marcha, el
+   pie de la «A» de «Crecer» cae hasta él: mientras viaja, .a3d-viaje en <html> esconde este punto plano (solo este,
+   nunca el de «sistema.»); al aterrizar, y siempre que no hay 3D, se ve este. El punto va fuera de la palabra
+   animada (lo coloca el script del final): no se recorta ni se mueve. */
+.a3d-viaje .z-sello .an-punto{opacity:0}
+/* la frase, en cuatro líneas cortas desde 700 px de ancho: el cuerpo sale del ancho (la línea más larga mide unos
+   13,4 em) y del alto (cuatro líneas y el párrafo caben en la pantalla). El relleno que .mk-w lleva para no cortar
+   tildes ni descendentes se compensa con margen negativo: el interlineado es el de line-height. En estrecho se
+   queda el cuerpo de siempre y las líneas que salgan; allí el punto baja lo que el relleno baja a las palabras. */
 .z-sello .z-inner{width:min(76rem,100%)}
-.z-sello .z-h{font-size:clamp(2rem,4.2vw,3.5rem)}
+.z-sello .z-h{font-size:2rem}
 .z-sello .mk-line{text-wrap:balance}
+.z-sello .an-punto{position:relative;top:.1em}
+@media(max-width:699.98px) and (max-height:800px){.z-sello .z-h{font-size:1.7rem}}
+@media(min-width:700px){
+  .z-sello .mk-split.z-h{font-size:min(5.75rem,calc((100vw - 2*var(--pad))/13.4),calc((100svh - 16.5rem)/6));line-height:1.1}
+  .z-sello .mk-split .mk-w{margin-block:-.1em -.24em}
+  .z-sello .an-punto{top:0}
+}
 @media(max-height:800px){
-  .z-sello .z-h{font-size:clamp(1.7rem,min(4.2vw,7.4vh),3.5rem)}
   .z-sello .z-lead{font-size:clamp(1rem,min(1.7vw,2.9vh),1.35rem);margin-top:clamp(.7rem,2.4vh,1.3rem)}
 }
-/* la «A» 3D hace el recorrido: la plana de «Crecer» le deja el sitio (sin 3D, se queda) */
-.a3d-recorre .an-a3d{opacity:0}
+/* la «A» 3D hace el recorrido: la plana de «Crecer» y su eco le dejan el sitio (sin 3D, se quedan) */
+.a3d-recorre .an-a3d,.a3d-recorre .an-eco{opacity:0}
 
 /* dibujo de fondo dentro de una escena */
 .z-motif{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--an-apoyo-fuerte)}
@@ -451,6 +478,7 @@ body.locked{overflow:hidden}
 
     <!-- 1 · propuesta de valor: limpia, con ambiente vivo -->
     <div class="mk-zshot hx" style="--zi:1">
+      <div class="an-eco" aria-hidden="true"></div>
       <div class="an-a3d" aria-hidden="true"></div>
       <div class="z-inner hx-inner">
         <p class="hx-eyebrow"><i></i><span>Estudio digital · Web + IA</span><i></i></p>
@@ -471,9 +499,8 @@ body.locked{overflow:hidden}
     <!-- 2 · statement + posicionamiento -->
     <div class="mk-zshot z-sello" style="--zi:2">
       <div class="z-inner">
-        <h2 class="mk-split z-h" data-clave="cómo">¿El cómo? Nos encargamos nosotros.<br>Tú sigue haciendo lo que mejor sabes hacer.</h2>
+        <h2 class="mk-split z-h" data-clave="cómo" data-punto>¿El cómo?<br>Nos encargamos nosotros.<br>Tú sigue haciendo<br>lo que mejor sabes hacer.</h2>
         <p class="z-lead">Antes de montar nada, hacemos la cuenta de cuánto dinero más va a entrar en tu negocio.</p>
-        <span class="a3d-sello" aria-hidden="true"></span>
       </div>
     </div>
 
@@ -878,7 +905,7 @@ body.locked{overflow:hidden}
 <script src="agchat.js?v=c5f31c99" defer></script>
 <script src="cuestionario.js?v=14c78801" defer></script>
 <script src="analitica.js?v=b1df9a01" defer></script>
-<script type="module" src="/a3d.js?v=84cfd0aa"></script>
+<script type="module" src="/a3d.js?v=b2d489f2"></script>
 <script>
 (function(){
   /* ---- barra: fondo más sólido al hacer scroll ---- */
@@ -941,6 +968,19 @@ body.locked{overflow:hidden}
       ps[i].appendChild(document.createTextNode(txt.slice(k + clave.length)));
       break;
     }
+  });
+
+  /* ---- titulares troceados que acaban en el punto cortado de la firma: <h2 class="mk-split" data-punto> ----
+     el punto sale de la última palabra y queda a su lado, fuera del troceado (ni se anima ni se recorta), los dos
+     dentro de .an-fin para que no se separen: <span class="an-fin"><span class="mk-w">…</span><span class="an-punto">.</span></span> */
+  document.querySelectorAll('.mk-split[data-punto]').forEach(function(h){
+    var ws = h.querySelectorAll('.mk-w'), w = ws[ws.length - 1], pal = w && w.firstChild;
+    if(!pal || !/\.$/.test(pal.textContent)) return;
+    pal.textContent = pal.textContent.slice(0, -1);
+    var fin = document.createElement('span'), pt = document.createElement('span');
+    fin.className = 'an-fin'; pt.className = 'an-punto'; pt.textContent = '.';
+    w.parentNode.insertBefore(fin, w);
+    fin.appendChild(w); fin.appendChild(pt);
   });
 
   /* ---- cookies: banner y panel los gestiona analitica.js ---- */
