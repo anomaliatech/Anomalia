@@ -121,9 +121,26 @@ p{text-wrap:pretty}
 .z-h.huge{font-size:clamp(2.6rem,7.6vw,6.2rem)}
 .z-lead{font-size:clamp(1.05rem,1.7vw,1.35rem);color:var(--an-tinta);margin-top:1.3rem;max-width:40rem;margin-inline:auto}
 
-/* ============ PRIMERA PANTALLA (escena 0) ============ */
-/* La «A» de la marca. Es el respaldo fijo de la «A» en 3D y ocupa su mismo sitio:
-   en pantallas anchas, a la derecha y en pavo real; en estrechas, de fondo y en el color de apoyo. */
+/* ============ ENTRADA (escena 0): la «A» en 3D ============ */
+/* .a3d-entrada es la «A» plana: se ve mientras llega el 3D y se queda si no hay WebGL o con ahorro de datos.
+   El motor mide esta caja y coloca la «A» 3D exactamente encima; al pintar su primer fotograma pone
+   .a3d-listo en <html> y la plana se funde. .a3d-lienzo es el lienzo WebGL (lo crea a3d.js). */
+.a3d-pantalla{padding:clamp(4.5rem,9vh,6rem) var(--pad) clamp(5.5rem,14vh,8rem)}
+.a3d-entrada{
+  aspect-ratio:1380/1060;width:min(86vw,calc(58vh*1.3019),50rem);
+  background:var(--an-acento);
+  -webkit-mask:var(--an-isotipo) center/contain no-repeat;mask:var(--an-isotipo) center/contain no-repeat;
+  transition:opacity .5s var(--ease);
+}
+.a3d-listo .a3d-entrada{opacity:0}
+.a3d-lienzo{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
+.hx-scroll.a3d-desliza{position:absolute;z-index:1;left:50%;bottom:clamp(1.1rem,3.4vh,2.1rem);translate:-50% 0;display:flex}
+.a3d-desliza::before{content:"Desliza";content:"Desliza"/""}
+@media(max-height:560px){.hx-scroll.a3d-desliza{display:none}}
+
+/* ============ SEGUNDA PANTALLA (escena 1) ============ */
+/* La «A» plana de esta pantalla: en pantallas anchas, a la derecha y en pavo real; en estrechas, de fondo
+   y en el color de apoyo. En el paso 3 la «A» 3D viajará hasta este sitio. */
 .an-a3d{
   position:absolute;z-index:0;pointer-events:none;aspect-ratio:1380/1060;
   background:var(--an-acento);
@@ -173,7 +190,10 @@ p{text-wrap:pretty}
 @media(max-height:560px){.hx-foot{display:none}}
 @keyframes hxDrop{0%{transform:translateY(-100%)}100%{transform:translateY(250%)}}
 @media(prefers-reduced-motion:reduce){
-  .hx *,.hx *::after,.hx *::before{animation:none!important}
+  .hx *,.hx *::after,.hx *::before,.a3d-pantalla *,.a3d-pantalla *::after,.a3d-pantalla *::before{animation:none!important}
+  /* la película se apila: la entrada ocupa una pantalla y el lienzo vive dentro de ella, quieto */
+  .mk-zshot.a3d-pantalla{min-height:100vh;min-height:100svh}
+  .a3d-entrada{transition:none}
   .z-sectors-bg{display:none} /* quieto, el rótulo de fondo solo estorba la lectura */
   .an-a3d{transform:none}
 }
@@ -393,11 +413,17 @@ body.locked{overflow:hidden}
 
 <!-- ===================== LA PELÍCULA · TÚNEL 3D ===================== -->
 <main id="contenido">
-<div class="mk-film" data-mk-scrolly data-mk-shots="5" style="--mk-nshots:5">
+<div class="mk-film" data-mk-scrolly data-mk-shots="6" style="--mk-nshots:6;--mk-shots:6">
   <div class="mk-film-stage mk-tunnel">
 
-    <!-- 0 · propuesta de valor: limpia, con ambiente vivo -->
-    <div class="mk-zshot hx" style="--zi:0">
+    <!-- 0 · entrada: la «A» en 3D. El lienzo lo crea a3d.js; esta «A» plana ocupa su sitio mientras carga y es el respaldo -->
+    <div class="mk-zshot a3d-pantalla" style="--zi:0" data-a3d>
+      <div class="a3d-entrada" aria-hidden="true"></div>
+      <span class="hx-scroll a3d-desliza"><i></i></span>
+    </div>
+
+    <!-- 1 · propuesta de valor: limpia, con ambiente vivo -->
+    <div class="mk-zshot hx" style="--zi:1">
       <div class="an-a3d" aria-hidden="true"></div>
       <div class="z-inner hx-inner">
         <p class="hx-eyebrow"><i></i><span>Estudio digital · Web + IA</span><i></i></p>
@@ -415,16 +441,16 @@ body.locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- 1 · statement + posicionamiento -->
-    <div class="mk-zshot" style="--zi:1" data-accent>
+    <!-- 2 · statement + posicionamiento -->
+    <div class="mk-zshot" style="--zi:2" data-accent>
       <div class="z-inner">
         <h2 class="mk-split z-h">La herramienta da igual.<br>Lo que cuenta es que crezcas.</h2>
         <p class="z-lead">Antes de montar nada, hacemos la cuenta de cuánto dinero más va a entrar en tu negocio.</p>
       </div>
     </div>
 
-    <!-- 2 · titular editorial + a lo que nos dedicamos -->
-    <div class="mk-zshot" style="--zi:2" data-accent>
+    <!-- 3 · titular editorial + a lo que nos dedicamos -->
+    <div class="mk-zshot" style="--zi:3" data-accent>
       <div class="z-motif mk-zdepth mk-zfog" style="--z:-280px" aria-hidden="true">
         <svg viewBox="0 0 560 260" fill="none">
           <line x1="20" y1="210" x2="360" y2="210" stroke="currentColor"/>
@@ -447,8 +473,8 @@ body.locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- 3 · cómo trabajamos: proceso + cifras (sectores de fondo) -->
-    <div class="mk-zshot z-proceso" style="--zi:3">
+    <!-- 4 · cómo trabajamos: proceso + cifras (sectores de fondo) -->
+    <div class="mk-zshot z-proceso" style="--zi:4">
       <div class="z-sectors-bg mk-marquee" aria-hidden="true">
         <div class="mk-marquee-track">
           <span>Restaurantes</span><span>Clínicas</span><span>Gimnasios</span><span>Inmobiliarias</span><span>Hoteles</span><span>Comercios</span><span>Despachos profesionales</span>
@@ -467,8 +493,8 @@ body.locked{overflow:hidden}
       </div>
     </div>
 
-    <!-- 4 · los tres servicios, en la misma caja -->
-    <div class="mk-zshot z-svcs" style="--zi:4">
+    <!-- 5 · los tres servicios, en la misma caja -->
+    <div class="mk-zshot z-svcs" style="--zi:5">
       <div class="z-inner">
         <div class="z-eyebrow">Lo que hacemos</div>
         <div class="z-svc-grid">
@@ -819,11 +845,12 @@ body.locked{overflow:hidden}
   <p>Para todo lo relativo a tus datos personales y a tus derechos, consulta la <button type="button" class="legal-btn" data-legal="privacidad">Política de privacidad</button>.</p>
 </template>
 
-<script src="motion.js?v=e3e13b90"></script>
+<script src="motion.js?v=d5c41e92"></script>
 <script src="premium.js?v=09be56c9" defer></script>
 <script src="agchat.js?v=c5f31c99" defer></script>
 <script src="cuestionario.js?v=14c78801" defer></script>
 <script src="analitica.js?v=b1df9a01" defer></script>
+<script type="module" src="/a3d.js?v=a6734c93"></script>
 <script>
 (function(){
   /* ---- barra: fondo más sólido al hacer scroll ---- */
@@ -887,6 +914,7 @@ body.locked{overflow:hidden}
       stage.style.setProperty('--my', y.toFixed(4));
       raf = (Math.abs(tx - x) > .002 || Math.abs(ty - y) > .002) ? requestAnimationFrame(tick) : 0;
     }
+    var hx = stage.querySelector('.hx');
     var btn = stage.querySelector('.hx-cta');
     var zona = stage.querySelector('.hx-mag');
     var caja = null;
@@ -897,7 +925,7 @@ body.locked{overflow:hidden}
       if(scrollY > film.offsetHeight) return;          /* fuera de la película no se calcula nada */
       tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1;
       if(!raf) raf = requestAnimationFrame(tick);
-      if(!btn || scrollY > innerHeight * .6){ if(btn && btn.style.transform) btn.style.transform = ''; return; }
+      if(!btn || !hx.hasAttribute('data-live')){ if(btn && btn.style.transform) btn.style.transform = ''; return; }
       var r = caja || (caja = zona.getBoundingClientRect());
       var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
       if(Math.abs(dx) < r.width * .75 && Math.abs(dy) < 95) btn.style.transform = 'translate(' + (dx * .2).toFixed(1) + 'px,' + (dy * .32).toFixed(1) + 'px)';

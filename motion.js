@@ -175,6 +175,21 @@
       }, { passive: true });
       addEventListener("resize", updateScrollies, { passive: true });
       addEventListener("load", updateScrollies);
+      // Teclado: si el foco cae en una pantalla del túnel que no está en escena,
+      // la película se desplaza hasta ella para que el foco se vea (WCAG 2.4.7).
+      scrollies.forEach(function (s) {
+        if (!s.classList.contains("mk-film")) return;
+        s.addEventListener("focusin", function (e) {
+          var shot = e.target.closest && e.target.closest(".mk-zshot");
+          if (!shot || shot.hasAttribute("data-live")) return;
+          var n = parseFloat(s.style.getPropertyValue("--mk-nshots")) || parseFloat(s.dataset.mkShots) || 10;
+          var zi = parseFloat(shot.style.getPropertyValue("--zi")) || 0;
+          var total = s.offsetHeight - innerHeight;
+          var top = s.getBoundingClientRect().top + scrollY;
+          scrollTo(0, top + (n > 1 ? zi / (n - 1) : 0) * total);
+          updateScrollies();
+        });
+      });
       updateScrollies();
     }
   }
