@@ -1,0 +1,17 @@
+{
+  "name": "anomalia-a3d",
+  "private": true,
+  "description": "Motor de la «A» 3D de la portada. No se sirve (vercel.json redirige /scripts/*): se compila a assets/a3d/.",
+  "type": "module",
+  "scripts": {
+    "construir": "node construir.js",
+    "tamano": "node construir.js --tamano"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
