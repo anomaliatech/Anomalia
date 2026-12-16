@@ -39,6 +39,13 @@ p{text-wrap:pretty}
    lo justo para que la «A» entera, con su pie suelto, quepa a lo ancho (sale un 18 % por la derecha). La subida, en motion.css. */
 .hero>.an-marca.an-marca-sube{height:140%}
 @media(max-width:999.98px){.hero>.an-marca.an-marca-sube{height:min(140%,90vw)}}
+/* regla de la «A» en el móvil (fase 1b): si la cabecera lleva algo opaco que la taparía abajo (tarjeta de chat, «En corto»,
+   calculadora, formulario o cuestionario), el migrador le pone .an-marca-movil-arriba. Por debajo de 1000 px la «A» va
+   arriba a la derecha, detrás del titular, y se queda quieta: sin la subida de motion.css ni la de motion.js.
+   En escritorio no cambia nada. Selector más específico que .an-marca-sube y que .hero>.an-marca.an-marca-sube. */
+@media(max-width:999.98px){
+  .hero.an-marca-movil-arriba>.an-marca.an-marca-sube{top:0;bottom:auto;right:0;transform:translate(18%,-14%);translate:none;transition:none;height:min(90vw,20rem)}
+}
 
 /* ============ BARRA FIJA ============ */
 .bar{
@@ -111,7 +118,7 @@ section.an-fondo-apoyo,.an-fondo-apoyo+section{border-top-color:transparent}
 
 /* ============ MIGA DE PAN ============ */
 .crumbs{font-size:.82rem;color:var(--mist-dim);padding-top:clamp(6.5rem,12vw,8rem)}
-.crumbs a{transition:color .25s}
+.crumbs a{transition:color .25s;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .crumbs a:hover{color:var(--an-acento)}
 .crumbs span{color:var(--mist)}
 

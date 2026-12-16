@@ -16,6 +16,7 @@
  *   color-mix(in srgb,var(--an-tinta) 60%,transparent); border-radius cuyos valores sean var(--an-radio-*), 0, inherit o 50%;
  *   filter:blur( dentro de @keyframes; data-URI de máscaras (propiedad mask); sombras y filtros con valor none o var(--…).
  *   Además, del plan (C6): #FFFFFF en <meta name="theme-color"> y en theme_color/background_color de site.webmanifest.
+ *   Y la excepción decidida en la fase 1a: border-radius:1px de la barra de tramos de cuestionario.css (.cq-tramo b).
  */
 const fs = require('fs');
 const path = require('path');
@@ -227,7 +228,8 @@ function escanea(abs, rel) {
     else if (/^border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius$/.test(sinPref)) {
       const toks = v.split(/[\s/]+/).filter(Boolean);
       const ok = toks.length && toks.every((x) => /^var\(--an-radio-[\w-]+\)$/.test(x) || /^0(?:px|rem|em|%)?$/.test(x) || /^inherit$/i.test(x) || x === '50%');
-      add(off, 'border-radius', `${prop}: ${v}`, { permitido: ok ? 'radio permitido' : null });
+      const excep = base === 'cuestionario.css' && v === '1px';
+      add(off, 'border-radius', `${prop}: ${v}`, { permitido: ok ? 'radio permitido' : (excep ? 'excepción 1a (cuestionario.css 1px)' : null) });
     }
   }
 

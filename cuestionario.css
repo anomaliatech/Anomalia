@@ -149,6 +149,22 @@
 .cq-noscript{color:var(--an-tinta);font-size:1rem;line-height:1.6}
 .cq-noscript a{color:var(--an-acento);text-decoration:underline}
 .empezar-cq{max-width:46rem;margin-top:2rem}
+/* /empezar: el cuestionario se monta con JavaScript dentro de su caja vacía y empujaba hacia abajo la sección siguiente (CLS 0,23 en el móvil).
+   Mientras está vacía se reserva el alto que tendrá el primer paso, medido por anchos (el más bajo de cada tramo, para no pasarse).
+   Solo con JavaScript: sin él la caja vacía no reserva nada y se ve el aviso de <noscript>. */
+@media (scripting:enabled){
+  .empezar-cq>[data-cuestionario]:empty{min-height:631px}
+  @media(max-width:767.98px){.empezar-cq>[data-cuestionario]:empty{min-height:647px}}
+  @media(max-width:739.98px){.empezar-cq>[data-cuestionario]:empty{min-height:663px}}
+  @media(max-width:699.98px){.empezar-cq>[data-cuestionario]:empty{min-height:690px}}
+  @media(max-width:639.98px){.empezar-cq>[data-cuestionario]:empty{min-height:711px}}
+  @media(max-width:599.98px){.empezar-cq>[data-cuestionario]:empty{min-height:726px}}
+  @media(max-width:539.98px){.empezar-cq>[data-cuestionario]:empty{min-height:763px}}
+  @media(max-width:499.98px){.empezar-cq>[data-cuestionario]:empty{min-height:834px}}
+  @media(max-width:439.98px){.empezar-cq>[data-cuestionario]:empty{min-height:861px}}
+  @media(max-width:413.98px){.empezar-cq>[data-cuestionario]:empty{min-height:898px}}
+  @media(max-width:404.98px){.empezar-cq>[data-cuestionario]:empty{min-height:916px}}
+}
 .gracias-lista{margin:.6rem 0 0;padding-left:1.2rem;color:var(--an-tinta)}
 .gracias-desde{margin-top:.7rem;font-size:.92rem;color:var(--an-texto-secundario)}
 .gracias-lista a{color:var(--an-acento);text-decoration:underline}

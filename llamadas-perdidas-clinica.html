@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://anomalia.business/llamadas-perdidas-clinica">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Marcos Mompeán López">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Anomalia">
 <meta property="og:locale" content="es_ES">
@@ -34,35 +34,33 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preload" href="/assets/fonts/manrope-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/fraunces-latin-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css?v=55a8c104">
+<link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/sora-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/marca.css?v=875d760a">
 <link rel="stylesheet" href="/motion.css?v=39794dba">
-<link rel="stylesheet" href="/servicios.css?v=ae189321">
+<link rel="stylesheet" href="/servicios.css?v=394419f2">
 <link rel="stylesheet" href="/agchat.css?v=87e8f70a">
 <link rel="stylesheet" href="/premium.css?v=a84e8774">
 <style>
 /* calculadora de llamadas perdidas (solo en esta página) */
-.calc{margin-top:2.2rem;max-width:46rem;border:1px solid rgba(217,192,138,.35);border-radius:18px;padding:1.6rem 1.5rem;background:radial-gradient(120% 130% at 50% 0%,rgba(198,161,91,.07),transparent 62%),var(--bg2,#0f0f0f)}
+.calc{margin-top:2.2rem;max-width:46rem;border:1px solid var(--tarjeta-linea);border-radius:var(--an-radio-tarjeta);padding:1.6rem 1.5rem;background:var(--tarjeta)}
 .calc-grid{display:grid;gap:1rem}
 @media(min-width:640px){.calc-grid{grid-template-columns:1fr 1fr}}
 .calc label{display:flex;flex-direction:column;gap:.4rem;font-size:.9rem;color:var(--mist)}
 .calc label span{line-height:1.4}
-.calc input{width:100%;padding:.75rem .9rem;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:1.05rem}
-.calc input:focus{outline:none;border-color:var(--gold-light,#D9C08A)}
+.calc input{width:100%;padding:.75rem .9rem;border-radius:var(--an-radio-boton);border:1px solid var(--an-borde-campo);background:var(--an-blanco);color:var(--an-tinta);font:inherit;font-size:1.05rem}
+.calc input:focus{outline:none;border-color:var(--an-acento)}
 .calc-out{margin-top:1.6rem;display:grid;gap:1rem}
 @media(min-width:640px){.calc-out{grid-template-columns:repeat(3,1fr)}}
-.calc-out div{border-top:1px solid rgba(255,255,255,.1);padding-top:.9rem}
-.calc-out b{display:block;font-family:var(--font-display);font-weight:500;font-size:clamp(1.6rem,3.4vw,2.3rem);color:var(--gold-light,#D9C08A);line-height:1.1}
+.calc-out div{border-top:1px solid var(--tarjeta-linea);padding-top:.9rem}
+.calc-out b{display:block;font-family:var(--font-display);font-weight:500;font-size:clamp(1.6rem,3.4vw,2.3rem);color:var(--an-acento);line-height:1.1}
 .calc-out span{display:block;margin-top:.35rem;font-size:.86rem;color:var(--mist)}
-.calc-nota{margin-top:1.2rem;font-size:.86rem;color:var(--mist-dim,#8a8a8a);line-height:1.5}
+.calc-nota{margin-top:1.2rem;font-size:.86rem;color:var(--mist-dim);line-height:1.5}
 </style>
 <noscript><style>.mk-reveal,.mk-unveil,.mk-statement{opacity:1!important;transform:none!important;clip-path:none!important}.mk-split .mk-w>span{transform:none!important}</style></noscript>
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-
-<div class="site-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <header class="bar" id="bar">
   <a href="/" class="bar-brand" aria-label="Anomalia — inicio">
@@ -86,11 +84,12 @@
 <article>
 
   <!-- ===================== CABECERA ===================== -->
-  <section class="hero">
+  <section class="hero an-con-marca an-marca-movil-arriba">
+    <span class="an-marca an-marca-ab-der an-marca-sube" aria-hidden="true"></span>
     <div class="wrap">
       <p class="crumbs"><a href="/">Inicio</a> / <a href="/clinicas">Clínicas</a> / <span>Guía</span></p>
       <p class="eyebrow" style="margin-top:1.4rem">Guía · Clínicas</p>
-      <h1>Cuánto dinero pierde tu clínica por las llamadas que no coge (y cómo calcularlo).</h1>
+      <h1>Cuánto dinero pierde tu clínica por las llamadas que no coge (y cómo <span class="an-fin">calcularlo)<span class="an-punto">.</span></span></h1>
       <p class="lead">Una llamada que suena mientras recepción atiende a un paciente no parece gran cosa. Multiplicada por las de cada semana, y por los pacientes que no vuelven a llamar, es una de las fugas más grandes y menos visibles de una clínica. Aquí tienes la fórmula, una calculadora para hacerla con tus números y un método para medir tus llamadas perdidas en una semana.</p>
       <p class="guia-meta">Por <a href="https://www.linkedin.com/in/marcos-mompean-lopez-b9a086436/" target="_blank" rel="noopener me author"><b>Marcos Mompeán</b></a>, fundador de Anomalia · Publicada el 10 de octubre de 2026 · 6 minutos de lectura</p>
 
@@ -201,7 +200,7 @@
   </section>
 
   <!-- ===================== FAQ ===================== -->
-  <section class="section">
+  <section class="section an-fondo-apoyo">
     <div class="wrap">
       <h2 class="mk-reveal">Preguntas frecuentes.</h2>
       <div class="faq mk-reveal">
@@ -236,7 +235,8 @@
 </article>
 </main>
 
-<footer class="foot">
+<footer class="foot an-fondo-tinta an-con-marca">
+  <span class="an-marca an-marca-ab-der" aria-hidden="true"></span>
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">

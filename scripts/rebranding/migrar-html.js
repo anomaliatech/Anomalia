@@ -16,7 +16,11 @@
  *   (f) pie en bloque inverso: <footer class="foot"> → class="foot an-fondo-tinta an-con-marca" + la «A» de fondo
  *       (<span class="an-marca an-marca-ab-der" aria-hidden="true"></span>);
  *   (g) cabecera con la «A» de fondo: la primera <section class="hero…"> recibe an-con-marca y, dentro, vacía,
- *       <span class="an-marca an-marca-ar-der" aria-hidden="true"></span>.
+ *       <span class="an-marca an-marca-ab-der an-marca-sube" aria-hidden="true"></span> (abajo a la derecha; sube al entrar).
+ *       Si la cabecera lleva algo opaco que tapa la «A» en el móvil (tarjeta de chat .hero-chat / [data-agchat], recuadro
+ *       .resumen —«En corto»—, .calc, un <form> o .empezar-cq), la sección recibe además an-marca-movil-arriba: por
+ *       debajo de 1000 px la «A» pasa arriba a la derecha y queda quieta (servicios.css). Idempotente: en una cabecera ya
+ *       migrada solo añade esa clase si falta (y cambia an-marca-ar-der por ab-der an-marca-sube).
  * El ritmo de secciones (an-fondo-apoyo) no lo pone el script: depende de cada página.
  * Imprime qué ha cambiado en cada archivo. Código de salida 1 si algún archivo no se pudo migrar.
  */
@@ -159,12 +163,31 @@ for (const arg of archivos) {
       return `${sang}<footer class="foot an-fondo-tinta an-con-marca">\n${sang}  <span class="an-marca an-marca-ab-der" aria-hidden="true"></span>\n`;
     });
 
-    // (g) cabecera con la «A» de fondo
-    html = html.replace(/^([ \t]*)<section class="(hero(?:\s[^"]*)?)">[ \t]*\n/m, (t, sang, clases) => {
-      if (/\ban-con-marca\b/.test(clases)) return t;
-      cambios.push('(g) cabecera con la «A» de fondo (an-con-marca)');
-      return `${sang}<section class="${clases} an-con-marca">\n${sang}  <span class="an-marca an-marca-ar-der" aria-hidden="true"></span>\n`;
-    });
+    // (g) cabecera con la «A» de fondo (y la clase de la regla del móvil si algo opaco la tapa)
+    {
+      const mg = /^([ \t]*)<section class="(hero(?:\s[^"]*)?)">[ \t]*\n/m.exec(html);
+      if (mg) {
+        const finSec = finDeElemento(html, mg.index, 'section');
+        if (finSec < 0) throw new Error('no encuentro el cierre de la <section class="hero">');
+        let sec = html.slice(mg.index, finSec);
+        const tapa = /\bhero-chat\b|\bdata-agchat\b|class="(?:resumen|calc)[\s"]|<form\b|\bempezar-cq\b/.test(sec);
+        let clases = mg[2];
+        if (!/\ban-con-marca\b/.test(clases)) {
+          clases += ' an-con-marca';
+          sec = sec.replace(/^([ \t]*<section class=")[^"]*(">[ \t]*\n)/, `$1${clases}$2`)
+                   .replace(/\n/, `\n${mg[1]}  <span class="an-marca an-marca-ab-der an-marca-sube" aria-hidden="true"></span>\n`);
+          cambios.push('(g) cabecera con la «A» de fondo (an-con-marca)');
+        } else if (/an-marca-ar-der/.test(sec)) {
+          sec = sec.replace('an-marca an-marca-ar-der', 'an-marca an-marca-ab-der an-marca-sube');
+          cambios.push('(g) «A» de cabecera: an-marca-ar-der → an-marca-ab-der an-marca-sube');
+        }
+        if (tapa && !/\ban-marca-movil-arriba\b/.test(clases)) {
+          sec = sec.replace(/^([ \t]*<section class=")([^"]*)(">)/, '$1$2 an-marca-movil-arriba$3');
+          cambios.push('(g) an-marca-movil-arriba (la cabecera lleva algo opaco que tapa la «A» en el móvil)');
+        }
+        html = html.slice(0, mg.index) + sec + html.slice(finSec);
+      }
+    }
   } catch (e) {
     console.error(`✗ ${nombre}: ${e.message}. No se ha tocado.`);
     fallos++;

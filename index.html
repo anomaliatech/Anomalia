@@ -41,7 +41,7 @@
 <link rel="stylesheet" href="/marca.css?v=875d760a">
 <link rel="stylesheet" href="motion.css?v=39794dba">
 <link rel="stylesheet" href="agchat.css?v=87e8f70a">
-<link rel="stylesheet" href="cuestionario.css?v=892d95d1">
+<link rel="stylesheet" href="cuestionario.css?v=71ce1157">
 <style>
 /* Portada. Los colores, radios y letras salen de marca.css (identidad). Aquí no se escribe ningún color. */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -132,7 +132,7 @@ p{text-wrap:pretty}
   aspect-ratio:1380/1060;width:min(86vw,calc(58vh*1.3019),50rem);
   background:var(--an-acento);
   -webkit-mask:var(--an-isotipo) center/contain no-repeat;mask:var(--an-isotipo) center/contain no-repeat;
-  transition:opacity .5s var(--ease);
+  transition:opacity .5s var(--ease);pointer-events:none;
 }
 .a3d-listo .a3d-entrada{opacity:0}
 .a3d-lienzo{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
@@ -195,7 +195,7 @@ p{text-wrap:pretty}
 @media(max-height:620px){.hx-try{display:none}}
 @media(max-width:400px){.hx-h{font-size:1.95rem}}
 /* pie del primer pantallazo: tres datos discretos y la señal de scroll */
-.hx-foot{position:absolute;z-index:1;left:var(--pad);right:var(--pad);bottom:clamp(1.1rem,3.4vh,2.1rem);display:flex;justify-content:space-between;align-items:flex-end}
+.hx-foot{position:absolute;z-index:1;left:var(--pad);right:var(--pad);bottom:clamp(1.1rem,3.4vh,2.1rem);display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
 .hx-meta{display:flex;flex-wrap:wrap;font-family:var(--font-mono);font-size:.7rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--an-texto-secundario)}
 .hx-meta li+li::before{content:"";display:inline-block;width:1.6rem;height:1px;background:var(--an-apoyo-fuerte);vertical-align:middle;margin:0 .9rem}
 .hx-scroll{display:flex;flex-direction:column;align-items:center;gap:.6rem;font-family:var(--font-mono);font-size:.66rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--an-texto-secundario)}
