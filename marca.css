@@ -1,4 +1,4 @@
-/* Anomalia — hoja de marca de la web. PARTE 1: copia literal de _BrandKIT/tokens/tokens.css del 2026-12-14 (líneas 3 al final), sin el @import de Google Fonts: las fuentes van autoalojadas (los @font-face están al principio de la parte 2). No editar la parte 1 a mano: se vuelve a copiar del kit. */
+/* Anomalia — hoja de marca de la web. PARTE 1: copia literal de _BrandKIT/tokens/tokens.css del 2026-12-16 (líneas 3 al final), sin el @import de Google Fonts: las fuentes van autoalojadas (los @font-face están al principio de la parte 2). No editar la parte 1 a mano: se vuelve a copiar del kit. */
 :root {
   /* decidido: lo que eligió la persona dueña de la marca */
   --an-blanco: #FFFFFF;
@@ -6,9 +6,9 @@
   --an-acento: #0A5468;
   --an-tinta: #0C2530;
   --an-sobre-acento: #FFFFFF;
-  --an-radio-boton: 3px;
-  --an-radio-tarjeta: 4px;
-  --an-radio-etiqueta: 3px;
+  --an-radio-boton: 6px;
+  --an-radio-tarjeta: 8px;
+  --an-radio-etiqueta: 4px;
   --an-fuente-titulares: "Sora", system-ui, sans-serif;
   --an-fuente-texto: "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --an-fuente-datos: "Reddit Mono", ui-monospace, monospace;
@@ -42,7 +42,7 @@
 /* decidido: la firma «La «A» de fondo y el punto cortado». La palabra clave del titular, en el acento. */
 .an-clave { color: var(--an-acento); }
 /* El punto final del titular, cortado como la pieza suelta de la «A». Se escribe <span class="an-punto">.</span>: el punto sigue en el texto para lectores de pantalla y al copiar. */
-.an-punto { display: inline-block; width: .3em; height: .176em; margin-left: .05em; overflow: hidden; color: transparent; background: var(--an-acento); clip-path: polygon(32.35% 0,100% 0,67.65% 100%,0 100%); }
+.an-punto { display: inline-block; width: .405em; height: .2376em; margin-left: .05em; overflow: hidden; color: transparent; background: var(--an-acento); clip-path: polygon(32.35% 0,100% 0,67.65% 100%,0 100%); }
 /* Sobre fondo de acento o de tinta: */
 .an-inverso .an-clave { color: var(--an-sobre-acento); }
 .an-inverso .an-punto { background: var(--an-sobre-acento); }
@@ -74,7 +74,19 @@
 @font-face{font-family:'Sora';font-style:normal;font-weight:100 800;font-display:swap;src:url(/assets/fonts/sora-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:200 800;font-display:swap;src:url(/assets/fonts/atkinson-hyperlegible-next-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Atkinson Hyperlegible Next';font-style:italic;font-weight:200 800;font-display:swap;src:url(/assets/fonts/atkinson-hyperlegible-next-latin-var-italic.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* Ceros sin raya (decidido 2026-12-16): las cifras 0-9 del texto salen de Sora (cero liso) en vez de Atkinson (cero con raya).
+   Mismos descriptores que Atkinson para casar con sus pesos; van detrás de las caras de Atkinson para ganar en U+0030-0039.
+   size-adjust 91,5 % iguala la altura de las cifras (730 de Sora frente a 668 de Atkinson). Sora no tiene cursiva: dentro de cursiva salen rectas. */
+@font-face{font-family:'Atkinson Hyperlegible Next';font-style:normal;font-weight:200 800;font-display:swap;src:url(/assets/fonts/sora-latin-var.woff2) format('woff2');unicode-range:U+0030-0039;size-adjust:91.5%}
+@font-face{font-family:'Atkinson Hyperlegible Next';font-style:italic;font-weight:200 800;font-display:swap;src:url(/assets/fonts/sora-latin-var.woff2) format('woff2');unicode-range:U+0030-0039;size-adjust:91.5%}
 @font-face{font-family:'Reddit Mono';font-style:normal;font-weight:200 900;font-display:swap;src:url(/assets/fonts/reddit-mono-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* Reddit Mono también lleva el cero con raya y no trae otro: sus cifras salen de Sora con cifras de ancho fijo (tabular-nums, más abajo).
+   size-adjust 98,6 % = altura de las mayúsculas de Reddit Mono (1474/2048 = 0,72 em) entre la de las cifras de Sora (0,73 em): las cifras llegan
+   a la altura de las letras (con el 83,2 % de antes quedaban bajas, como cifras de estilo antiguo, en «PASO 1 DE 4»). Cada cifra ocupa 0,667 em,
+   algo más que la celda de la mono (0,5625 em); entre ellas siguen siendo de ancho fijo. */
+@font-face{font-family:'Reddit Mono';font-style:normal;font-weight:200 900;font-display:swap;src:url(/assets/fonts/sora-latin-var.woff2) format('woff2');unicode-range:U+0030-0039;size-adjust:98.6%}
+/* Cifras de ancho fijo en los textos de datos (con Reddit Mono, sus cifras vienen de Sora: ver arriba). Sin efecto sobre las letras. */
+.an-antetitulo,.eyebrow,.z-eyebrow,.hx-eyebrow,.hx-meta,.hx-scroll,.step b,.z-step b,.cases-grid b,.foot-col h3,.pm-stat>span,.pm-sub,.ckp-fija,.geo-corto .resumen p:first-child,.resumen p:first-child,.ficha tbody th,.comparativa thead th,.guias-lista time,.hero-proof li,.card code,.checks code,.price-badge,.z-frame-bar em,.modal-body .lead,.modal-body code,.cq-paso,.cq-tramo span,.cq-ficha-s,.agchat-autor .ini{font-variant-numeric:lining-nums tabular-nums}
 :root{
   color-scheme: light;
   --bg: var(--an-blanco); --bg2: var(--an-apoyo);

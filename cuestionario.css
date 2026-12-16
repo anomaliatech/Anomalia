@@ -9,13 +9,13 @@
 .cq fieldset{border:0;margin:0;padding:0;min-width:0}
 .cq [hidden]{display:none!important}
 .cq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px}
-/* Cabecera: «Paso N de 4» y 4 tramos con su nombre */
+/* Cabecera: «Paso N de 4» y 4 tramos con su nombre. La barra de 3 px lleva su propio radio (1 px): con el de etiqueta (4 px) sería una píldora. */
 .cq-head{margin-bottom:1.3rem}
 .cq-paso{display:flex;gap:.55rem;align-items:baseline;margin:0 0 .6rem;font-family:var(--font-mono);font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--an-texto-secundario);font-variant-numeric:tabular-nums}
 .cq-nombre{color:var(--an-acento)}
 .cq-tramos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .cq-tramo{display:block;font-style:normal}
-.cq-tramo b{position:relative;display:block;height:3px;border-radius:var(--an-radio-etiqueta);background:var(--an-apoyo-fuerte);overflow:hidden}
+.cq-tramo b{position:relative;display:block;height:3px;border-radius:1px;background:var(--an-apoyo-fuerte);overflow:hidden}
 .cq-tramo b::after{content:"";position:absolute;inset:0;background:var(--an-acento);transform:scaleX(0);transform-origin:left}
 .cq-tramo.is-hecho b::after{transform:none}
 .cq-tramo span{display:none}

@@ -33,6 +33,12 @@ p{text-wrap:pretty}
    se queda arriba, detrás del titular, y no se mezcla con las tarjetas del mismo color */
 .hero>.an-marca{height:min(95%,40rem)}
 @media(max-width:700px){.hero>.an-marca{height:min(80%,24rem)}}
+/* la «A» de cabecera de las páginas de servicio (decidido 2026-12-16, opción C): grande y anclada abajo a la derecha
+   (.an-marca-ab-der .an-marca-sube), al 140 % del alto de la cabecera. Con la cabecera en una columna (menos de 1000 px)
+   la cabecera mide 1.300-1.800 px y el 140 % sería una franja diagonal: ahí, como mucho el 90 % del ancho de la pantalla,
+   lo justo para que la «A» entera, con su pie suelto, quepa a lo ancho (sale un 18 % por la derecha). La subida, en motion.css. */
+.hero>.an-marca.an-marca-sube{height:140%}
+@media(max-width:999.98px){.hero>.an-marca.an-marca-sube{height:min(140%,90vw)}}
 
 /* ============ BARRA FIJA ============ */
 .bar{

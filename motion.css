@@ -264,6 +264,15 @@
 }
 .mk-rail:hover .mk-rail-thumb, .mk-rail.mk-dragging .mk-rail-thumb { transform: scaleX(2.2); }
 
+/* --- La «A» de cabecera sube desde abajo al entrar en pantalla ---------------
+   Espera debajo de su sitio (la propiedad translate, que se suma al transform de .an-marca-ab-der sin pisarlo)
+   y motion.js le pone .is-arriba cuando su parte visible entra en pantalla. Solo translate: no mueve la maqueta.
+   Sin JavaScript o con «reducir movimiento» no se esconde: está quieta en su sitio desde el principio. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .an-marca-sube { translate: 0 100%; }
+  .an-marca-sube.is-arriba { translate: 0 0; transition: translate .9s cubic-bezier(.4,0,.2,1); }
+}
+
 /* --- Accesibilidad ------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .mk-intro { display: none; }

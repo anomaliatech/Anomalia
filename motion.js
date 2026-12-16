@@ -59,6 +59,30 @@
   }, { threshold: 0.18 });
   document.querySelectorAll(".mk-reveal, .mk-unveil").forEach(function (el) { io.observe(el); });
 
+  // La «A» de cabecera (.an-marca-sube): sube cuando su parte visible entra en pantalla, no al cargar (en el móvil la
+  // cabecera es muy alta y la «A» está abajo). Se mide la cabecera: la «A» escondida está fuera de ella y un
+  // IntersectionObserver sobre la propia «A» no la vería nunca. Con «reducir movimiento» motion.css no la esconde.
+  document.querySelectorAll(".an-marca-sube").forEach(function (a) {
+    if (reduced) { a.classList.add("is-arriba"); return; }
+    var caja = a.parentNode, hecho = false, pedido = false;
+    var mira = function () {
+      pedido = false;
+      if (hecho) return;
+      var r = caja.getBoundingClientRect();
+      // lo de arriba de la parte visible de la «A» en su sitio (sale un 14 % por abajo) pasa del 90 % de la pantalla
+      if (r.bottom - a.offsetHeight * 0.86 < innerHeight * 0.9 && r.bottom > 0) {
+        hecho = true;
+        removeEventListener("scroll", pide);
+        removeEventListener("resize", pide);
+        requestAnimationFrame(function () { a.classList.add("is-arriba"); });
+      }
+    };
+    var pide = function () { if (!pedido) { pedido = true; requestAnimationFrame(mira); } };
+    addEventListener("scroll", pide, { passive: true });
+    addEventListener("resize", pide, { passive: true });
+    requestAnimationFrame(mira);
+  });
+
   // Contadores: <span class="mk-counter" data-value="1973" data-suffix=""></span>
   var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
   var ioCount = new IntersectionObserver(function (entries) {
