@@ -1,14 +1,12 @@
 {
   "name": "anomalia-a3d",
   "private": true,
-  "description": "Motor de la «A» 3D de la portada. No se sirve (vercel.json redirige /scripts/*): se compila a assets/a3d/.",
+  "description": "Motor de la «A» de la portada (secuencia renderizada en Blender que se pasa con el scroll). No se sirve (vercel.json redirige /scripts/*): se compila a assets/a3d/.",
   "type": "module",
   "scripts": {
     "construir": "node construir.js",
-    "tamano": "node construir.js --tamano"
-  },
-  "dependencies": {
-    "three": "0.187.0"
+    "tamano": "node construir.js --tamano",
+    "secuencia": "node secuencia.js"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

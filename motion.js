@@ -107,16 +107,8 @@
       scrollies.forEach(function (s) { s.style.setProperty("--mk-p", 1); });
     } else {
       var ticking = false;
-      var updateScrollies = function () {
-        ticking = false;
-        scrollies.forEach(function (s) {
-          var r = s.getBoundingClientRect();
-          // 0 cuando la sección asoma por abajo; 1 cuando su final llega arriba.
-          var total = r.height - innerHeight;
-          var p = total > 0
-            ? -r.top / total                             // sección alta (mk-pin/mk-film): la "película" dura todo el tramo sticky
-            : (innerHeight - r.top) / (innerHeight + r.height); // sección normal: progreso al atravesar el viewport
-          p = Math.max(0, Math.min(1, p));
+      // Pone el avance p (0→1) en una sección: --mk-p y, en las películas, la pantalla viva.
+      var aplica = function (s, p) {
           if (s._mkP !== p) {
             s._mkP = p;
             s.style.setProperty("--mk-p", p.toFixed(4));
@@ -138,8 +130,48 @@
               });
             }
           }
+      };
+      // Mapa de pausa de una película: data-mk-pausa="zi:P" alarga el scroll P pantallas y, en ese tramo, la pantalla
+      // zi casi no se mueve (avanza 0,05: nunca se para del todo y la inversa es única). g = avance lineal con el
+      // scroll (0 … n−1+P); f = avance de la película (0 … n−1). ÚNICO sitio: lo usan updateScrollies, el foco, el
+      // raíl y la guía externa (a3d). Sin el atributo, las cuatro funciones son la identidad exacta y la altura no cambia.
+      var igual = function (v) { return v; };
+      var mapaDe = function (s) {
+        if (s._mkMapa) return s._mkMapa;
+        var n = parseFloat(s.style.getPropertyValue("--mk-nshots")) || parseFloat(s.dataset.mkShots) || 10;
+        var m = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d*\.?\d+)\s*$/.exec(s.getAttribute("data-mk-pausa") || "");
+        var zi = m ? parseFloat(m[1]) : 0, P = m ? parseFloat(m[2]) : 0;
+        if (!(P > 0) || !(n > 1) || !s.classList.contains("mk-film")) {
+          return (s._mkMapa = { P: 0, zi: 0, n: n, peli: igual, inv: igual, deScroll: igual, aScroll: igual });
+        }
+        var a = zi - 0.05, b = zi + P, G = n - 1 + P;
+        var peli = function (g) { return g <= a ? g : g >= b ? g - P : a + (g - a) * 0.05 / (b - a); };
+        var inv = function (f) { return f <= a ? f : f >= zi ? f + P : a + (f - a) * (b - a) / 0.05; };
+        // la película dura P pantallas más de scroll (lo que mide una: (alto − 100vh) / (n − 1))
+        var shots = parseFloat(s.style.getPropertyValue("--mk-shots")) || parseFloat(s.dataset.mkShots) || 8;
+        s.style.height = "calc(" + shots + " * 150vh + " + (P * (shots * 150 - 100) / (n - 1)).toFixed(3) + "vh)";
+        return (s._mkMapa = {
+          P: P, zi: zi, n: n, peli: peli, inv: inv,
+          deScroll: function (q) { return peli(q * G) / (n - 1); },   // fracción del scroll → avance p de la película
+          aScroll: function (p) { return inv(p * (n - 1)) / G; }      // y al revés
         });
       };
+      var updateScrollies = function () {
+        ticking = false;
+        scrollies.forEach(function (s) {
+          // Una guía externa (la «A» de la portada, a3d.js) puede llevar el avance de una película con su propio
+          // suavizado: pone s._mkGuia y llama a s._mkAplica(s, p) en cada fotograma. Sin guía, todo sigue como siempre.
+          if (s._mkGuia) return;
+          var r = s.getBoundingClientRect();
+          // 0 cuando la sección asoma por abajo; 1 cuando su final llega arriba.
+          var total = r.height - innerHeight;
+          var p = total > 0
+            ? -r.top / total                             // sección alta (mk-pin/mk-film): la "película" dura todo el tramo sticky
+            : (innerHeight - r.top) / (innerHeight + r.height); // sección normal: progreso al atravesar el viewport
+          aplica(s, total > 0 ? mapaDe(s).deScroll(Math.max(0, Math.min(1, p))) : Math.max(0, Math.min(1, p)));
+        });
+      };
+      scrollies.forEach(function (s) { s._mkAplica = aplica; mapaDe(s); });
       // data-mk-shots="10" → --mk-shots (duración de la película)
       scrollies.forEach(function (s) {
         if (s.dataset.mkShots) s.style.setProperty("--mk-shots", s.dataset.mkShots);
@@ -161,7 +193,7 @@
           var rr = rail.getBoundingClientRect();
           var ratio = Math.max(0, Math.min(1, (clientY - rr.top) / rr.height));
           var total = film.offsetHeight - innerHeight;
-          scrollTo(0, film.offsetTop + ratio * total);
+          scrollTo(0, film.offsetTop + mapaDe(film).aScroll(ratio) * total);
         };
         rail.addEventListener("pointerdown", function (e) {
           dragging = true; rail.classList.add("mk-dragging");
@@ -186,7 +218,7 @@
           var zi = parseFloat(shot.style.getPropertyValue("--zi")) || 0;
           var total = s.offsetHeight - innerHeight;
           var top = s.getBoundingClientRect().top + scrollY;
-          scrollTo(0, top + (n > 1 ? zi / (n - 1) : 0) * total);
+          scrollTo(0, top + mapaDe(s).aScroll(n > 1 ? zi / (n - 1) : 0) * total);
           updateScrollies();
         });
       });

@@ -1,414 +1,145 @@
-// Motor de la «A» 3D de la portada (paso 3b: la «A» integrada en la página y el pie como punto final).
+// Motor de la «A» de la portada (paso 4): una secuencia renderizada en Blender que se pasa con el scroll.
 // Se compila con `npm run construir --prefix scripts/a3d` a assets/a3d/motor-<huella>.js.
-// Lo carga /a3d.js (raíz), solo en la portada, después de `load` y con un contexto WebGL 2 ya creado.
+// Lo carga /a3d.js (raíz), solo en la portada, después de `load`. No hay WebGL ni three.js: un lienzo 2D que pinta
+// imágenes ya renderizadas (assets/a3d/sec-<huella>/, las prepara scripts/a3d/secuencia.js).
 //
-// El recorrido (todo es función de f, el avance de la película: subir deshace lo mismo):
-//   f 0 → 1   la «A» da una vuelta entera sobre sí misma y viaja de la entrada al sitio de la «A» plana de
-//             «Crecer» (.an-a3d); por el camino el pie se separa a lo largo de su pata y vuelve a encajar.
-//   f 1       la «A» 3D es la «A» de «Crecer»: va pegada a esa pantalla y se va con ella.
-//   f 1 → 2   solo el pie cae, pasa por debajo de la frase de la tercera pantalla y entra desde abajo en su punto final
-//             (.z-sello .an-punto): llega plano, del tamaño y el color del punto, y el punto plano le releva.
-// Alrededor de la «A», dentro del mismo lienzo: el eco (la «A» grande y plana en el color de apoyo, detrás), las líneas
-// de construcción (prolongan los cantos de las patas) y dos o tres pies pequeños que flotan. Cada cosa se apaga con un
-// parámetro (?eco=no, ?pies=no, ?lineas=no). Versiones: lisa (por defecto), con luz (?a=luz) y la del prompt (?a=prompt).
-// No hay ScrollTrigger ni otro motor de scroll: f sale de la misma cuenta que hace motion.js para la película,
-// así el lienzo y el CSS van siempre a la par.
-import {
-  WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Group, Mesh, Shape, Vector2, Vector3, Quaternion, Euler, ExtrudeGeometry,
-  ShapeGeometry, PlaneGeometry, ShaderMaterial, MeshPhysicalMaterial, MeshBasicMaterial, DirectionalLight, PointLight, AmbientLight, HemisphereLight, PMREMGenerator, Color,
-  ACESFilmicToneMapping, NeutralToneMapping, NoToneMapping,
-} from 'three';
-import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+// El recorrido. Hay dos avances: g, lineal con el scroll, y f = película(g), el de las pantallas (motion.js puede
+// meter una pausa: data-mk-pausa; el mapa g ↔ f es suyo, `_mkMapa`, y aquí solo se usa). Todo es función de g:
+// subir deshace lo mismo.
+//   entrada   la «A» plana se funde con el render. Si la secuencia trae s0 (inicio a tres cuartos) gira de frente a
+//             tres cuartos, por tiempo, una vez; si no (inicio de frente) gira con el scroll desde el primer fotograma.
+//   f 0 → 1   la «A» da una vuelta entera, rígida (s1: un fotograma por ángulo, sin sombra), y viaja de la entrada al
+//             sitio de la «A» plana de «Crecer» (.an-a3d). La sombra de contacto va aparte (una imagen): se pinta
+//             debajo, pegada a la «A», y se desvanece y encoge en f 0 → 0,15: la «A» despega al girar.
+//   f 1       la «A» es la de «Crecer»: va pegada a esa pantalla y se va con ella (s2: el cuerpo sin el pie).
+//   g 1 → llegada   solo el pie vuela, en su lienzo pequeño (.a3d-pie), «tipo alfombra»: sigue un camino medido sobre
+//             el titular de la tercera pantalla (vuelo.js) a velocidad constante por longitud de arco, se ladea en las
+//             curvas, enseña el lado hacia el que va (s3: barrido de guiñada) y frena solo al final, al encajar en su
+//             punto (.z-sello .an-punto). Detrás o delante del texto = el z-index de ese lienzo (0 o 1): cambia en
+//             las claves de cruce, que caen donde no hay letras.
+// En pantallas estrechas la «A» de «Crecer» va de fondo, plana y en el color de apoyo: el render se tiñe de ese color
+// según viaja y en f 0,85 → 1 le releva la plana; el pie vuela como pieza plana, con el mismo lienzo y la misma regla.
+// g no sale del scroll tal cual: va amortiguado (TAU) y lo comparten el lienzo y la película (este motor llama al
+// `_mkAplica` de motion.js con el f de ese mismo g, en el mismo fotograma). No se secuestra el scroll.
+import SEC from './secuencia.json';
+import { traza } from './vuelo.js';
 
-// El dibujo exacto de la «A» del logo v3 (_BrandKIT/logos/v3/svg/anomalia-isotipo-pavo.svg, viewBox 0 0 1380 1060):
-// el cuerpo y el pie, que es el punto cortado de la firma.
-export const A_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1380 1060">'
-  + '<polygon id="cuerpo" points="580,30 800,30 1350,1030 1120,1030 690,248.18 480,630 250,630"/>'
-  + '<polygon id="pie" points="140,830 370,830 260,1030 30,1030"/></svg>';
-
-// ---- medidas (1 unidad de escena = la altura de la «A» = 1000 unidades del SVG) ----
-const CAJA = { ancho: 1380, alto: 1060 };          // viewBox; su centro es el centro del dibujo
-const U = 1 / 1000;
-const FONDO = 0.2;                                 // profundidad total: 20 % de la altura
-const CANTO = 0.022;                               // radio del canto redondeado (bisel curvo)
-const FOV = 24;                                    // objetivo largo: la pieza no se deforma
-const GIRO = { y: 0.4, x: 0.09 };                  // vista de tres cuartos, ligera (radianes): se ven el canto izquierdo y el de arriba
-// el pie (el punto cortado): su centro y su caja en la escena, y la dirección de su pata (la del corte), hacia abajo
-const PIE = { x: (200 - CAJA.ancho / 2) * U, y: (CAJA.alto / 2 - 930) * U, ancho: 340 * U, alto: 200 * U };
-const PATA = { x: -110 / Math.hypot(110, 200), y: -200 / Math.hypot(110, 200) };
+// ---- medidas (del dibujo del logo, viewBox 0 0 1380 1060; 1 m del render = 1000 unidades = la altura de la «A») ----
+const CAJA = { ancho: 1380, alto: 1060 };
+const PIE = { cx: 200, cy: 930, ancho: 340, alto: 200 };       // el pie (el punto cortado), en unidades del dibujo
+const PIE_POLI = [[110 / 340, 0], [1, 0], [230 / 340, 1], [0, 1]];   // su forma, en fracciones de su caja (la de .an-punto)
+const REF = SEC.ref, FUERA = SEC.fuera;                        // encuadre del render: centro de la caja y px por metro, y descentre de la silueta en reposo
 
 // ---- la película (copia de motion.css, .mk-tunnel y .mk-zshot: si cambia allí, cambia aquí) ----
-// Cada pantalla va a translateZ((f − zi) · 820 px) con perspectiva de 1100 px y origen en (50 %, 46 %);
-// la perspectiva y el origen se leen del CSS al medir, el paso no se puede leer y va aquí.
 const TUNEL = { paso: 820, perspectiva: 1100, origen: [0.5, 0.46] };
 const lim = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
-// opacidad de una pantalla a distancia d = f − zi de su foco (la misma fórmula de .mk-zshot)
 const opacidadPantalla = (d) => Math.min(lim((d + 0.72) / 0.42), lim((0.5 - d) / 0.35));
 
-// ---- el recorrido, en unidades de f ----
+// ---- el recorrido ----
 const RUTA = {
-  atraque: 0.7,          // desde aquí el cuerpo va pegado a la «A» plana de «Crecer» (cuando esa pantalla ya se ve entera)
-  suaveGiro: 0.08,       // constante de tiempo (s) del único suavizado: el del giro. La posición no se suaviza nunca.
-  separa: { fin: 0.9, largo: 0.105, fondo: 0.06, giro: 0.5 },   // campana del pie: 0 en f 0, máximo en 0,45, 0 en 0,9
-  palido: [0.12, 0.5],   // en pantallas estrechas la «A» de «Crecer» va de fondo, en el color de apoyo: tramo en que se aclara
-  llega: 1.9,            // el pie queda encajado en el punto final; de ahí a 2 viaja con él
-  aterriza: 2,           // relevo: se enciende el punto plano y se apaga el pie 3D
-  lineas: [0.7, 1],      // las líneas de construcción crecen al atracar
-  pies: [1, 1.08],       // los pies pequeños se van antes de que el pie de verdad empiece a caer
+  atraque: 0.7,          // (f) desde aquí el cuerpo va pegado a la «A» plana de «Crecer»
+  palido: [0.12, 0.5],   // (f) en estrecho: tramo en que el render se tiñe del color de apoyo
+  plana: [0.85, 1],      // (f) en estrecho: la «A» plana de «Crecer» releva al render
+  sombra: 0.15,          // (f) la sombra de contacto se va, y encoge un 10 %, entre 0 y este f
+  // el vuelo del pie: sale en g = 1 + `despega` y llega cuando la película está en `llega`. Lo demás va en partes del camino (0..1)
+  despega: 0.15,         // (g) sigue pegado a la «A» este tramo tras g = 1 (la «A» aún no se ha empezado a fundir) y entonces sale
+  vuelo: 2.4,            // en vuelo mide tantas veces el punto (así se le ve pasar por detrás y por delante de las letras)
+  crece: 0.12,           // hasta aquí pasa de lo que mide en la «A» al tamaño de vuelo
+  encoge: 0.93,          // desde aquí, al tamaño del punto
+  frena: 0.05,           // solo frena en esta última parte del camino, al posarse: el resto va a velocidad constante
+  liso: 0.955,           // desde aquí se funde con el punto plano
+  ladeo: 8,              // grados que se ladea como mucho en las curvas (levita, no vuela)
+  guinada: 25,           // grados del barrido de s3 a cada lado (el fotograma del medio es la pose de reposo)
+  llega: 2,              // (f) el pie queda encajado en el punto final; de ahí a `aterriza` viaja con él
+  aterriza: 2.08,        // (f) relevo: se enciende el punto plano y se vacían los lienzos
 };
-
-// ---- lo de alrededor ----
-// El eco: la «A» plana y grande, detrás (mismas cifras que .an-eco en la portada: el respaldo sin 3D calca esto)
-const ECO = { escala: 1.45, dx: 0.12, dy: -0.04, raton: 5 / 12 };
-// Las líneas de construcción: cantos del dibujo que se prolongan (puntos del SVG). `dos`: hacia los dos lados.
-const LINEAS = [
-  { a: [580, 30], b: [250, 630], dos: true },      // canto exterior de la pata izquierda
-  { a: [800, 30], b: [1350, 1030], dos: true },    // canto exterior de la pata derecha
-  { a: [480, 630], b: [260, 1030], dos: false },   // el corte: el canto interior de la pata izquierda, que es también el del pie
-];
-const MARGEN_TEXTO = 16;                            // px que las líneas dejan alrededor de los textos pequeños de «Crecer»
-// Los pies pequeños: sitio respecto al centro de la «A» (en alturas de la «A»), tamaño, pose, giro lento y su paralaje
-// (con el ratón y con el scroll). Todos del lado contrario al texto, o por encima.
-const PIES = [
-  { x: 0.63, y: 0.4, z: -0.22, s: 0.22, giro: [0.35, -0.7, 0.18], vel: 0.21, fase: 0.4, raton: 0.018, sube: 0.1 },
-  { x: 0.76, y: -0.36, z: 0.18, s: 0.15, giro: [-0.3, 0.9, -0.25], vel: -0.16, fase: 2.1, raton: 0.045, sube: -0.08 },
-  { x: -0.3, y: 0.61, z: -0.1, s: 0.16, giro: [0.5, 0.4, 0.5], vel: 0.27, fase: 4.0, raton: 0.022, sube: 0.16 },
-];
-// La sombra de contacto de la versión con luz: la silueta en tinta, desplazada abajo a la derecha y repartida en varias
-// pasadas muy tenues alrededor (así el borde sale suave). Entre todas no pasan de 0,14 de opacidad.
-const SOMBRA = { dx: 0.028, dy: 0.042, radio: 0.03, paso: 0.017,
-  toques: [[0, 0], [0.45, 0.1], [-0.3, 0.36], [-0.12, -0.44], [1, 0], [0.31, 0.95], [-0.81, 0.59], [-0.81, -0.59], [0.31, -0.95]].slice(0, 8) };
+const TAU = 0.1;         // constante de tiempo (s) del amortiguado de f (con ratón o rueda; con el dedo no hace falta)
+const INTRO = 1.5;       // segundos del giro de la entrada (de frente a tres cuartos)
+const FUNDE = 0.4;       // segundos en que el render releva a la «A» plana de la entrada
+const VENTANA = 10;      // fotogramas de s1 decodificados a cada lado del que toca
+const FIJOS = 32;        // y uno de cada tantos, siempre: si el scroll salta lejos, hay algo cerca que pintar
+const SIN_RUTA = 0.4;    // mientras no ha llegado todo el recorrido, la «A» se va con la entrada
 
 // ---- colores: solo los de _BrandKIT/tokens/tokens.json (se leen de marca.css; estos son el respaldo) ----
-const TOKENS = { blanco: '#FFFFFF', apoyo: '#EBF3F5', 'apoyo-fuerte': '#D0E0E4', linea: '#E2E5E6', acento: '#0A5468', 'acento-oscuro': '#0B4152', 'acento-claro': '#91B2BB', tinta: '#0C2530' };
+const TOKENS = { apoyo: '#EBF3F5', acento: '#0A5468' };
 function token(nombre) {
   let v = '';
   try { v = getComputedStyle(document.documentElement).getPropertyValue('--an-' + nombre).trim(); } catch { /* respaldo */ }
   return /^#[0-9a-f]{6}$/i.test(v) ? v : TOKENS[nombre];
 }
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-// ---- la versión lisa: sin luz. Cada cara lleva un color de la marca según hacia dónde mira en el dibujo (no según la
-// cámara: la «A» gira entera y cada cara conserva su color): tapas, paredes y lo que mira hacia arriba. En el canto
-// redondo el corte entre tapa y pared es una línea nítida (un píxel de transición, sin degradado). ----
-const LISO_V = 'centroid varying vec3 vN;void main(){vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-const LISO_F = `uniform vec3 cFrente;uniform vec3 cPared;uniform vec3 cArriba;uniform float opacity;centroid varying vec3 vN;
-void main(){
-  vec3 n=normalize(vN);
-  float z=abs(n.z);
-  float az=fwidth(z)*0.7+1e-5;
-  float tapa=smoothstep(0.62-az,0.62+az,z);
-  float p=n.y/max(length(n.xy),1e-4);
-  float ap=fwidth(p)*0.7+1e-5;
-  float arriba=smoothstep(0.75-ap,0.75+ap,p);
-  gl_FragColor=vec4(mix(mix(cPared,cArriba,arriba),cFrente,tapa),opacity);
-  #include <colorspace_fragment>
-}`;
-
-// ---- las versiones del material: lisa (por defecto), con luz (?a=luz, el material del manual) y la del prompt ----
-function version(nombre) {
-  if (nombre === 'prompt') {
-    // Lo que pide el prompt: metal pulido con barniz e iridiscencia, luz clave cian y contra dorada.
-    // Estos dos colores de luz NO son de la marca: solo existen en esta versión de muestra.
-    return {
-      nombre: 'prompt',
-      // El prompt no dice el grosor de la película iridiscente: 220 nm la deja entre verde y azul (a 400, el valor de fábrica, tira a lila).
-      material: { color: token('acento'), metalness: 0.85, roughness: 0.25, clearcoat: 1.0, clearcoatRoughness: 0.1, iridescence: 0.6, iridescenceIOR: 1.5, iridescenceThicknessMinimum: 100, iridescenceThicknessMaximum: 220 },
-      tono: ACESFilmicToneMapping, exposicion: 1.25, entorno: 0.75,
-      luces: [
-        { color: '#4FC3D9', fuerza: 10, pos: [0.5, 1.0, 2.4], cerca: true },    // clave: pavo real hacia cian, de frente
-        { color: '#F2B560', fuerza: 3.0, pos: [-2.2, 1.6, -2.0] },             // contra: cálida, dorada, desde atrás
-      ],
-    };
-  }
-  // Lisa: ilustración con volumen en tres colores de la marca. Sin luces, sin brillos y sin tono de película.
-  if (nombre !== 'luz') return { nombre: 'liso', liso: true, material: { color: token('acento') }, tono: NoToneMapping, exposicion: 1, entorno: 0, luces: [] };
-  // Con luz, fiel al manual: pavo real satinado, sobrio. Sin iridiscencia, sin dorado; luces en blanco, apoyo y acento claro.
-  // `tope`: ningún punto sale más claro que el acento claro ni más oscuro que el acento oscuro (los colores de la página).
-  // `sombra`: sombra de contacto sobre la página.
-  return {
-    nombre: 'luz', tope: true, sombra: true,
-    // Casi todo el color es difuso (el pavo real del token, sin velo gris); el brillo solo aparece como una línea en los cantos.
-    // Sin mapa de entorno (entorno: 0): prepararlo bloqueaba el hilo ~240 ms en un portátil; la luz de ambiente de dos tonos da lo mismo.
-    material: { color: token('acento'), metalness: 0.1, roughness: 0.3, specularColor: token('apoyo'), clearcoat: 0, iridescence: 0 },
-    tono: NeutralToneMapping, exposicion: 1.0, entorno: 0,
-    // En pantallas estrechas la «A» de «Crecer» va de fondo, debajo del texto, en el color de apoyo. Ahí casi todo su
-    // color es propio («emision», parte del color de apoyo que no depende de la luz) y la luz («palida» en cada foco) solo
-    // insinúa el relieve: así la cara más oscura sigue dando 4,5:1 con el texto gris que lleva encima.
-    emision: 0.83,
-    luces: [
-      { color: token('apoyo'), suelo: token('acento-claro'), fuerza: 2.9, palida: { fuerza: 0.5, color: token('blanco'), suelo: token('blanco') } },   // ambiente de dos tonos (arriba apoyo, abajo acento claro): ninguna cara se va a negro
-      { color: token('blanco'), fuerza: 4.2, pos: [-0.45, 0.8, 0.4], palida: { fuerza: 0.8 } },                 // clave, alta y a la izquierda: aclara el canto izquierdo y el de arriba
-      { color: token('apoyo'), fuerza: 2.4, pos: [-0.3, 1.1, 1.9], cerca: true, palida: { fuerza: 0 } },        // relleno de frente y cercano: deja la cara en el pavo real del token, con una caída muy leve
-      { color: token('acento-claro'), fuerza: 1.6, pos: [-2.0, 2.6, -1.6], palida: { fuerza: 0 } },             // contra: perfila los cantos de arriba
-    ],
-  };
-}
-
-// ---- geometría: el SVG del logo, extruido. Cuerpo y pie son mallas distintas; el pie va centrado en su propio
-// centro (gira sobre sí mismo cuando cae) y se coloca en su sitio de la «A» con PIE ----
-// Entre pieza y pieza se cede el hilo: así ninguna tarea del arranque pasa de unos milisegundos.
-async function geometrias(segmentosCanto) {
-  const piezas = {}, todas = [];
-  const pared = FONDO - 2 * CANTO;
-  for (const camino of new SVGLoader().parse(A_SVG).paths) {
-    const id = camino.userData.node.id;
-    const formas = camino.toShapes().map((f) => {
-      const pts = f.getPoints().map((p) => new Vector2((p.x - CAJA.ancho / 2) * U, (CAJA.alto / 2 - p.y) * U)); // el SVG baja, la escena sube
-      if (pts.length > 1 && pts[0].distanceTo(pts[pts.length - 1]) < 1e-9) pts.pop();
-      return new Shape(pts);
-    });
-    todas.push(...formas);
-    // bevelOffset = -bevelSize: el canto se come hacia dentro y la silueta de frente es la del SVG, sin engordar
-    const g = new ExtrudeGeometry(formas, {
-      depth: pared, steps: 1, curveSegments: 1, bevelEnabled: true,
-      bevelThickness: CANTO, bevelSize: CANTO, bevelOffset: -CANTO, bevelSegments: segmentosCanto,
-    });
-    g.translate(id === 'pie' ? -PIE.x : 0, id === 'pie' ? -PIE.y : 0, -pared / 2);
-    normalesExactas(g, pared / 2, CANTO);
-    g.deleteAttribute('uv');
-    piezas[id] = g;
-    await pausa();
-  }
-  piezas.eco = new ShapeGeometry(todas);               // el dibujo entero, plano: el eco
-  piezas.eco.deleteAttribute('uv'); piezas.eco.deleteAttribute('normal');
-  return piezas;
-}
-
-// Normales calculadas, no promediadas: caras planas de verdad y canto redondo continuo (un cuarto de círculo
-// tangente a la cara y a la pared), con arista viva en las esquinas del dibujo. Así el canto coge la luz en una línea limpia.
-function normalesExactas(g, mitadPared, canto) {
-  const p = g.attributes.position, n = g.attributes.normal;
-  for (const grupo of g.groups) {
-    const fin = grupo.start + grupo.count;
-    for (let i = grupo.start; i < fin; i += 3) {
-      if (grupo.materialIndex === 0) {                       // tapas (frente y espalda)
-        for (let k = 0; k < 3; k++) n.setXYZ(i + k, 0, 0, p.getZ(i + k) > 0 ? 1 : -1);
-        continue;
-      }
-      // lateral: la normal de la arista del dibujo es la de la cara, proyectada en el plano
-      const ax = p.getX(i), ay = p.getY(i), az = p.getZ(i);
-      const ux = p.getX(i + 1) - ax, uy = p.getY(i + 1) - ay, uz = p.getZ(i + 1) - az;
-      const vx = p.getX(i + 2) - ax, vy = p.getY(i + 2) - ay, vz = p.getZ(i + 2) - az;
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz;
-      const largo = Math.hypot(nx, ny) || 1; nx /= largo; ny /= largo;
-      for (let k = 0; k < 3; k++) {
-        const z = p.getZ(i + k), fuera = Math.abs(z) - mitadPared;
-        if (fuera <= 1e-9) { n.setXYZ(i + k, nx, ny, 0); continue; }
-        const c = Math.min(1, fuera / canto), s = Math.sqrt(1 - c * c);
-        n.setXYZ(i + k, nx * s, ny * s, z > 0 ? c : -c);
-      }
-    }
-  }
-  n.needsUpdate = true;
-}
-
-const pausa = () => new Promise((r) => setTimeout(r, 0));
-// curvas: todas empiezan y acaban despacio. suave5 además no tiene tirón en los extremos (empalma sin que se note).
+// curvas: todas empiezan y acaban despacio. suave5 además no tiene tirón en los extremos.
 const suave = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const suave5 = (t) => t * t * t * (t * (6 * t - 15) + 10);
-// el giro con el scroll: una vuelta entera entre f = 0 y f = 1, con curva de seno (responde desde el primer gesto)
-const giroScroll = (f) => Math.PI * (1 - Math.cos(Math.PI * lim(f)));
-// la campana de la separación del pie
-const campana = (f) => Math.sin(Math.PI * lim(f / RUTA.separa.fin)) ** 2;
+// el giro con el scroll, en fracción de vuelta: una vuelta entre f = 0 y f = 1, lenta al empezar y al acabar.
+// Los fotogramas de s1 son uniformes en ángulo: el índice sale del ángulo, no de f.
+const vuelta = (f) => 0.5 * (1 - Math.cos(Math.PI * lim(f)));
+// el avance por el camino (0..1) en la parte u del vuelo (0..1): velocidad constante y, al final, frena hasta parar
+const U1 = (1 - RUTA.frena) / (1 + RUTA.frena), VEL = 2 / (1 + U1);
+const avance = (u) => (u <= U1 ? VEL * u : 1 - VEL / (2 * (1 - U1)) * (1 - u) * (1 - u));
+const IGUAL = (v) => v;
 
 /**
- * Arranca la escena.
- * @param {object} o  escenario (.mk-film-stage), pantalla ([data-a3d]), lienzo y gl (contexto WebGL 2 ya creado),
- *                    reducido (movimiento reducido), material ('liso' | 'luz' | 'prompt'), frente (prueba de silueta),
- *                    prueba (sin vaivén ni ratón: las medidas salen iguales cada vez),
- *                    eco, pies, lineas (false apaga cada cosa de alrededor).
+ * Arranca el reproductor.
+ * @param {object} o  escenario (.mk-film-stage), pantalla ([data-a3d]), lienzo y ctx (contexto 2D ya creado),
+ *                    lienzoPie y ctxPie (el lienzo pequeño del pie y su contexto 2D),
+ *                    prueba (sin amortiguado, sin presentación ni ratón: las medidas salen iguales cada vez),
+ *                    n1 (prueba: usa solo ese número de fotogramas de s1)
  */
 export async function iniciar(o) {
-  await pausa();                                       // el módulo acaba de evaluarse: el trabajo empieza en otra tarea
-  const { escenario, pantalla, lienzo, gl } = o;
+  const { escenario, pantalla, lienzo, ctx, lienzoPie } = o;
+  const ctxP = o.ctxPie;
   const raiz = document.documentElement;
   const pelicula = escenario.closest('.mk-film');
   const marcador = pantalla.querySelector('.a3d-entrada');
-  const planaA = escenario.querySelector('.an-a3d');   // la «A» plana de «Crecer»: el sitio al que viaja la 3D
-  const punto = escenario.querySelector('.z-sello .an-punto');   // el punto final de la frase de la tercera pantalla: donde aterriza el pie
-  // los textos pequeños de «Crecer» por detrás de los que no pasa ninguna línea
-  const textos = ['.hx-try', '.hx-meta', '.hx-tel'].map((q) => escenario.querySelector('.hx ' + q)).filter(Boolean);
-  const frente = !!o.frente, prueba = !!o.prueba;
-  const fijo = !!o.reducido || frente;                 // un solo fotograma, sin bucle
-  const conPeli = !fijo && !!pelicula;
-  const conRuta = conPeli && !!(planaA && punto);     // sin la «A» de «Crecer» o sin el punto final, la «A» solo se va con la entrada
+  const planaA = escenario.querySelector('.an-a3d');   // la «A» plana de «Crecer»: el sitio al que viaja el render
+  const punto = escenario.querySelector('.z-sello .an-punto');   // el punto final de la frase: donde aterriza el pie
+  const prueba = !!o.prueba;
+  const conRuta = !!(pelicula && planaA && punto);
   const poco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) < 4 || innerWidth < 700;
-  const v = version(o.material);
-  // lo de alrededor: nada en la prueba de silueta ni con movimiento reducido (allí quedan las piezas planas de la página)
-  const extras = !frente && !fijo;
-  const conEco = extras && o.eco !== false, conPies = extras && o.pies !== false;
-  const conLineas = extras && conRuta && o.lineas !== false, conSombra = extras && !!v.sombra;
-  // depuración (barata): mallas, fotogramas pintados, material y, del recorrido, lo que el motor usó en el último fotograma
+  const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const tau = prueba || !fino ? 0 : TAU;
+  const estrecho = matchMedia('(max-width:1099.98px)');   // el mismo corte que el CSS de .an-a3d
+  const APOYO = token('apoyo'), ACENTO = token('acento'), cApoyo = rgb(APOYO), cAcento = rgb(ACENTO);
+
   const estado = {
-    mallas: 0, fotogramas: 0, material: frente ? 'frente' : v.nombre, activo: false, ms: {}, prueba, ruta: conRuta,
-    f: 0, giroActual: 0, viaje: false,
-    alrededor: { eco: conEco, pies: conPies, lineas: conLineas, sombra: conSombra },
-    eco: [0, 0, 0, 0], ecoOpacidad: 0,                                // caja del eco (px del lienzo)
-    lineas: LINEAS.map(() => [0, 0, 0, 0]),                           // cada línea: x0, y0, x1, y1 (px del lienzo; todo 0 si no se ve)
-    pies: PIES.map(() => [0, 0, 0, 0]), piesOpacidad: 0,              // caja de cada pie pequeño
+    fotogramas: 0, activo: false, prueba, ruta: false, f: 0, viaje: false, juego: '', indice: 0, intro: 0,
+    carga: { total: 0, bajados: 0, bytes: 0, deco: 0, fallos: 0 },
     punto: [0, 0, 0, 0],                                              // caja del punto final, tal como lo deja la película en este f
-    cuerpo: { caja: [0, 0, 0, 0], opacidad: 1, palido: 0 },          // caja (px del lienzo) de la «A» y su opacidad
-    pie: { x: 0, y: 0, z: 0, d: 0, vuela: false, caja: [0, 0, 0, 0] }, // separación del pie (en alturas de la «A») y su caja al caer
-    giro: (f) => GIRO.y + giroScroll(f),                              // el giro que le toca a cada f (sin vaivén ni suavizado)
-    separacion: (f) => campana(f) * Math.hypot(RUTA.separa.largo, RUTA.separa.fondo),
+    cuerpo: { caja: [0, 0, 0, 0], opacidad: 1, palido: 0, plana: 0 }, // caja (px del lienzo) de la «A», su opacidad y, en estrecho, el tinte y el relevo
+    // el pie en vuelo: su caja, cuánto lleva del punto plano, su profundidad en el túnel (zp; la del titular es zS), la
+    // capa de su lienzo ('detras' o 'delante' del texto),
+    // largo del camino (px), lo recorrido, los g de los cruces, el ladeo y la guiñada (grados) y su velocidad (px por px de scroll)
+    pie: { vuela: false, caja: [0, 0, 0, 0], liso: 0, zp: 0, zS: 0, capa: 'detras', L: 0, s: 0, cruces: [], ang: 0, yaw: 0, vel: 0, gLlega: 0, claves: [] },
+    g: 0,
+    giro: (f) => SEC.giro + 360 * vuelta(f),                          // el giro que le toca a cada f (grados)
   };
-  let t0 = performance.now();
-  const mide = (que) => { const t = performance.now(); estado.ms[que] = Math.round(t - t0); t0 = t; };
   window.__a3d = estado;
-
-  // con movimiento reducido la película se apila (motion.css): el lienzo vive dentro de la pantalla de entrada
-  const casa = o.reducido ? pantalla : escenario;
-  casa.insertBefore(lienzo, casa.firstChild);
-
-  const pintor = new WebGLRenderer({ canvas: lienzo, context: gl, antialias: true, alpha: true });
-  pintor.setClearColor(0x000000, 0);
-  pintor.autoClear = false;                            // cada fotograma se limpia a mano: el cuerpo y el pie van en pasadas distintas
-  pintor.toneMapping = frente ? NoToneMapping : v.tono;
-  pintor.toneMappingExposure = v.exposicion;
-
-  const escena = new Scene();
-  const grupo = new Group();                           // el cuerpo: gira sobre el centro del dibujo
-  const pieG = new Group();                            // el pie: lo coloca el motor (unido a la «A» o cayendo)
-  escena.add(grupo, pieG);
-
-  await pausa();
-  t0 = performance.now();
-  const geo = await geometrias(poco ? 3 : 6);
-  // Cuerpo y pie con material propio (el cuerpo se funde con su pantalla; en pantallas estrechas cambian de color por separado).
-  // Los dos son «transparentes» para compartir sombreador; a opacidad 1 pintan igual que uno opaco.
-  const colorBase = new Color(v.material.color), colorDestino = colorBase.clone();
-  const EMISION = frente ? 0 : v.emision || 0;         // parte del color de apoyo que la pieza lleva de suyo cuando va de fondo
-  // Los tres colores de la pieza: [en su color, de fondo en pantallas estrechas]. De fondo, las paredes van en el color de
-  // línea (da 4,7:1 con el texto gris que lleva encima; el apoyo fuerte se queda en 4,4) y lo que mira arriba, en blanco.
-  // En la versión lisa son los colores de cada cara; en la de luz, el suelo y el techo de lo que la luz puede dar.
-  const PAL = {
-    frente: [colorBase, colorDestino],
-    pared: [new Color(token('acento-oscuro')), new Color(token('linea'))],
-    arriba: [new Color(token('acento-claro')), new Color(token('blanco'))],
-  };
-  const topes = { uSuelo: { value: PAL.pared[0].clone() }, uTope: { value: PAL.arriba[0].clone() } };
-  function topar(sh) {
-    sh.uniforms.uSuelo = topes.uSuelo; sh.uniforms.uTope = topes.uTope;
-    sh.fragmentShader = 'uniform vec3 uSuelo;uniform vec3 uTope;\n' + sh.fragmentShader.replace('#include <colorspace_fragment>',
-      'gl_FragColor.rgb=clamp(gl_FragColor.rgb,uSuelo,uTope);\n#include <colorspace_fragment>');
-  }
-  const material = () => {
-    if (frente) return new MeshBasicMaterial({ color: new Color(token('acento')) });
-    if (v.liso) {
-      return new ShaderMaterial({
-        uniforms: { cFrente: { value: new Color() }, cPared: { value: new Color() }, cArriba: { value: new Color() }, opacity: { value: 1 } },
-        vertexShader: LISO_V, fragmentShader: LISO_F, transparent: true, toneMapped: false,
-      });
-    }
-    const m = new MeshPhysicalMaterial({ ...v.material, color: new Color(v.material.color), transparent: true });
-    if (v.tope) m.onBeforeCompile = topar;
-    return m;
-  };
-  // el color de una pieza: m = 0 en su color, m = 1 de fondo (pantallas estrechas); op, su opacidad
-  function tinte(mat, m, op) {
-    if (frente) return;
-    if (v.liso) {
-      const u = mat.uniforms;
-      u.cFrente.value.copy(PAL.frente[0]).lerp(PAL.frente[1], m);
-      u.cPared.value.copy(PAL.pared[0]).lerp(PAL.pared[1], m);
-      u.cArriba.value.copy(PAL.arriba[0]).lerp(PAL.arriba[1], m);
-      u.opacity.value = op;
-      return;
-    }
-    mat.color.copy(colorBase).lerp(colorDestino, m);
-    if (EMISION) mat.emissive.copy(colorDestino).multiplyScalar(m * EMISION);
-    mat.opacity = op;
-  }
-  const matCuerpo = material(), matPie = material();
-  // el pie liso, en el color exacto del token y sin luz: se funde encima del pie al aterrizar, para que el relevo con el punto plano no se note
-  const matLiso = frente ? null : new MeshBasicMaterial({ color: new Color(token('acento')), transparent: true, opacity: 0, depthTest: false, depthWrite: false, toneMapped: false });
-  const mallas = { cuerpo: new Mesh(geo.cuerpo, matCuerpo), pie: new Mesh(geo.pie, matPie) };
-  mallas.cuerpo.name = 'cuerpo'; mallas.pie.name = 'pie';
-  grupo.add(mallas.cuerpo);
-  pieG.add(mallas.pie);
-  pieG.position.set(PIE.x, PIE.y, 0);
-  const liso = matLiso ? new Mesh(geo.pie, matLiso) : null;
-  if (liso) { liso.renderOrder = 1; pieG.add(liso); }
-  // los pies pequeños: el mismo pie del logo, en el material de la versión, cada uno con el suyo (se funden por separado)
-  const sat = new Group();
-  sat.visible = false;
-  escena.add(sat);
-  const pies = conPies ? PIES.map((d) => { const m = new Mesh(geo.pie, material()); m.scale.setScalar(d.s); sat.add(m); return m; }) : [];
-  // lo plano, que va detrás y se pinta antes, sin profundidad y en px del lienzo: el eco y las líneas de construcción
-  const plano = new Scene(), camPx = new OrthographicCamera(0, 1, 0, -1, 0, 2);
-  camPx.position.z = 1;
-  const basico = (nombre) => new MeshBasicMaterial({ color: new Color(token(nombre)), transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-  const ecoM = conEco ? new Mesh(geo.eco, basico('apoyo')) : null;
-  if (ecoM) { ecoM.visible = false; plano.add(ecoM); }
-  const matLinea = conLineas ? basico('apoyo-fuerte') : null, geoLinea = conLineas ? new PlaneGeometry(1, 1) : null;
-  const lineasM = conLineas ? LINEAS.map(() => { const m = new Mesh(geoLinea, matLinea); m.renderOrder = 1; m.visible = false; plano.add(m); return m; }) : [];
-  const matSombra = conSombra ? new MeshBasicMaterial({ color: new Color(token('tinta')), transparent: true, opacity: SOMBRA.paso, toneMapped: false }) : null;
-  estado.mallas = 2;
-  mide('geometria');
-
-  const camara = frente ? new OrthographicCamera(-1, 1, 1, -1, 0.1, 20) : new PerspectiveCamera(FOV, 1, 0.1, 50);
-  camara.position.set(0, 0, 6);
-
-  // entorno de estudio para los reflejos (solo la versión del prompt: el metal pulido lo necesita)
-  function entorno() {
-    const pmrem = new PMREMGenerator(pintor);
-    const sala = new RoomEnvironment();
-    if (escena.environment) escena.environment.dispose();
-    escena.environment = pmrem.fromScene(sala, 0.04, 0.1, 100, { size: poco ? 64 : 128 }).texture;
-    escena.environmentIntensity = v.entorno;
-    pmrem.dispose();
-    sala.traverse((x) => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); });
-  }
-  const conEntorno = !frente && v.entorno > 0;
-  const luces = [];
-  if (!frente) {
-    for (const l of v.luces) {
-      const color = new Color(l.color);
-      const luz = l.suelo ? new HemisphereLight(color, new Color(l.suelo), l.fuerza) : !l.pos ? new AmbientLight(color, l.fuerza) : l.cerca ? new PointLight(color, l.fuerza, 0, 0) : new DirectionalLight(color, l.fuerza);
-      if (l.pos) luz.position.set(...l.pos);
-      escena.add(luz);
-      const p = l.palida || {};
-      luces.push({ luz, fuerza: l.fuerza, fuerzaP: p.fuerza == null ? l.fuerza : p.fuerza, color: color.clone(), colorP: p.color ? new Color(p.color) : null,
-        suelo: l.suelo ? new Color(l.suelo) : null, sueloP: p.suelo ? new Color(p.suelo) : null });
-    }
-    await pausa();
-    t0 = performance.now();
-    if (conEntorno) { entorno(); mide('entorno'); await pausa(); }
-  }
-  // En el color de apoyo (la «A» de fondo de las pantallas estrechas) la luz baja: así la pieza no se quema a blanco
-  // ni oscurece el texto que lleva encima. m = 0 la luz de siempre; m = 1 la del color de apoyo.
-  let luzPuesta = -1;
-  function luz(m) {
-    if (m === luzPuesta) return;
-    luzPuesta = m;
-    if (v.tope) { topes.uSuelo.value.copy(PAL.pared[0]).lerp(PAL.pared[1], m); topes.uTope.value.copy(PAL.arriba[0]).lerp(PAL.arriba[1], m); }
-    for (const l of luces) {
-      l.luz.intensity = l.fuerza + (l.fuerzaP - l.fuerza) * m;
-      if (l.colorP) l.luz.color.copy(l.color).lerp(l.colorP, m);
-      if (l.sueloP) l.luz.groundColor.copy(l.suelo).lerp(l.sueloP, m);
-    }
-  }
+  escenario.insertBefore(lienzo, escenario.firstChild);
+  escenario.insertBefore(lienzoPie, lienzo.nextSibling);   // justo encima del cuerpo y antes de las pantallas
 
   // ---- medidas: todo lo que el motor necesita del documento se lee aquí (al arrancar, al cambiar de tamaño y al
   // llegar las fuentes), nunca dentro de un fotograma ----
-  let W = 0, H = 0;                                    // el lienzo, en px de CSS
-  let K = 1, D = 6, P00 = 1, P11 = 1;                  // cámara: px por unidad a distancia 1, distancia al centro, y su proyección sin tocar
+  let W = 0, H = 0, dpr = 1;
   const E = { cx: 0, cy: 0, w: 1, h: 1 };              // la «A» de la entrada (su caja 1380×1060)
   const cA = { cx: 0, cy: 0, w: 1, h: 1 };             // .an-a3d, sin la escala del túnel
-  const cS = { cx: 0, cy: 0, w: 1, h: 1 };             // el punto final (.an-punto de la tercera pantalla), sin la escala del túnel
-  const cTxt = textos.map(() => ({ cx: 0, cy: 0, w: 0, h: 0 }));   // los textos pequeños de «Crecer», sin la escala del túnel
+  const cS = { cx: 0, cy: 0, w: 1, h: 1 };             // el punto final, sin la escala del túnel
   const tunel = { p: TUNEL.perspectiva, ox: 0, oy: 0 };
-  let zA = 1, zS = 2, conRaton = false;
-  let palido = false;                                  // ¿la «A» de «Crecer» va en otro color (el de apoyo) en este ancho?
-  let peliY = 0, peliAlto = 0, vh = innerHeight, sy = 0;
+  let zA = 1, zS = 2, conRaton = false, palido = false;
+  let peliY = 0, peliAlto = 0, vh = innerHeight, sy = scrollY;
   const pantallas = pelicula ? (parseFloat(pelicula.style.getPropertyValue('--mk-nshots')) || parseFloat(pelicula.dataset.mkShots) || 6) : 6;
+  // el mapa de pausa es de motion.js (único sitio); sin pausa, la identidad
+  const MAPA = (pelicula && pelicula._mkMapa) || { P: 0, peli: IGUAL, inv: IGUAL, deScroll: IGUAL, aScroll: IGUAL };
+  const G = pantallas - 1 + MAPA.P;                    // lo que mide el scroll de la película, en unidades de g
+  const gSale = 1 + RUTA.despega;                      // el g en que el pie se suelta de la «A»
+  const gLlega = MAPA.inv(RUTA.llega);                 // el g en que la película llega a `llega`: ahí encaja el pie
   const zi = (el, d) => { const z = el.closest('.mk-zshot'); const n = z ? parseFloat(z.style.getPropertyValue('--zi')) : NaN; return isFinite(n) ? n : d; };
 
   // la caja de maquetación de un elemento dentro del lienzo: sin las transformaciones de la película, con su `translate`
   function cajaDe(el, c) {
     let x = 0, y = 0;
-    for (let n = el; n && n !== casa; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    for (let n = el; n && n !== escenario; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
     const w = el.offsetWidth, h = el.offsetHeight;
     const t = getComputedStyle(el).translate;
     if (t && t !== 'none') {
@@ -418,34 +149,15 @@ export async function iniciar(o) {
     }
     c.cx = x + w / 2; c.cy = y + h / 2; c.w = w; c.h = h;
   }
-
   function ajusta() {
-    W = casa.clientWidth; H = casa.clientHeight;
+    W = escenario.clientWidth; H = escenario.clientHeight;
     if (!W || !H) return false;
-    pintor.setPixelRatio(Math.min(devicePixelRatio || 1, poco ? 1.5 : 2));
-    pintor.setSize(W, H, false);
-    if (frente) {
-      // prueba de silueta: cámara ortográfica ajustada al viewBox, que cabe entero y centrado en el lienzo
-      const px = Math.min(W / CAJA.ancho, H / CAJA.alto);
-      camara.left = -W / px / 2 * U; camara.right = W / px / 2 * U;
-      camara.top = H / px / 2 * U; camara.bottom = -H / px / 2 * U;
-      camara.updateProjectionMatrix();
-      return true;
-    }
-    camPx.right = W; camPx.bottom = -H; camPx.updateProjectionMatrix();
+    dpr = Math.min(devicePixelRatio || 1, poco ? 1.5 : 2);
+    const lw = Math.round(W * dpr), lh = Math.round(H * dpr);
+    if (lienzo.width !== lw || lienzo.height !== lh) { lienzo.width = lw; lienzo.height = lh; }
     cajaDe(marcador, E);
     if (!E.h) { E.h = H * 0.5; E.w = E.h * CAJA.ancho / CAJA.alto; E.cx = W / 2; E.cy = H / 2; }
-    // La cámara no se mueve nunca: la «A» está siempre en el eje (así la luz y la perspectiva son las mismas en toda
-    // la película) y se lleva a su sitio de la pantalla desplazando y ampliando la proyección (lente()).
-    // Con ampliación 1, la cara de delante (z = FONDO/2) calca la caja de la entrada.
-    K = H / (2 * Math.tan(FOV * Math.PI / 360));
-    D = FONDO / 2 + K / (E.h / (CAJA.alto * U));
-    camara.aspect = W / H;
-    camara.position.z = D;
-    camara.updateProjectionMatrix();
-    P00 = camara.projectionMatrix.elements[0]; P11 = camara.projectionMatrix.elements[5];
-    encaje();
-    if (conPeli) {
+    if (pelicula) {
       const ce = getComputedStyle(escenario);
       const po = ce.perspectiveOrigin.split(' ').map(parseFloat);
       tunel.p = parseFloat(ce.perspective) || TUNEL.perspectiva;
@@ -458,434 +170,471 @@ export async function iniciar(o) {
     if (conRuta) {
       cajaDe(planaA, cA); cajaDe(punto, cS);
       zA = zi(planaA, 1); zS = zi(punto, 2);
-      for (let i = 0; i < textos.length; i++) cajaDe(textos[i], cTxt[i]);
-      const ca = getComputedStyle(planaA);
-      conRaton = ca.transform !== 'none';              // en pantallas anchas la «A» plana sigue al ratón con --mx/--my
-      colorDestino.setStyle(ca.backgroundColor);
-      palido = colorDestino.getHex() !== new Color(token('acento')).getHex();
-      if (!palido) colorDestino.copy(colorBase);
+      palido = estrecho.matches;                        // la «A» de «Crecer» va de fondo, en el color de apoyo
+      conRaton = !palido && fino && !prueba;            // en pantallas anchas la «A» plana sigue al ratón con --mx/--my
+      if (!palido && rutaPuede !== undefined) pideVuelo();
+      mideVuelo();
     }
     return true;
   }
-  // En reposo la «A» va a tres cuartos y con perspectiva: lo que se pinta no cae centrado en su caja (el lado que se
-  // aleja encoge y sube, el pie se acerca y baja). Aquí se mide ese descentre, en alturas de caja, proyectando la pieza
-  // en su pose de reposo; al atracar en «Crecer» se corrige, para que la silueta pintada quede centrada en la «A» plana.
-  const fuera = { x: 0, y: 0 };
-  function encaje() {
-    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    q2.setFromEuler(eul.set(GIRO.x, GIRO.y, 0));
-    for (const [g, ox, oy] of [[geo.cuerpo, 0, 0], [geo.pie, PIE.x, PIE.y]]) {
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        v3.set(p.getX(i) + ox, p.getY(i) + oy, p.getZ(i)).applyQuaternion(q2);
-        const k = K / (D - v3.z), x = v3.x * k, y = -v3.y * k;
-        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-      }
+  // ---- el vuelo del pie: el camino se mide aquí, sobre las cajas de las palabras del titular (.mk-w: no se mueven,
+  // la animación va dentro), y queda como tabla por longitud de arco (vuelo.js), en coordenadas del escenario ----
+  const V = { ax: 0, ay: 0, ancho0: 1, d: 2, sx: 0, sy: 0, s0: 1 };   // sx, sy, s0: sitio y escala del pie al soltarse (g = gSale)
+  let R = null;                                        // la tabla del camino
+  function mideVuelo() {
+    const c = { cx: 0, cy: 0, w: 0, h: 0 };
+    const h2 = punto.closest('.mk-split') || punto.parentNode;
+    const lineas = [];                                 // las palabras, por líneas (las que salgan: con <br> o por ancho)
+    h2.querySelectorAll('.mk-w').forEach((el) => {
+      cajaDe(el, c);
+      let l = lineas.find((q) => Math.abs(q.cy - c.cy) < c.h * 0.4);
+      if (!l) lineas.push(l = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9, cy: c.cy });
+      l.x0 = Math.min(l.x0, c.cx - c.w / 2); l.x1 = Math.max(l.x1, c.cx + c.w / 2);
+      l.y0 = Math.min(l.y0, c.cy - c.h / 2); l.y1 = Math.max(l.y1, c.cy + c.h / 2);
+    });
+    if (!lineas.length) { R = null; return; }
+    lineas.sort((a, b) => a.cy - b.cy);
+    const l1 = lineas[0], ult = lineas[lineas.length - 1];
+    const bx0 = Math.min(...lineas.map((l) => l.x0)), bx1 = Math.max(cS.cx + cS.w / 2, ...lineas.map((l) => l.x1));
+    const by0 = l1.y0, by1 = ult.y1, px = cS.cx, py = cS.cy;
+    const lead = h2.parentNode.querySelector('.z-lead');
+    let bajo = by1;
+    if (lead) { cajaDe(lead, c); bajo = Math.max(bajo, c.cy + c.h / 2); }
+    // de dónde sale: el pie en la «A» de «Crecer» (en ancho, donde lo pinta el render del cuerpo; en estrecho, el de la plana)
+    const av = cS.w * RUTA.vuelo;
+    V.s0 = tunel.p / Math.max(tunel.p - (gSale - zA) * TUNEL.paso, 1);
+    if (palido || !SEC.s3.length) {
+      V.ax = cA.cx + (PIE.cx / CAJA.ancho - 0.5) * cA.w; V.ay = cA.cy + (PIE.cy / CAJA.alto - 0.5) * cA.h; V.ancho0 = PIE.ancho / CAJA.ancho * cA.w;
+      V.d = Math.max(V.ancho0 * V.s0, av * 1.2) * 1.25 + 24;
+    } else {
+      const k0 = cA.w / (CAJA.ancho / 1000 * REF.pxu), p0 = SEC.s3[SEC.s3.length >> 1];
+      V.ax = cA.cx - FUERA.x * cA.h + (p0[4] - REF.cx) * k0; V.ay = cA.cy - FUERA.y * cA.h + (p0[5] - REF.cy) * k0; V.ancho0 = PIE.ancho / 1000 * p0[6] * k0;
+      let r2 = 0;                                      // el lienzo, cuadrado (el pie se ladea): lo que más se aleja de su centro cualquier fotograma de s3
+      for (const q of SEC.s3) if (q) for (const x of [q[0] - q[4], q[0] + q[2] - q[4]]) for (const y of [q[1] - q[5], q[1] + q[3] - q[5]]) r2 = Math.max(r2, x * x + y * y);
+      V.d = 2 * Math.sqrt(r2) / (PIE.ancho / 1000 * p0[6]) * Math.max(V.ancho0 * V.s0, av * 1.2) * 1.03 + 16;
     }
-    fuera.x = (x0 + x1) / 2 / E.h; fuera.y = (y0 + y1) / 2 / E.h;
+    const pd = Math.round(V.d * dpr);
+    if (lienzoPie.width !== pd || lienzoPie.height !== pd) {
+      lienzoPie.width = lienzoPie.height = pd;
+      lienzoPie.style.width = lienzoPie.style.height = pd / dpr + 'px';
+    }
+    V.d = pd / dpr;
+    // las claves (B-spline: tiran de la curva; solo pasa por la primera y la última): [x, y, profundidad respecto al
+    // titular]. Sin profundidad = solo forma. La de cruce va a profundidad 0 y cae encima del titular, donde no hay
+    // letras: ahí cambia de capa. La forma va en la caja del titular: x de 0 a 1 = su ancho; y en altos (0 = arriba).
+    // Un solo bucle amplio, a derechas: sale de debajo del bloque, sube por la izquierda por detrás de las letras, da
+    // la vuelta por encima y baja por la derecha por delante, hasta posarse como punto final.
+    const K = [], ic = [];
+    const hh = by1 - by0, bx9 = Math.max(...lineas.map((l) => l.x1));
+    const k = (x, y, dz) => K.push({ x, y, dz });
+    const enCaja = (x, y, dz) => k(bx0 + x * (bx9 - bx0), by0 + y * hh, dz);
+    // sale de donde el túnel ha llevado el pie de la «A» cuando se suelta (g = gSale), no de donde estaba en g = 1
+    const ax = V.sx = tunel.ox + (V.ax - tunel.ox) * V.s0, ay = V.sy = tunel.oy + (V.ay - tunel.oy) * V.s0;
+    const techo = Math.max(by0 - 1.15 * hh, 64 + 0.2 * hh);   // la cima: un alto por encima del titular, sin meterse bajo el menú
+    k(ax, ay, 0);
+    if (!palido) {
+      // baja suave de la «A» al punto de salida, con un arco abierto que ya gira hacia donde irá el bucle
+      const sx = bx0 + 0.72 * (bx9 - bx0), sy = Math.min(H - 45, bajo + 1.1 * hh), d = Math.hypot(sx - ax, sy - ay) || 1;
+      const ux = (sx - ax) / d, uy = (sy - ay) / d, r = d / 2, mx = (ax + sx) / 2 + uy * 1.2 * r, my = (ay + sy) / 2 - ux * 1.2 * r;
+      k(mx - ux * 0.45 * r, my - uy * 0.45 * r); k(mx + ux * 0.45 * r, my + uy * 0.45 * r);
+      k(sx, sy, 0.2);
+      enCaja(0.44, (bajo - by0) / hh + 0.6);
+    } else {
+      // estrecho: la «A» va de fondo y su pie queda abajo a la izquierda, fuera de la vista: corre por el borde de abajo
+      // (mientras el texto de «Crecer» se funde) y sale de debajo del bloque, ya hacia la izquierda
+      const bw = bx9 - bx0;
+      k(W * 0.3, H - 18); k(bx0 + 0.74 * bw, H - 24, 0.2); k(bx0 + 0.68 * bw, (H - 24 + bajo) / 2 + 0.2 * hh);
+      enCaja(0.4, (bajo - by0) / hh + 0.5);
+    }
+    enCaja(0.3, 1.15, 0.25); enCaja(0.265, 0.45, 0.25); enCaja(0.285, -0.35);
+    k(bx0 + 0.4 * (bx9 - bx0), techo + 0.15 * hh);
+    ic.push(K.length); k(bx0 + 0.6 * (bx9 - bx0), techo, 0);
+    enCaja(0.76, (techo - by0) / hh + 0.55); enCaja(0.79, 0.2, -0.15);
+    k(px, py, 0);
+    R = traza(K, { ladeo: RUTA.ladeo * Math.PI / 180, radio: 0.9 * hh, entra: hh, sale: 1.2 * hh });
+    R.cruces = ic.map((i) => R.sK[i]);
+    const ep = estado.pie;
+    ep.zS = zS; ep.L = R.L; ep.gLlega = gLlega; ep.gSale = gSale;
+    ep.cruces = R.cruces.map((sc) => {                 // el g de cada cruce (la inversa de `avance`)
+      const t = sc / R.L, u = t <= VEL * U1 ? t / VEL : 1 - Math.sqrt((1 - t) * 2 * (1 - U1) / VEL);
+      return +(gSale + u * (gLlega - gSale)).toFixed(4);
+    });
+    ep.vel = pelicula && peliAlto > vh ? R.L * VEL / ((gLlega - gSale) * (peliAlto - vh) / G) : 0;
+    ep.claves = K.map((q) => [Math.round(q.x), Math.round(q.y)]);
+    ep.camino = Array.from({ length: 129 }, (_, i) => { const j = Math.min(R.N - 1, Math.round(i / 128 * (R.N - 1))); return [Math.round(R.X[j]), Math.round(R.Y[j])]; });
   }
-  const pxEn = (z, zoom) => zoom * K / (D - z);       // px de pantalla por unidad de escena, a profundidad z
   // una caja de la pantalla zi, tal como la deja el túnel en el avance f (dx, dy: desplazamiento propio, en px)
   function proyecta(c, z, f, dx, dy, a) {
     const s = tunel.p / Math.max(tunel.p - (f - z) * TUNEL.paso, 1);
     a.cx = tunel.ox + (c.cx + dx - tunel.ox) * s; a.cy = tunel.oy + (c.cy + dy - tunel.oy) * s;
     a.w = c.w * s; a.h = c.h * s;
   }
-  // el eje de la cámara cae en (cx, cy) px del lienzo, con esa ampliación
-  function lente(cx, cy, zoom) {
-    const e = camara.projectionMatrix.elements;
-    e[0] = P00 * zoom; e[5] = P11 * zoom;
-    e[8] = 1 - 2 * cx / W; e[9] = 2 * cy / H - 1;
-    camara.projectionMatrixInverse.copy(camara.projectionMatrix).invert();
+
+  // ---- los fotogramas: se bajan por lotes (blob), y solo se decodifican (createImageBitmap, fuera del hilo) los
+  // que hacen falta: los fijos y una ventana alrededor del que toca. Nunca se pinta una imagen sin decodificar. ----
+  let rutaPuede;                                       // undefined hasta que hay juego; luego, ¿ha llegado todo el recorrido?
+  ajusta();
+  // el juego de imágenes se elige una vez, por lo que mide la «A» de la entrada en píxeles reales
+  const pide = E.w * (1320 / 1380) * dpr * 0.8;
+  const juego = SEC.juegos.slice().sort((a, b) => a.ancho - b.ancho).find((j) => j.ancho * 0.72 >= pide) || SEC.juegos.slice().sort((a, b) => b.ancho - a.ancho)[0];
+  estado.juego = juego.id;
+  const hace = (sec, nombre, c, i) => (c ? { i, c, pie: c.length > 4 ? c.slice(4) : null, url: `${SEC.dir}/${juego.id}/${sec}-${nombre}.${SEC.ext || 'webp'}`, blob: null, bmp: null, pedido: false, deco: false, fijo: false, ven: false } : null);
+  const num = (i) => String(i).padStart(3, '0');
+  const N0 = SEC.s0.length, N1 = SEC.s1.length, N3 = SEC.s3.length;
+  const salto = o.n1 > 0 && o.n1 < N1 ? Math.max(1, Math.round(N1 / o.n1)) : 1;
+  const S0 = SEC.s0.map((c, i) => hace('s0', num(i), c, i));
+  const S1 = SEC.s1.map((c, i) => (i % salto ? null : hace('s1', num(i), c, i)));
+  const S2 = SEC.s2 ? hace('s2', 'a', SEC.s2.a, 0) : null;            // el cuerpo atracado, sin el pie (una sola pasada)
+  const SOM = SEC.sombra ? hace('sombra', 'a', SEC.sombra, 0) : null;   // la sombra de contacto de la pose de reposo
+  const S3 = SEC.s3.map((c, i) => hace('s3', num(i), c, i));
+  const mod = (i) => ((i % N1) + N1) % N1;
+  const lejos = (a, b) => { const d = Math.abs(a - b) % N1; return Math.min(d, N1 - d); };
+  let centro = -1, vivo = true;
+
+  const cola = []; let bajando = 0;
+  function baja(fr, fijo) {
+    if (!fr) return;
+    if (fijo) fr.fijo = true;
+    if (fr.pedido) { if (fijo) decodifica(fr); return; }
+    fr.pedido = true; estado.carga.total++;
+    cola.push(fr); bomba();
+  }
+  function bomba() {
+    while (vivo && bajando < 6 && cola.length) {
+      const fr = cola.shift();
+      bajando++;
+      fetch(fr.url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+        .then((b) => { fr.blob = b; estado.carga.bajados++; estado.carga.bytes += b.size; if (fr.fijo || fr.ven) decodifica(fr); revisa(); })
+        .catch(() => { fr.fallo = true; estado.carga.fallos++; revisa(); })
+        .finally(() => { bajando--; bomba(); });
+    }
+  }
+  function decodifica(fr) {
+    if (!fr || fr.bmp || fr.deco || !fr.blob) return;
+    fr.deco = true;
+    createImageBitmap(fr.blob).then((b) => {
+      fr.deco = false;
+      if (!vivo || !(fr.fijo || fr.ven)) { b.close(); return; }
+      fr.bmp = b; estado.carga.deco++;
+      revisa(); despierta();
+    }, () => { fr.deco = false; estado.carga.fallos++; });
+  }
+  function suelta(fr) {
+    if (!fr || fr.fijo) return;
+    fr.ven = false;
+    if (fr.bmp) { fr.bmp.close(); fr.bmp = null; estado.carga.deco--; }
+  }
+  // la ventana de s1 alrededor del fotograma que toca (los más cercanos se decodifican antes)
+  function ventana(i) {
+    if (i === centro) return;
+    const antes = centro; centro = i;
+    for (let d = 0; d <= VENTANA; d++) for (const k of d ? [mod(i + d), mod(i - d)] : [i]) { const fr = S1[k]; if (fr) { fr.ven = true; decodifica(fr); } }
+    if (antes >= 0) for (let d = -VENTANA; d <= VENTANA; d++) { const k = mod(antes + d); if (lejos(k, i) > VENTANA) suelta(S1[k]); }
+  }
+  // el fotograma de s1 decodificado más cercano al que toca
+  function cerca(i) {
+    for (let d = 0; d <= N1 / 2; d++) {
+      let fr = S1[mod(i + d)]; if (fr && fr.bmp) return fr;
+      fr = S1[mod(i - d)]; if (fr && fr.bmp) return fr;
+    }
+    return null;
+  }
+  // el cuerpo atracado y el pie que cae: solo en pantallas anchas (en estrechas releva la «A» plana)
+  let vueloPedido = false;
+  function pideVuelo() {
+    if (vueloPedido) return;
+    vueloPedido = true;
+    baja(S2, true); baja(S3[N3 >> 1], true);
+    for (const fr of S3) baja(fr, true);
   }
 
   // ---- estado del movimiento ----
-  let reloj = 0, intro = fijo || prueba ? 1 : 0;
-  let rx = 0, ry = 0, mx = 0, my = 0;                  // ratón: valor amortiguado y destino (-1..1)
-  let f = 0, fGiro = 0;                                // avance de la película, y el mismo avance suavizado (solo para el giro)
-  let enPantalla = true, perdido = false, listo = false, pintado = false, oculto = false, raf = 0, ultimo = 0;
-  const caja = { cx: 0, cy: 0, w: 1, h: 1 }, cP = { cx: 0, cy: 0, w: 1, h: 1 }, cT = { cx: 0, cy: 0, w: 1, h: 1 }, cR = { cx: 0, cy: 0, w: 1, h: 1 };
-  const pase = { cuerpo: { op: 1, cx: 0, cy: 0, zoom: 1, m: 0 }, pie: { ver: true, aparte: false, cx: 0, cy: 0, zoom: 1, liso: 0, m: 0, sombra: 0 }, pies: 0 };
-  const cQ = { cx: 0, cy: 0, w: 0, h: 0 }, pts = [0, 0, 0, 0], cajasTxt = textos.map(() => [1, 1, 0, 0]);
-  let ratonX = 0, ratonY = 0;                          // lo que el ratón desplaza la «A» plana de «Crecer» (px)
-  const v3 = new Vector3(), q2 = new Quaternion(), eul = new Euler(), ejePata = new Vector3(PATA.x, PATA.y, 0);
-  const SIN_RUTA = 0.4;                                // sin recorrido, la «A» se funde antes de que asome la pantalla siguiente
-  // El pie acaba de frente (giro 0) tras una vuelta entera hacia el otro lado: así, a media vuelta enseña el canto que mira
-  // a la luz (el de arriba a la izquierda) y no el de abajo, que queda en sombra.
-  const VUELTA = 0;
+  let q = 0, qDest = 0, g = 0, f = 0;                  // q: parte del scroll de la película (0..1), amortiguada, y su destino; g = q · G; f = película(g)
+  // sin s0 (inicio de frente) no hay presentación: la «A» gira con el scroll desde el primer fotograma
+  let intro = prueba || !N0 ? 1 : 0, introHecha = false, entrada = false, tEntrada = 0, aEntrada = 0;
+  let iVis = 0;                                        // índice de s1 que se pinta (persigue al que toca, sin saltos)
+  let rutaLista = false;
+  rutaPuede = false;
+  let pieX = NaN, pieY = NaN, pieCapa = -1, pieVisto = false;   // el lienzo del pie: dónde está, en qué capa y si se ve
+  let enPantalla = true, pintado = false, oculto = false, raf = 0, ultimo = 0, ratonHasta = 0, falta = false;
+  const caja = { cx: 0, cy: 0, w: 1, h: 1 }, cP = { cx: 0, cy: 0, w: 1, h: 1 }, cT = { cx: 0, cy: 0, w: 1, h: 1 }, cR = { cx: 0, cy: 0, w: 1, h: 1 }, cQ = { cx: 0, cy: 0, w: 0, h: 0 };
+  const aplica = pelicula && pelicula._mkAplica;       // motion.js: pone --mk-p y marca la pantalla viva
+  if (pelicula && aplica) pelicula._mkGuia = true;     // desde aquí el avance de la película lo lleva este motor
 
+  function revisa() {
+    if (!entrada && S1[0] && S1[0].bmp && (!SOM || SOM.bmp || SOM.fallo) && (intro >= 1 || S0.every((fr) => !fr || fr.bmp))) {
+      entrada = true; tEntrada = performance.now();
+      if (f > 0.02) intro = 1;                          // si la página se abre a media película no hay presentación
+    }
+    if (!rutaPuede && conRuta) {
+      rutaPuede = S1.every((fr, i) => !fr || i % 8 || fr.blob)
+        && (palido || (S2 && S2.bmp && S3.every((fr) => !fr || fr.bmp)));
+    }
+  }
   function mideF() {
-    if (!conPeli) return;
+    if (!pelicula) { qDest = 0; return; }
     const total = peliAlto - vh;
-    f = total > 0 ? lim((sy - peliY) / total) * (pantallas - 1) : 0;
-    estado.f = f;
+    qDest = total > 0 ? lim((sy - peliY) / total) : 0;
   }
 
-  function coloca(dt) {
-    if (frente) return;
-    if (!fijo && !prueba) {
-      reloj += dt;
-      if (intro < 1) intro = Math.min(1, intro + dt / 1.6);
-      const k = 1 - Math.exp(-dt * 3.2);
-      rx += (mx - rx) * k; ry += (my - ry) * k;
-    }
-    if (dt > 0) fGiro += (f - fGiro) * (1 - Math.exp(-dt / RUTA.suaveGiro));
-    if (Math.abs(f - fGiro) < 1e-5) fGiro = f;
-    const e = suave(intro);                             // de frente (calca a la plana) a tres cuartos
-    const vivo = fijo || prueba ? 0 : e;
-    const w = conRuta ? suave5(lim(f / RUTA.atraque)) : 0;   // 0 en la entrada → 1 pegada a la «A» de «Crecer»
-    const amp = vivo * (1 - 0.5 * w);                   // el vaivén, a la mitad cuando va pegada
-    const libre = vivo * (1 - w);                       // lo que solo vale en la entrada (allí no hay nada que calcar)
-    grupo.rotation.set(
-      GIRO.x * e + amp * (Math.sin(reloj * 0.47 + 1.3) * 0.028 + ry * 0.1),
-      GIRO.y * e + giroScroll(fGiro) + amp * (Math.sin(reloj * 0.62) * 0.075 + rx * 0.16),
-      amp * Math.sin(reloj * 0.38 + 0.6) * 0.008,
-    );
-    estado.giroActual = grupo.rotation.y;
+  // ---- pintar ----
+  function dibuja(fr, cx, cy, k, alfa, cc = ctx) {
+    const c = fr.c;
+    cc.globalAlpha = alfa;
+    cc.drawImage(fr.bmp, cx + (c[0] - REF.cx) * k, cy + (c[1] - REF.cy) * k, c[2] * k, c[3] * k);
+  }
+  function poligono(cx, cy, ancho, alto, color, alfa) {   // en el lienzo del pie
+    const x = cx - ancho / 2, y = cy - alto / 2;
+    ctxP.globalAlpha = alfa; ctxP.fillStyle = color;
+    ctxP.beginPath();
+    PIE_POLI.forEach(([a, b], i) => (i ? ctxP.lineTo(x + a * ancho, y + b * alto) : ctxP.moveTo(x + a * ancho, y + b * alto)));
+    ctxP.closePath(); ctxP.fill();
+  }
+  function sinPie() {
+    if (!pieVisto) return;
+    pieVisto = false; lienzoPie.style.visibility = '';
+    ctxP.setTransform(1, 0, 0, 1, 0, 0); ctxP.clearRect(0, 0, lienzoPie.width, lienzoPie.height);
+  }
+  // las clases de <html>: a3d-listo (el render ya pinta: se va la plana de la entrada), a3d-recorre (el render hace el
+  // recorrido: la plana de «Crecer» le deja el sitio) y a3d-viaje (el pie aún no ha aterrizado: el punto final plano espera oculto)
+  const cls = { listo: false, recorre: false, viaje: false };
+  let opPlana = '';
+  function clases(listo) {
+    const r = listo && rutaLista, vj = r && f < RUTA.aterriza;
+    if (listo !== cls.listo) raiz.classList.toggle('a3d-listo', cls.listo = listo);
+    if (r !== cls.recorre) raiz.classList.toggle('a3d-recorre', cls.recorre = r);
+    if (vj !== cls.viaje) raiz.classList.toggle('a3d-viaje', cls.viaje = vj);
+    estado.viaje = vj; estado.ruta = rutaLista;
+  }
+  function plana(t) {                                    // en estrecho: la opacidad de la «A» plana de «Crecer» mientras releva al render
+    const v = t === null ? '' : t.toFixed(3);
+    if (v !== opPlana) planaA.style.opacity = opPlana = v;
+  }
+
+  function pinta(dt, ahora) {
+    // el recorrido entero empieza cuando ha llegado todo, y solo donde el cambio no se ve (arriba, o con la «A» ya ida)
+    if (rutaPuede && !rutaLista && (f <= 0.02 || f >= SIN_RUTA || !entrada)) rutaLista = true;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    falta = false;
+    if (!entrada) { sinPie(); clases(false); return; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    aEntrada = prueba ? 1 : lim((ahora - tEntrada) / (FUNDE * 1000));
+    if (intro < 1) intro = Math.min(1, intro + dt / INTRO * (f > 0.02 ? 4 : 1));
+    if (intro >= 1 && !introHecha) { introHecha = true; for (const fr of S0) if (fr) { fr.fijo = false; suelta(fr); } }
+    estado.intro = intro;
 
     // --- el cuerpo: de la caja de la entrada a la de la «A» plana, tal como la mueve el túnel en este f ---
-    const c = pase.cuerpo;
-    if (conRuta) {
-      ratonX = conRaton ? (parseFloat(escenario.style.getPropertyValue('--mx')) || 0) * -12 : 0;
-      ratonY = conRaton ? (parseFloat(escenario.style.getPropertyValue('--my')) || 0) * -9 : 0;
-      proyecta(cA, zA, f, ratonX, ratonY, cP);
+    let op = 1, m = 0, t = 0, w = 0, rx = 0, ry = 0;
+    if (rutaLista) {
+      w = suave5(lim(f / RUTA.atraque));                // 0 en la entrada → 1 pegada a la «A» de «Crecer»
+      rx = conRaton ? (parseFloat(escenario.style.getPropertyValue('--mx')) || 0) * -12 : 0;
+      ry = conRaton ? (parseFloat(escenario.style.getPropertyValue('--my')) || 0) * -9 : 0;
+      proyecta(cA, zA, f, rx, ry, cP);
       caja.cx = E.cx + (cP.cx - E.cx) * w; caja.cy = E.cy + (cP.cy - E.cy) * w;
       caja.w = E.w + (cP.w - E.w) * w; caja.h = E.h + (cP.h - E.h) * w;
-      c.op = f <= zA ? 1 : opacidadPantalla(f - zA);     // desde «Crecer», se va con su pantalla
-      c.m = palido ? suave5(lim((f - RUTA.palido[0]) / (RUTA.palido[1] - RUTA.palido[0]))) : 0;
-    } else if (conPeli) { proyecta(E, 0, f, 0, 0, caja); c.op = lim((SIN_RUTA - f) / 0.32); c.m = 0; }   // como en el paso 2: se va con la entrada
-    else { caja.cx = E.cx; caja.cy = E.cy; caja.w = E.w; caja.h = E.h; c.op = 1; c.m = 0; }
-    c.zoom = caja.h / E.h;
-    const px = pxEn(FONDO / 2, c.zoom);
-    c.cx = caja.cx - w * fuera.x * caja.h + libre * rx * 0.02 * px;
-    c.cy = caja.cy - w * fuera.y * caja.h - (amp * Math.sin(reloj * 0.9) * 0.014 - libre * ry * 0.014) * px;
-    tinte(matCuerpo, c.m, c.op);
+      op = f <= zA ? 1 : opacidadPantalla(f - zA);      // desde «Crecer», se va con su pantalla
+      if (palido) {
+        m = suave5(lim((f - RUTA.palido[0]) / (RUTA.palido[1] - RUTA.palido[0])));
+        t = suave(lim((f - RUTA.plana[0]) / (RUTA.plana[1] - RUTA.plana[0])));
+        plana(t);
+      } else plana(null);
+    } else if (pelicula) { proyecta(E, 0, f, 0, 0, caja); op = lim((SIN_RUTA - f) / 0.32); }   // se va con la entrada
+    else { caja.cx = E.cx; caja.cy = E.cy; caja.w = E.w; caja.h = E.h; }
+    const k = caja.w / (CAJA.ancho / 1000 * REF.pxu);  // px de la página por px del marco del render
+    const bx = caja.cx - w * FUERA.x * caja.h, by = caja.cy - w * FUERA.y * caja.h;   // atracada, la silueta pintada queda centrada en la «A» plana
     const ec = estado.cuerpo;
     ec.caja[0] = caja.cx - caja.w / 2; ec.caja[1] = caja.cy - caja.h / 2; ec.caja[2] = caja.w; ec.caja[3] = caja.h;
-    ec.opacidad = c.op; ec.palido = c.m;
-    alrededor(e, w, vivo);
+    ec.opacidad = op; ec.palido = m; ec.plana = t;
 
-    // --- el pie ---
-    const p = pase.pie, ep = estado.pie, q = grupo.quaternion;
-    if (!conRuta || f <= 1) {
-      // unido a la «A»: se separa a lo largo de su pata (y un poco hacia delante), girando sobre ella, y vuelve
-      const b = conRuta ? campana(f) : 0;
-      const s = RUTA.separa;
-      ep.x = PATA.x * s.largo * b; ep.y = PATA.y * s.largo * b; ep.z = s.fondo * b; ep.d = Math.hypot(ep.x, ep.y, ep.z);
-      pieG.position.set(PIE.x + ep.x, PIE.y + ep.y, ep.z).applyQuaternion(q);
-      pieG.quaternion.copy(q);
-      if (b > 0) pieG.quaternion.multiply(q2.setFromAxisAngle(ejePata, s.giro * b));
-      pieG.scale.set(1, 1, 1);
-      p.ver = true; p.aparte = false; p.liso = 0; p.m = c.m;
-      ep.vuela = false;
-    } else if (f < RUTA.aterriza) {
-      // cae solo: del sitio que tendría en la «A» (que sigue con su pantalla) al punto final de la frase de la tercera,
-      // que viene del fondo con su pantalla
-      const u = lim((f - 1) / (RUTA.llega - 1));
-      v3.set(PIE.x, PIE.y, 0).applyQuaternion(q);       // su centro si siguiera unido
-      const pxA = pxEn(v3.z, c.zoom);
-      const ax = c.cx + v3.x * pxA, ay = c.cy - v3.y * pxA, anchoA = PIE.ancho * pxA;
-      // El camino es una curva con dos guías, medidas en la pantalla del punto (van con ella, como el texto): cae por
-      // debajo de la última línea (y del párrafo), sale por la derecha y entra en el punto desde abajo. `em` es el cuerpo
-      // de letra del titular (el punto mide 0,3 em de ancho).
+    // el fotograma de la vuelta que toca: el índice sale del ángulo y se persigue sin saltos
+    const toca = vuelta(f) * N1;
+    if (intro < 1) iVis = 0;
+    else if (prueba) iVis = toca;
+    else { const tope = N1 / 40 * Math.max(dt * 60, 1); iVis += Math.max(-tope, Math.min(tope, toca - iVis)); }
+    const idx = mod(Math.round(iVis / salto) * salto);
+    estado.indice = idx;
+    ventana(idx);
+
+    const u = lim((g - gSale) / (gLlega - gSale));              // el vuelo del pie, de 0 a 1 (en g: sigue durante la pausa de la película)
+    const alfa = aEntrada * op * (1 - t);
+    if (alfa > 0.003) {
+      const atracado = rutaLista && !palido && g > 1 && S2 && S2.bmp;
+      if (atracado) dibuja(S2, bx, by, k, alfa);        // el cuerpo sin el pie
+      else {
+        let fr = null;
+        if (intro < 1) { const i0 = Math.floor(suave(intro) * N0); fr = i0 < N0 ? S0[i0] : S1[0]; if (fr && !fr.bmp) fr = null; }
+        if (!fr) { fr = cerca(idx); if (fr && fr.i !== idx) falta = true; }
+        if (fr) {
+          dibuja(fr, bx, by, k, alfa);
+          if (m > 0) {                                  // en estrecho se tiñe del color de apoyo (solo lo ya pintado)
+            const c = fr.c;
+            ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = m; ctx.fillStyle = APOYO;
+            ctx.fillRect(bx + (c[0] - REF.cx) * k - 1, by + (c[1] - REF.cy) * k - 1, c[2] * k + 2, c[3] * k + 2);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+          // la sombra de contacto: debajo de lo pintado (y después del tinte), pegada a la «A»; se va y encoge al despegar
+          const ks = SOM && SOM.bmp ? 1 - suave(lim(f / RUTA.sombra)) : 0;
+          if (ks > 0.003) {
+            const c = SOM.c, e = (0.9 + 0.1 * ks) * k, ws = c[2] * e, hs = c[3] * e;
+            ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = alfa * ks;
+            ctx.drawImage(SOM.bmp, bx + (c[0] + c[2] / 2 - REF.cx) * k - ws / 2, by + (c[1] + c[3] / 2 - REF.cy) * k - hs / 2, ws, hs);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+        }
+      }
+    }
+
+    // --- el pie: vuela solo, en su lienzo, del sitio que tiene en la «A» al punto final de la frase de la tercera
+    // pantalla. Sitio, tamaño, profundidad, ladeo y capa son función de g: un salto de scroll da el estado de ese g,
+    // y subir deshace lo mismo. ---
+    const ep = estado.pie;
+    ep.vuela = false; ep.liso = 0;
+    const desde = palido ? RUTA.plana[0] : 1;
+    if (rutaLista && R && f > desde && f < RUTA.aterriza && (palido || S3[N3 >> 1])) {
       proyecta(cS, zS, f, 0, 0, cT);                    // el punto, donde lo tiene ahora la película
-      const em = cS.w / 0.3;
-      let g1x, g1y;
-      if (palido) { g1x = W * 0.95; g1y = H * 0.93; }   // en estrecho rodea por abajo a la derecha: no pasa por el botón de «Crecer»
-      else { cQ.cx = cS.cx - 2.2 * em; cQ.cy = cS.cy + 2.2 * em; proyecta(cQ, zS, f, 0, 0, cR); g1x = cR.cx; g1y = cR.cy; }
-      cQ.cx = cS.cx + (palido ? 2.5 : 0.9) * em; cQ.cy = cS.cy + (palido ? 1.5 : 1.3) * em;
-      proyecta(cQ, zS, f, 0, 0, cR);
-      const g2x = Math.min(cR.cx, W - 0.4 * em), g2y = cR.cy;
-      const t = suave5(u), s = 1 - t;
-      const k0 = s * s * s, k1 = 3 * s * s * t, k2 = 3 * s * t * t, k3 = t * t * t;
-      const cx1 = k0 * ax + k1 * g1x + k2 * g2x + k3 * cT.cx, cy1 = k0 * ay + k1 * g1y + k2 * g2y + k3 * cT.cy;
-      const ancho = anchoA * Math.pow(cT.w / anchoA, suave5(lim(u / 0.85)));
-      const g = suave5(lim((u - 0.04) / 0.76));         // gira hasta quedar de frente
-      const r = grupo.rotation;
-      pieG.quaternion.setFromEuler(eul.set(r.x * (1 - g), r.y + (VUELTA - r.y) * g, r.z * (1 - g)));
-      pieG.position.copy(v3).multiplyScalar(1 - suave5(lim(u / 0.55)));   // pasa a su propio eje: al llegar se ve de frente, sin canto
-      pieG.scale.set(1, 1, 1 - 0.98 * suave5(lim((u - 0.78) / 0.22)));    // y se aplana: llega como el punto plano
-      const z = pieG.position.z;
-      p.zoom = ancho * (D - z) / (PIE.ancho * K);
-      const pxP = ancho / PIE.ancho;
-      p.cx = cx1 - pieG.position.x * pxP; p.cy = cy1 + pieG.position.y * pxP;
-      p.ver = true; p.aparte = true;
-      p.liso = suave5(lim((u - 0.7) / 0.3));
-      p.m = c.m * (1 - suave5(lim(u / 0.6)));           // en estrecho vuelve del color de apoyo al acento (el punto es acento)
-      p.sombra = 1 - suave5(lim(u / 0.6));              // la sombra se recoge según se acerca a la página
-      const alto = ancho * PIE.alto / PIE.ancho;
-      ep.x = ep.y = ep.z = ep.d = 0; ep.vuela = true;
+      let cx1, cy1, ancho, ang = 0, hx = 0, dz = 0, capa = 1, tt = 1;
+      if (f >= RUTA.llega) { cx1 = cT.cx; cy1 = cT.cy; ancho = cT.w; }   // posado: va con el punto, en su caja exacta
+      else if (g <= gSale) {                            // aún en la «A»: va con ella por el túnel (en estrecho, además, mientras la plana releva al render)
+        cQ.cx = V.ax; cQ.cy = V.ay; cQ.w = V.ancho0; cQ.h = 0;
+        proyecta(cQ, zA, f, rx, ry, cR);
+        cx1 = cR.cx; cy1 = cR.cy; ancho = cR.w; capa = 0; tt = 0;
+      } else {
+        tt = avance(u);                                 // parte del camino recorrida: constante con g, y frena al final
+        const x = tt * (R.N - 1), i = Math.min(R.N - 2, Math.floor(x)), r = x - i, de = (A) => A[i] + (A[i + 1] - A[i]) * r;
+        dz = de(R.DZ); ang = de(R.ANG); hx = de(R.HX);
+        const ata = 1 - suave(lim(u / 0.06));           // al salir aún lleva el vaivén que el ratón le da a la «A»
+        const pega = suave(lim((u - 0.85) / 0.13));     // y al llegar se pega al punto, que aún se mueve un pelo con la película
+        cx1 = de(R.X) + rx * V.s0 * ata + (cT.cx - cS.cx) * pega; cy1 = de(R.Y) + ry * V.s0 * ata + (cT.cy - cS.cy) * pega;
+        const av = cS.w * RUTA.vuelo;                   // el ancho: «A» → vuelo → punto, y más pequeño cuanto más hondo
+        const a0 = V.ancho0 * V.s0, base = tt < RUTA.encoge ? a0 + (av - a0) * suave5(lim(tt / RUTA.crece)) : av + (cS.w - av) * suave5(lim((tt - RUTA.encoge) / (1 - RUTA.encoge)));
+        ancho = base * tunel.p / (tunel.p + dz * TUNEL.paso);
+        let nc = 0;                                     // la capa: cambia en cada clave de cruce (detrás hasta la primera)
+        for (const sc of R.cruces) if (tt * R.L >= sc) nc++;
+        capa = nc & 1;
+      }
+      const alto = ancho * (palido ? PIE.alto / PIE.ancho + (cT.h / cT.w - PIE.alto / PIE.ancho) * suave5(u) : cT.h / cT.w);
+      const liso = palido || f >= RUTA.llega ? 1 : suave5(lim((tt - RUTA.liso) / (1 - RUTA.liso)));
+      // el lienzo va a píxel entero y el pie se pinta dentro con el resto: el aterrizaje sigue cuadrando al píxel
+      const X = Math.round((cx1 - V.d / 2) * dpr), Y = Math.round((cy1 - V.d / 2) * dpr);
+      if (X !== pieX || Y !== pieY) { pieX = X; pieY = Y; lienzoPie.style.transform = `translate(${X / dpr}px,${Y / dpr}px)`; }
+      if (capa !== pieCapa) { pieCapa = capa; lienzoPie.style.zIndex = capa ? '1' : '0'; }
+      ctxP.setTransform(1, 0, 0, 1, 0, 0);
+      ctxP.clearRect(0, 0, lienzoPie.width, lienzoPie.height);
+      ctxP.setTransform(dpr, 0, 0, dpr, -X, -Y);
+      if (ang) { ctxP.translate(cx1, cy1); ctxP.rotate(ang); ctxP.translate(-cx1, -cy1); }   // se ladea en las curvas
+      if (palido) {
+        // la pieza plana: del color de apoyo (es parte de la «A» de fondo) al acento (el punto es acento)
+        const gc = suave5(lim(u / 0.6));
+        const color = `rgb(${cApoyo.map((a, i) => Math.round(a + (cAcento[i] - a) * gc)).join(',')})`;
+        poligono(cx1, cy1, ancho, alto, color, f < 1 ? aEntrada * t : 1);
+      } else {
+        if (liso < 1) {
+          const j = Math.round((hx + 1) / 2 * (N3 - 1));   // enseña el lado hacia el que va (guiñada); parado, de frente
+          const fr = S3[j] && S3[j].bmp ? S3[j] : S3[N3 >> 1];
+          if (fr && fr.bmp) { const kj = ancho / (PIE.ancho / 1000 * fr.pie[2]); dibuja(fr, cx1 + (REF.cx - fr.pie[0]) * kj, cy1 + (REF.cy - fr.pie[1]) * kj, kj, 1, ctxP); }
+        }
+        if (liso > 0) poligono(cx1, cy1, ancho, alto, ACENTO, liso);   // y se funde con el punto plano, en su caja exacta
+      }
+      ctxP.globalAlpha = 1;
+      if (!pieVisto) { pieVisto = true; lienzoPie.style.visibility = 'visible'; }
+      ep.vuela = g > gSale; ep.liso = liso; ep.zp = zS + dz; ep.capa = capa ? 'delante' : 'detras';
+      ep.s = tt * R.L; ep.ang = ang * 180 / Math.PI; ep.yaw = hx * RUTA.guinada;
       ep.caja[0] = cx1 - ancho / 2; ep.caja[1] = cy1 - alto / 2; ep.caja[2] = ancho; ep.caja[3] = alto;
       const eq = estado.punto;
       eq[0] = cT.cx - cT.w / 2; eq[1] = cT.cy - cT.h / 2; eq[2] = cT.w; eq[3] = cT.h;
-    } else { p.ver = false; p.aparte = true; ep.vuela = false; }
-    tinte(matPie, p.m, 1);
-  }
-
-  // ---- lo de alrededor: el eco, las líneas de construcción y los pies pequeños ----
-  // un punto del dibujo (en unidades del SVG), en px del lienzo, con la pose y la lente del cuerpo en este fotograma
-  function aPantalla(xs, ys, i) {
-    v3.set((xs - CAJA.ancho / 2) * U, (CAJA.alto / 2 - ys) * U, FONDO / 2 - CANTO).applyQuaternion(grupo.quaternion);
-    const k = pxEn(v3.z, pase.cuerpo.zoom);
-    pts[i] = pase.cuerpo.cx + v3.x * k; pts[i + 1] = pase.cuerpo.cy - v3.y * k;
-  }
-  // hasta dónde llega una línea que sale de (px, py) hacia (dx, dy): el borde del lienzo o el primer texto pequeño
-  function rayo(px, py, dx, dy) {
-    let t = Infinity;
-    if (dx > 1e-9) t = Math.min(t, (W - px) / dx); else if (dx < -1e-9) t = Math.min(t, -px / dx);
-    if (dy > 1e-9) t = Math.min(t, (H - py) / dy); else if (dy < -1e-9) t = Math.min(t, -py / dy);
-    if (!(t > 0) || t === Infinity) return 0;
-    for (const b of cajasTxt) {
-      if (b[0] > b[2]) continue;
-      let t0 = 0, t1 = t;
-      if (Math.abs(dx) < 1e-9) { if (px < b[0] || px > b[2]) continue; }
-      else { const a = (b[0] - px) / dx, z = (b[2] - px) / dx; t0 = Math.max(t0, Math.min(a, z)); t1 = Math.min(t1, Math.max(a, z)); }
-      if (Math.abs(dy) < 1e-9) { if (py < b[1] || py > b[3]) continue; }
-      else { const a = (b[1] - py) / dy, z = (b[3] - py) / dy; t0 = Math.max(t0, Math.min(a, z)); t1 = Math.min(t1, Math.max(a, z)); }
-      if (t0 <= t1) t = Math.min(t, t0);
-    }
-    return t;
-  }
-  function alrededor(e, w, vivo) {
-    const c = pase.cuerpo;
-    // El eco: la «A» plana, grande y en el color de apoyo, detrás y un poco a la derecha. Va con la caja de la «A» (no
-    // gira) y con el ratón se mueve menos que ella: queda más al fondo. En estrecho se va cuando la propia «A» pasa a fondo.
-    if (ecoM) {
-      const op = c.op * e * (1 - c.m);
-      ecoM.visible = op > 0.004;
-      estado.ecoOpacidad = ecoM.visible ? op : 0;
-      if (ecoM.visible) {
-        const h = caja.h * ECO.escala, ancho = h * CAJA.ancho / CAJA.alto, k = h / (CAJA.alto * U);
-        const x = caja.cx + ECO.dx * caja.w - w * ratonX * (1 - ECO.raton), y = caja.cy + ECO.dy * caja.h - w * ratonY * (1 - ECO.raton);
-        ecoM.position.set(x, -y, 0); ecoM.scale.set(k, k, 1); ecoM.material.opacity = op;
-        const ee = estado.eco;
-        ee[0] = x - ancho / 2; ee[1] = y - h / 2; ee[2] = ancho; ee[3] = h;
-      }
-    }
-    // Las líneas de construcción: de 1 px, prolongan los cantos de las patas tal como se ven en este fotograma (siguen
-    // a la «A» si se mece). Crecen desde la «A» al atracar y se van con su pantalla. Solo en pantallas anchas.
-    if (lineasM.length) {
-      const g = palido ? 0 : suave5(lim((f - RUTA.lineas[0]) / (RUTA.lineas[1] - RUTA.lineas[0])));
-      const ver = g > 0 && c.op > 0;
-      if (ver) {
-        matLinea.opacity = c.op;
-        for (let i = 0; i < cTxt.length; i++) {
-          const b = cajasTxt[i];
-          if (!cTxt[i].w) { b[0] = 1; b[2] = 0; continue; }
-          proyecta(cTxt[i], zA, f, 0, 0, cR);
-          const mg = MARGEN_TEXTO * cR.w / cTxt[i].w;
-          b[0] = cR.cx - cR.w / 2 - mg; b[1] = cR.cy - cR.h / 2 - mg; b[2] = cR.cx + cR.w / 2 + mg; b[3] = cR.cy + cR.h / 2 + mg;
-        }
-      }
-      for (let i = 0; i < lineasM.length; i++) {
-        const m = lineasM[i], L = LINEAS[i], el = estado.lineas[i];
-        m.visible = false; el[0] = el[1] = el[2] = el[3] = 0;
-        if (!ver) continue;
-        aPantalla(L.a[0], L.a[1], 0); aPantalla(L.b[0], L.b[1], 2);
-        let ux = pts[2] - pts[0], uy = pts[3] - pts[1];
-        const largo = Math.hypot(ux, uy);
-        if (largo < 1) continue;
-        ux /= largo; uy /= largo;
-        const ox = L.dos ? (pts[0] + pts[2]) / 2 : pts[0], oy = L.dos ? (pts[1] + pts[3]) / 2 : pts[1];
-        const t1 = rayo(ox, oy, ux, uy) * g, t0 = L.dos ? rayo(ox, oy, -ux, -uy) * g : 0;
-        if (t0 + t1 < 1) continue;
-        const x0 = ox - ux * t0, y0 = oy - uy * t0, x1 = ox + ux * t1, y1 = oy + uy * t1;
-        m.visible = true;
-        m.position.set((x0 + x1) / 2, -(y0 + y1) / 2, 0); m.scale.set(t0 + t1, 1, 1); m.rotation.z = Math.atan2(-uy, ux);
-        el[0] = x0; el[1] = y0; el[2] = x1; el[3] = y1;
-      }
-    }
-    // Los pies pequeños: flotan despacio alrededor de la «A», cada uno a su profundidad (con el ratón y con el scroll se
-    // mueven distinto que ella). Se van antes de que el pie de verdad empiece a caer, y en estrecho cuando la «A» pasa a fondo.
-    const op = pies.length ? e * (1 - c.m) * (conRuta ? lim((RUTA.pies[1] - f) / (RUTA.pies[1] - RUTA.pies[0])) : c.op) : 0;
-    pase.pies = op; estado.piesOpacidad = op;
-    if (op > 0) {
-      for (let i = 0; i < pies.length; i++) {
-        const d = PIES[i], m = pies[i];
-        const sube = conRuta ? d.sube * (lim(f) - 1) : 0;
-        m.position.set(d.x - vivo * rx * d.raton, d.y + sube + vivo * (ry * d.raton + Math.sin(reloj * 0.5 + d.fase) * 0.012), d.z);
-        m.rotation.set(d.giro[0] + vivo * Math.sin(reloj * 0.31 + d.fase) * 0.16, d.giro[1] + reloj * d.vel, d.giro[2]);
-        tinte(m.material, c.m, op);
-        const k = pxEn(d.z, c.zoom), lado = d.s * PIE.ancho * k, ep = estado.pies[i];
-        ep[0] = c.cx + m.position.x * k - lado / 2; ep[1] = c.cy - m.position.y * k - lado / 2; ep[2] = ep[3] = lado;
-      }
-    }
-  }
-  // La sombra de contacto (solo la versión con luz, en pantallas anchas): la silueta de lo que esté visible, en tinta,
-  // unas cuantas veces muy tenue alrededor de su sitio. Cada vez, primero la profundidad: así cada punto se mezcla una vez.
-  function sombra(cx, cy, zoom, h, op) {
-    if (op < 0.02) return;
-    matSombra.opacity = SOMBRA.paso * op;
-    escena.overrideMaterial = matSombra;
-    for (const t of SOMBRA.toques) {
-      pintor.clearDepth();
-      lente(cx + (SOMBRA.dx + t[0] * SOMBRA.radio) * h, cy + (SOMBRA.dy + t[1] * SOMBRA.radio) * h, zoom);
-      matSombra.colorWrite = false; pintor.render(escena, camara);
-      matSombra.colorWrite = true; pintor.render(escena, camara);
-    }
-    escena.overrideMaterial = null;
-    pintor.clearDepth();
-  }
-
-  // las clases de <html>: a3d-listo (la 3D ya pinta: se va la plana de la entrada), a3d-recorre (la 3D hace el
-  // recorrido: se van la plana de «Crecer» y su eco) y a3d-viaje (el pie aún no ha aterrizado: el punto final plano espera oculto)
-  const cls = { listo: false, recorre: false, viaje: false };
-  function clases() {
-    const a = listo && !perdido, r = a && conRuta, vj = r && f < RUTA.aterriza;
-    if (a !== cls.listo) raiz.classList.toggle('a3d-listo', cls.listo = a);
-    if (r !== cls.recorre) raiz.classList.toggle('a3d-recorre', cls.recorre = r);
-    if (vj !== cls.viaje) raiz.classList.toggle('a3d-viaje', cls.viaje = vj);
-    estado.viaje = vj;
-  }
-
-  function pinta(dt) {
-    coloca(dt);
-    pintor.clear();
-    if (frente) pintor.render(escena, camara);
-    else {
-      const c = pase.cuerpo, p = pase.pie;
-      if (c.op > 0) {
-        if (ecoM || lineasM.length) pintor.render(plano, camPx);
-        mallas.cuerpo.visible = true; mallas.pie.visible = p.ver && !p.aparte; liso.visible = false; sat.visible = false;
-        if (matSombra && !palido) sombra(c.cx, c.cy, c.zoom, caja.h, c.op * c.op);
-        luz(c.m);
-        lente(c.cx, c.cy, c.zoom);
-        // a medio fundir, primero solo la profundidad: así cada punto se mezcla una vez y no se transparentan las caras de dentro
-        if (c.op < 1) { matCuerpo.colorWrite = false; pintor.render(escena, camara); matCuerpo.colorWrite = true; }
-        sat.visible = pase.pies > 0;
-        pintor.render(escena, camara);
-        sat.visible = false;
-      }
-      if (p.ver && p.aparte) {
-        mallas.cuerpo.visible = false; mallas.pie.visible = true; liso.visible = false;
-        if (matSombra && !palido) sombra(p.cx, p.cy, p.zoom, p.zoom * E.h, p.sombra);
-        pintor.clearDepth();
-        luz(p.m);
-        lente(p.cx, p.cy, p.zoom);
-        liso.visible = p.liso > 0; matLiso.opacity = p.liso;
-        pintor.render(escena, camara);
-      }
-    }
+    } else sinPie();
+    ctx.globalAlpha = 1;
     estado.fotogramas++;
     pintado = true;
     if (oculto) { oculto = false; lienzo.style.visibility = ''; }
-    if (!listo) listo = true;                           // la «A» plana se funde
-    clases();                                           // en el mismo fotograma que el lienzo: el relevo con el punto plano no se ve
+    clases(true);                                       // en el mismo fotograma que el lienzo: el relevo con el punto plano no se ve
   }
   // nada que pintar (el pie ya aterrizó y el cuerpo se fue con su pantalla): el lienzo se vacía y se esconde
   function vacia() {
-    if (pintado && !perdido) pintor.clear();
+    if (pintado) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lienzo.width, lienzo.height); }
     pintado = false;
+    sinPie();
     if (!oculto) { oculto = true; lienzo.style.visibility = 'hidden'; }
-    if (!perdido && !listo) listo = true;
-    clases();
+    if (rutaPuede && !rutaLista) rutaLista = true;
+    if (rutaLista && palido) plana(1);
+    clases(entrada);
   }
 
-  const queda = () => !conPeli || f < (conRuta ? RUTA.aterriza : SIN_RUTA);   // ¿queda algo de la «A» por pintar en este punto de la película?
-  const debe = () => !fijo && !perdido && enPantalla && !document.hidden && queda();
+  const queda = () => !pelicula || f < (rutaLista ? RUTA.aterriza : SIN_RUTA);   // ¿queda algo de la «A» por pintar en este punto de la película?
   function cuadro(ahora) {
     raf = 0;
-    mideF();
-    if (!debe()) {
-      estado.activo = false;
-      if (!perdido && !queda()) vacia();
-      return;
-    }
+    if (!vivo) return;
     const dt = ultimo ? Math.min((ahora - ultimo) / 1000, 0.05) : 1 / 60;
     ultimo = ahora;
-    estado.activo = true;
-    pinta(dt);
-    raf = requestAnimationFrame(cuadro);
+    mideF();
+    // el avance amortiguado: el mismo valor mueve la película (CSS) y el lienzo, en este mismo fotograma
+    if (tau > 0) q += (qDest - q) * (1 - Math.exp(-dt / tau)); else q = qDest;
+    if (Math.abs(qDest - q) < 2e-5) q = qDest;
+    const p = MAPA.deScroll(q);
+    if (aplica) aplica(pelicula, p);
+    g = q * G; f = p * (pantallas - 1);
+    estado.f = f; estado.g = g;
+    if (queda()) pinta(dt, ahora); else vacia();
+    // ¿hay algo que siga moviéndose? Si no, el bucle para hasta el próximo scroll, ratón o imagen que llegue
+    const sigue = q !== qDest || (entrada && queda() && (aEntrada < 1 || intro < 1 || Math.abs(vuelta(f) * N1 - iVis) > 0.01 || ahora < ratonHasta));
+    estado.activo = sigue;
+    if (sigue && !document.hidden) raf = requestAnimationFrame(cuadro); else ultimo = 0;
   }
   function despierta() {
-    if (raf || fijo || perdido || document.hidden) return;
-    ultimo = 0;
+    if (raf || !vivo || document.hidden) return;
     raf = requestAnimationFrame(cuadro);
   }
-  // fuera del bucle (cambio de tamaño, contexto devuelto): un fotograma suelto con lo que toque
-  function repinta() {
-    if (perdido) return;
-    mideF();
-    if (fijo || queda()) pinta(0); else vacia();
-  }
 
-  // ---- scroll: solo se apunta la posición (el evento llega antes que el fotograma, con el documento ya medido);
-  // la cuenta de f y todo lo demás se hace en el fotograma, a la vez que motion.js mueve la película ----
-  function alDesplazar() {
-    if (!enPantalla && !raf && !pintado) return;        // lejos de la película no se hace nada
-    sy = scrollY; vh = innerHeight;
-    despierta();
-  }
-
+  // ---- scroll: solo se apunta la posición; la cuenta de f y todo lo demás se hace en el fotograma ----
   const limpiar = [];
   const oye = (quien, que, fn, opc) => { quien.addEventListener(que, fn, opc); limpiar.push(() => quien.removeEventListener(que, fn, opc)); };
-
-  if (conPeli) {
-    oye(window, 'scroll', alDesplazar, { passive: true });
-    const io = new IntersectionObserver((es) => { enPantalla = es[es.length - 1].isIntersecting; if (enPantalla) alDesplazar(); });
+  if (pelicula) {
+    oye(window, 'scroll', () => { sy = scrollY; vh = innerHeight; despierta(); }, { passive: true });
+    const io = new IntersectionObserver((es) => { enPantalla = es[es.length - 1].isIntersecting; if (enPantalla) despierta(); });
     io.observe(pelicula);
     limpiar.push(() => io.disconnect());
     oye(document, 'visibilitychange', despierta);
-    if (!prueba && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      oye(window, 'pointermove', (e) => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
-      oye(raiz, 'pointerleave', () => { mx = 0; my = 0; });
-    }
+    if (fino && !prueba) oye(window, 'pointermove', () => { if (enPantalla && pintado && !palido) { ratonHasta = performance.now() + 1500; despierta(); } }, { passive: true });
   }
   let primero = true;                                   // el ResizeObserver avisa una vez al empezar: ese no cuenta
   const ro = new ResizeObserver(() => {
     if (primero) { primero = false; return; }
-    if (!ajusta()) return;
-    if (!raf && listo) repinta();                       // parado (o de un solo fotograma): se repinta al cambiar de tamaño
+    if (ajusta()) despierta();
   });
+  ro.observe(escenario);
+  if (pelicula) ro.observe(pelicula);
   limpiar.push(() => ro.disconnect());
-  let vivo = true;
   if (conRuta && document.fonts && document.fonts.ready) {
     // con las fuentes puestas el texto cambia de medida y el punto final de sitio: se vuelve a medir
-    document.fonts.ready.then(() => { if (vivo && ajusta() && !raf && listo) repinta(); });
+    document.fonts.ready.then(() => { if (vivo && ajusta()) despierta(); });
   }
 
-  // si el navegador retira el contexto, vuelven las piezas planas; si lo devuelve, se rehace el entorno y se sigue
-  oye(lienzo, 'webglcontextlost', (e) => { e.preventDefault(); perdido = true; listo = false; pintado = false; estado.activo = false; clases(); });
-  oye(lienzo, 'webglcontextrestored', () => {
-    perdido = false;
-    luzPuesta = -1;
-    if (conEntorno) entorno();
-    repinta();
-    despierta();
-  });
-
-  // ---- primer fotograma: sombreadores compilados sin bloquear, y a pintar ----
-  ajusta();
+  // ---- primer fotograma ----
   mideF();
-  fGiro = f;
-  if (f > 0.02) intro = 1;                              // si la página se abre a media película no hay presentación
-  coloca(0);
-  t0 = performance.now();
-  try { await pintor.compileAsync(escena, camara); } catch { /* se compilan al pintar */ }
-  mide('compilar');
-  ro.observe(casa);
-  if (conPeli) { ro.observe(pelicula); sy = scrollY; vh = innerHeight; }
-  repinta();
+  q = qDest; g = q * G; f = MAPA.deScroll(q) * (pantallas - 1); estado.f = f; estado.g = g;
+  iVis = vuelta(f) * N1;
+  if (f > 0.02) intro = 1;
+  // lotes: lo de la entrada, luego uno de cada 8 de la vuelta y lo del vuelo, y después el resto (cada vez más fino)
+  baja(S1[0], true); baja(SOM, true);
+  if (intro < 1) for (const fr of S0) baja(fr, true);
+  for (let i = 0; i < N1; i += FIJOS) baja(S1[i], true);
+  for (let i = 0; i < N1; i += 8) baja(S1[i]);
+  if (conRuta && !palido) pideVuelo();
+  for (const paso of [4, 2, 1]) for (let i = 0; i < N1; i += paso) baja(S1[i]);
   despierta();
-  mide('primero');
 
   return {
-    estado, mallas,
+    estado,
     parar() {
       vivo = false;
       if (raf) cancelAnimationFrame(raf);
       raf = 0; estado.activo = false;
       for (const fn of limpiar) fn();
-      listo = false; clases();
-      for (const id in geo) geo[id].dispose();
-      matCuerpo.dispose(); matPie.dispose(); if (matLiso) matLiso.dispose();
-      for (const m of pies) m.material.dispose();
-      if (ecoM) ecoM.material.dispose();
-      if (matLinea) { matLinea.dispose(); geoLinea.dispose(); }
-      if (matSombra) matSombra.dispose();
-      if (escena.environment) escena.environment.dispose();
-      pintor.dispose();
-      lienzo.remove();
+      for (const fr of [...S0, ...S1, ...S3, S2, SOM]) if (fr && fr.bmp) { fr.bmp.close(); fr.bmp = null; }
+      if (pelicula && aplica) { pelicula._mkGuia = false; mideF(); aplica(pelicula, MAPA.deScroll(qDest)); }
+      rutaLista = false; clases(false); plana(null);
+      lienzo.remove(); lienzoPie.remove();
     },
   };
 }
