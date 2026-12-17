@@ -57,6 +57,8 @@ for (const [sec, nombre, d] of lista) {
   for (const j of juegosDe(sec)) trabajos.push({ png, c: d.c, j, sec, sale: path.join(tmp, String(j), `${sec}-${nombre}.${FORMATO}`) });
 }
 for (const j of TODOS) fs.mkdirSync(path.join(tmp, String(j)), { recursive: true });
+// lo que se revisa al final (fotogramas negros): de cada imagen, solo la del juego más pequeño; la sombra no
+const revisar = trabajos.filter((t) => t.sec !== 'sombra' && t.j === Math.min(...juegosDe(t.sec)));
 
 async function uno(t) {
   const [w0] = medida(t.png);
@@ -83,6 +85,30 @@ async function uno(t) {
 let hechos = 0;
 async function obrero() { for (;;) { const t = trabajos.pop(); if (!t) return; await uno(t); if (++hechos % 100 === 0) console.log(`  ${hechos} imágenes…`); } }
 await Promise.all(Array.from({ length: Math.max(2, Math.min(8, os.cpus().length - 2)) }, obrero));
+
+// Fotogramas negros: un fallo pasajero de la GPU puede dejar una maestra con la silueta bien pero el color a cero
+// (pasó el 17/12 con s1 123-154: la «A» se veía negra al pasar de canto). Se mira el juego más pequeño de cada
+// fotograma (no la sombra, que es oscura a propósito) y, si casi todo lo que se ve es negro, no se instala nada.
+const negros = [];
+await Promise.all(Array.from({ length: 4 }, async () => {
+  for (;;) {
+    const t = revisar.pop(); if (!t) return;
+    const raw = await new Promise((res, rej) => {
+      const p = spawn('ffmpeg', ['-loglevel', 'error', '-i', t.sale, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
+      const trozos = []; p.stdout.on('data', (d) => trozos.push(d));
+      p.on('close', (c) => (c ? rej(new Error('ffmpeg ' + c)) : res(Buffer.concat(trozos)))); p.on('error', rej);
+    });
+    let vis = 0, neg = 0;
+    for (let i = 0; i < raw.length; i += 4) if (raw[i + 3] > 128) { vis++; if (raw[i] + raw[i + 1] + raw[i + 2] < 24) neg++; }
+    if (vis && neg / vis > 0.5) negros.push(path.basename(t.sale));
+  }
+}));
+if (negros.length) {
+  console.error(`✗ ${negros.length} fotogramas salen negros (la maestra tiene el color a cero): ${negros.sort().join(' ')}`);
+  console.error('  vuelve a renderizarlos con secuencia_a.py --solo <sec>:<índices> --rehacer y repite. No se ha instalado nada.');
+  if (!MEDIR) fs.rmSync(tmp, { recursive: true, force: true });
+  process.exit(1);
+}
 
 // la huella sale de todo lo que se sirve y de las medidas
 const h = createHash('sha256');
