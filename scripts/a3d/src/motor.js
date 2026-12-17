@@ -56,7 +56,9 @@ const RUTA = {
 const TAU = 0.1;         // constante de tiempo (s) del amortiguado de f (con ratón o rueda; con el dedo no hace falta)
 const INTRO = 1.5;       // segundos del giro de la entrada (de frente a tres cuartos)
 const FUNDE = 0.4;       // segundos en que el render releva a la «A» plana de la entrada
-const VENTANA = 10;      // fotogramas de s1 decodificados a cada lado del que toca
+const VENTANA_MAX = 10;  // fotogramas de s1 decodificados a cada lado del que toca (menos si no caben en la memoria)
+const MEMORIA = { mucha: 256e6, poca: 96e6 };   // bytes de imágenes decodificadas que se permiten (poca: móviles y equipos modestos)
+const DPR_MAX = 3;       // el lienzo va a píxel físico hasta aquí
 const FIJOS = 32;        // y uno de cada tantos, siempre: si el scroll salta lejos, hay algo cerca que pintar
 const SIN_RUTA = 0.4;    // mientras no ha llegado todo el recorrido, la «A» se va con la entrada
 
@@ -106,6 +108,8 @@ export async function iniciar(o) {
   const estado = {
     fotogramas: 0, activo: false, prueba, ruta: false, f: 0, viaje: false, juego: '', indice: 0, intro: 0,
     carga: { total: 0, bajados: 0, bytes: 0, deco: 0, fallos: 0 },
+    juegos: {}, ventana: VENTANA_MAX, dpr: 1, necesita: {},
+    nitidez: { min: Infinity, peor: null },                          // píxeles de imagen por píxel físico de pantalla (≥ 1: nítido)
     punto: [0, 0, 0, 0],                                              // caja del punto final, tal como lo deja la película en este f
     cuerpo: { caja: [0, 0, 0, 0], opacidad: 1, palido: 0, plana: 0 }, // caja (px del lienzo) de la «A», su opacidad y, en estrecho, el tinte y el relevo
     // el pie en vuelo: su caja, cuánto lleva del punto plano, su profundidad en el túnel (zp; la del titular es zS), la
@@ -121,7 +125,7 @@ export async function iniciar(o) {
 
   // ---- medidas: todo lo que el motor necesita del documento se lee aquí (al arrancar, al cambiar de tamaño y al
   // llegar las fuentes), nunca dentro de un fotograma ----
-  let W = 0, H = 0, dpr = 1;
+  let W = 0, H = 0, dpr = 1, dpW = 0, dpH = 0;     // dpW, dpH: tamaño del lienzo en píxeles físicos (ResizeObserver, device-pixel-content-box)
   const E = { cx: 0, cy: 0, w: 1, h: 1 };              // la «A» de la entrada (su caja 1380×1060)
   const cA = { cx: 0, cy: 0, w: 1, h: 1 };             // .an-a3d, sin la escala del túnel
   const cS = { cx: 0, cy: 0, w: 1, h: 1 };             // el punto final, sin la escala del túnel
@@ -132,7 +136,8 @@ export async function iniciar(o) {
   // el mapa de pausa es de motion.js (único sitio); sin pausa, la identidad
   const MAPA = (pelicula && pelicula._mkMapa) || { P: 0, peli: IGUAL, inv: IGUAL, deScroll: IGUAL, aScroll: IGUAL };
   const G = pantallas - 1 + MAPA.P;                    // lo que mide el scroll de la película, en unidades de g
-  const gSale = 1 + RUTA.despega;                      // el g en que el pie se suelta de la «A»
+  const g1 = MAPA.inv(1);                              // el g en que la película llega a «Crecer» (f = 1; con pausa ahí, al final de la pausa)
+  const gSale = g1 + RUTA.despega;                     // el g en que el pie se suelta de la «A»
   const gLlega = MAPA.inv(RUTA.llega);                 // el g en que la película llega a `llega`: ahí encaja el pie
   const zi = (el, d) => { const z = el.closest('.mk-zshot'); const n = z ? parseFloat(z.style.getPropertyValue('--zi')) : NaN; return isFinite(n) ? n : d; };
 
@@ -152,8 +157,12 @@ export async function iniciar(o) {
   function ajusta() {
     W = escenario.clientWidth; H = escenario.clientHeight;
     if (!W || !H) return false;
-    dpr = Math.min(devicePixelRatio || 1, poco ? 1.5 : 2);
-    const lw = Math.round(W * dpr), lh = Math.round(H * dpr);
+    // el lienzo, a píxel físico exacto (así el navegador no lo reescala ni lo emborrona); dpr = el que resulta de verdad
+    const real = devicePixelRatio || 1;
+    let lw = dpW && Math.abs(dpW / W - real) < 0.05 ? dpW : Math.round(W * real);
+    let lh = dpH && Math.abs(dpH / H - real) < 0.05 ? dpH : Math.round(H * real);
+    if (lw > W * DPR_MAX) { lw = Math.round(W * DPR_MAX); lh = Math.round(H * DPR_MAX); }
+    dpr = lw / W; estado.dpr = +dpr.toFixed(4);
     if (lienzo.width !== lw || lienzo.height !== lh) { lienzo.width = lw; lienzo.height = lh; }
     cajaDe(marcador, E);
     if (!E.h) { E.h = H * 0.5; E.w = E.h * CAJA.ancho / CAJA.alto; E.cx = W / 2; E.cy = H / 2; }
@@ -202,7 +211,7 @@ export async function iniciar(o) {
     if (lead) { cajaDe(lead, c); bajo = Math.max(bajo, c.cy + c.h / 2); }
     // de dónde sale: el pie en la «A» de «Crecer» (en ancho, donde lo pinta el render del cuerpo; en estrecho, el de la plana)
     const av = cS.w * RUTA.vuelo;
-    V.s0 = tunel.p / Math.max(tunel.p - (gSale - zA) * TUNEL.paso, 1);
+    V.s0 = tunel.p / Math.max(tunel.p - (MAPA.peli(gSale) - zA) * TUNEL.paso, 1);
     if (palido || !SEC.s3.length) {
       V.ax = cA.cx + (PIE.cx / CAJA.ancho - 0.5) * cA.w; V.ay = cA.cy + (PIE.cy / CAJA.alto - 0.5) * cA.h; V.ancho0 = PIE.ancho / CAJA.ancho * cA.w;
       V.d = Math.max(V.ancho0 * V.s0, av * 1.2) * 1.25 + 24;
@@ -274,11 +283,49 @@ export async function iniciar(o) {
   // que hacen falta: los fijos y una ventana alrededor del que toca. Nunca se pinta una imagen sin decodificar. ----
   let rutaPuede;                                       // undefined hasta que hay juego; luego, ¿ha llegado todo el recorrido?
   ajusta();
-  // el juego de imágenes se elige una vez, por lo que mide la «A» de la entrada en píxeles reales
-  const pide = E.w * (1320 / 1380) * dpr * 0.8;
-  const juego = SEC.juegos.slice().sort((a, b) => a.ancho - b.ancho).find((j) => j.ancho * 0.72 >= pide) || SEC.juegos.slice().sort((a, b) => b.ancho - a.ancho)[0];
-  estado.juego = juego.id;
-  const hace = (sec, nombre, c, i) => (c ? { i, c, pie: c.length > 4 ? c.slice(4) : null, url: `${SEC.dir}/${juego.id}/${sec}-${nombre}.${SEC.ext || 'webp'}`, blob: null, bmp: null, pedido: false, deco: false, fijo: false, ven: false } : null);
+  // ---- el juego de imágenes de cada secuencia: el más pequeño que, en lo más grande que se pinta, da al menos un píxel
+  // de imagen por píxel físico de pantalla (nunca se agranda una imagen). Se elige una vez, al arrancar. ----
+  const KM = CAJA.ancho / 1000 * REF.pxu;             // px del marco que mide la caja de la «A»
+  function anchoMaxS1() {                             // lo más ancha que se pinta la «A» que gira (s1) en todo el viaje
+    let mx = E.w; const tmp = { cx: 0, cy: 0, w: 1, h: 1 };
+    if (!conRuta || !pelicula) return mx;
+    for (let ff = 0; ff <= 1.5001; ff += 0.01) {
+      const ww = suave5(lim(ff / RUTA.atraque));
+      proyecta(cA, zA, ff, 0, 0, tmp);
+      const an = E.w + (tmp.w - E.w) * ww;
+      const opa = ff <= zA ? 1 : opacidadPantalla(ff - zA);
+      if (opa <= 0.05) continue;
+      if (palido) { if (suave5(lim((ff - RUTA.palido[0]) / (RUTA.palido[1] - RUTA.palido[0]))) >= 0.5) continue; }   // ya teñida: manda la plana
+      else if (ff > 1) continue;                      // en ancho, pasado f 1 se pinta s2
+      mx = Math.max(mx, an);
+    }
+    return mx;
+  }
+  const pieMin = SEC.s3.reduce((a, q) => (q ? Math.min(a, q[6]) : a), Infinity);
+  const necesita = {                                   // ancho del juego (px) que pide cada secuencia
+    s1: SEC.marco[0] * anchoMaxS1() / KM * dpr,
+    s2: SEC.marco[0] * 1.6 * cA.w / KM * dpr,          // atracada crece con su pantalla hasta ×1,59 mientras se funde
+    s3: isFinite(pieMin) ? SEC.marco[0] * Math.max(V.ancho0 * V.s0, cS.w * RUTA.vuelo) * 1.13 / (PIE.ancho / 1000 * pieMin) * dpr : 0,
+  };
+  necesita.s0 = necesita.sombra = Math.max(SEC.marco[0] * E.w / KM * dpr, 1);
+  const lenta = (() => { try { return /^(slow-2g|2g|3g)$/.test(navigator.connection.effectiveType); } catch { return false; } })();
+  function juegoDe(sec) {
+    const js = SEC.juegos.filter((j) => !j.secs || j.secs.includes(sec)).sort((a, b) => a.ancho - b.ancho);
+    let i = js.findIndex((j) => j.ancho >= necesita[sec]);
+    if (i < 0) i = js.length - 1;
+    if (lenta && i > 0) i--;                          // con conexión muy lenta, un juego menos (decisión del 16/12)
+    return js[i];
+  }
+  const JUEGO = {};
+  for (const s of ['s0', 's1', 's2', 's3', 'sombra']) { JUEGO[s] = juegoDe(s); estado.juegos[s] = JUEGO[s].id; estado.necesita[s] = Math.round(necesita[s]); }
+  estado.juego = JUEGO.s1.id;
+  const hace = (sec, nombre, c, i) => (c ? { i, c, sec, pie: c.length > 4 ? c.slice(4) : null, url: `${SEC.dir}/${JUEGO[sec].id}/${sec}-${nombre}.${SEC.ext || 'webp'}`, blob: null, bmp: null, pedido: false, deco: false, fijo: false, ven: false } : null);
+  // la memoria: lo que siempre está decodificado (fijos de s1, s2, s3 y la sombra) y lo que cabe de ventana
+  const bytesDe = (sec, c) => (c ? Math.ceil(c[2] * JUEGO[sec].ancho / SEC.marco[0]) * Math.ceil(c[3] * JUEGO[sec].ancho / SEC.marco[0]) * 4 : 0);
+  const b1 = SEC.s1.reduce((a, c) => Math.max(a, bytesDe('s1', c)), 0) || 1;
+  const fijos = Math.ceil(SEC.s1.length / FIJOS) * b1 + (SEC.s2 ? bytesDe('s2', SEC.s2.a) : 0) + SEC.s3.reduce((a, c) => a + bytesDe('s3', c), 0) + (SEC.sombra ? bytesDe('sombra', SEC.sombra) : 0);
+  const VENTANA = Math.max(3, Math.min(VENTANA_MAX, Math.floor(((poco ? MEMORIA.poca : MEMORIA.mucha) - fijos) / b1 / 2)));
+  estado.ventana = VENTANA;
   const num = (i) => String(i).padStart(3, '0');
   const N0 = SEC.s0.length, N1 = SEC.s1.length, N3 = SEC.s3.length;
   const salto = o.n1 > 0 && o.n1 < N1 ? Math.max(1, Math.round(N1 / o.n1)) : 1;
@@ -378,10 +425,16 @@ export async function iniciar(o) {
   }
 
   // ---- pintar ----
+  let mide = true;                                     // ¿cuenta este fotograma para la medida de nitidez? (en estrecho, no con la «A» ya teñida)
   function dibuja(fr, cx, cy, k, alfa, cc = ctx) {
     const c = fr.c;
     cc.globalAlpha = alfa;
+    cc.imageSmoothingEnabled = true; cc.imageSmoothingQuality = 'high';
     cc.drawImage(fr.bmp, cx + (c[0] - REF.cx) * k, cy + (c[1] - REF.cy) * k, c[2] * k, c[3] * k);
+    if (mide && alfa > 0.05) {
+      const r = fr.bmp.width / (c[2] * k * dpr), n = estado.nitidez;
+      if (r < n.min) { n.min = +r.toFixed(3); n.peor = { sec: fr.sec, i: fr.i, f: +f.toFixed(3), alfa: +alfa.toFixed(2) }; }
+    }
   }
   function poligono(cx, cy, ancho, alto, color, alfa) {   // en el lienzo del pie
     const x = cx - ancho / 2, y = cy - alto / 2;
@@ -439,13 +492,14 @@ export async function iniciar(o) {
         t = suave(lim((f - RUTA.plana[0]) / (RUTA.plana[1] - RUTA.plana[0])));
         plana(t);
       } else plana(null);
-    } else if (pelicula) { proyecta(E, 0, f, 0, 0, caja); op = lim((SIN_RUTA - f) / 0.32); }   // se va con la entrada
+    } else if (pelicula) { caja.cx = E.cx; caja.cy = E.cy; caja.w = E.w; caja.h = E.h; op = lim((0.3 - f) / 0.3); }   // aún sin el recorrido: quieta en la entrada (sin crecer con el túnel) y se funde
     else { caja.cx = E.cx; caja.cy = E.cy; caja.w = E.w; caja.h = E.h; }
     const k = caja.w / (CAJA.ancho / 1000 * REF.pxu);  // px de la página por px del marco del render
     const bx = caja.cx - w * FUERA.x * caja.h, by = caja.cy - w * FUERA.y * caja.h;   // atracada, la silueta pintada queda centrada en la «A» plana
     const ec = estado.cuerpo;
     ec.caja[0] = caja.cx - caja.w / 2; ec.caja[1] = caja.cy - caja.h / 2; ec.caja[2] = caja.w; ec.caja[3] = caja.h;
     ec.opacidad = op; ec.palido = m; ec.plana = t;
+    mide = m < 0.5;
 
     // el fotograma de la vuelta que toca: el índice sale del ángulo y se persigue sin saltos
     const toca = vuelta(f) * N1;
@@ -459,7 +513,7 @@ export async function iniciar(o) {
     const u = lim((g - gSale) / (gLlega - gSale));              // el vuelo del pie, de 0 a 1 (en g: sigue durante la pausa de la película)
     const alfa = aEntrada * op * (1 - t);
     if (alfa > 0.003) {
-      const atracado = rutaLista && !palido && g > 1 && S2 && S2.bmp;
+      const atracado = rutaLista && !palido && g > g1 && S2 && S2.bmp;
       if (atracado) dibuja(S2, bx, by, k, alfa);        // el cuerpo sin el pie
       else {
         let fr = null;
@@ -491,6 +545,7 @@ export async function iniciar(o) {
     const ep = estado.pie;
     ep.vuela = false; ep.liso = 0;
     const desde = palido ? RUTA.plana[0] : 1;
+    mide = true;
     if (rutaLista && R && f > desde && f < RUTA.aterriza && (palido || S3[N3 >> 1])) {
       proyecta(cS, zS, f, 0, 0, cT);                    // el punto, donde lo tiene ahora la película
       let cx1, cy1, ancho, ang = 0, hx = 0, dz = 0, capa = 1, tt = 1;
@@ -603,6 +658,16 @@ export async function iniciar(o) {
     if (ajusta()) despierta();
   });
   ro.observe(escenario);
+  try {                                                 // el tamaño del lienzo en píxeles físicos, el de verdad (zoom de Windows, DPR no entero)
+    const rl = new ResizeObserver((es) => {
+      const d = es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0];
+      if (!d || (d.inlineSize === dpW && d.blockSize === dpH)) return;
+      dpW = d.inlineSize; dpH = d.blockSize;
+      if (ajusta()) despierta();
+    });
+    rl.observe(lienzo, { box: 'device-pixel-content-box' });
+    limpiar.push(() => rl.disconnect());
+  } catch { /* sin esa caja (Safari): se queda el redondeo de ancho × devicePixelRatio */ }
   if (pelicula) ro.observe(pelicula);
   limpiar.push(() => ro.disconnect());
   if (conRuta && document.fonts && document.fonts.ready) {

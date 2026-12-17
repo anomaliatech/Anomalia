@@ -401,6 +401,7 @@
     form.addEventListener('change', function (e) {
       var t = e.target;
       if (!iniciado) { iniciado = true; evento('cuestionario_inicio', { pagina: location.pathname }); }
+      form.classList.add('is-tocado');
       if (t.closest('.cq-op')) sincroniza();
       if (t.closest('.cq-ops')) limpiarErrores();
       // Al cambiar de pastilla no se borra lo escrito ni se mueve el foco (las flechas siguen en el grupo).
@@ -432,7 +433,8 @@
       }
       // Que el foco no quede debajo del aviso de cookies ni de la barra fija del formulario.
       if (nav.contains(t) || !t.getBoundingClientRect) return;
-      var lim = window.innerHeight - tapa() - nav.offsetHeight - 12;
+      var fija = getComputedStyle(nav).position === 'sticky';
+      var lim = window.innerHeight - tapa() - (fija ? nav.offsetHeight : 0) - 12;
       var abajo = t.getBoundingClientRect().bottom;
       if (abajo > lim) window.scrollBy({ top: abajo - lim, behavior: RM.matches ? 'instant' : 'smooth' });
     });

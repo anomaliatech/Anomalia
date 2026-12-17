@@ -142,6 +142,17 @@ def main():
         sc.cycles.denoising_use_gpu = disp != "CPU"
     except Exception:
         pass
+    # Nitidez 4K (fase 2, punto 1): sin desenfoque de movimiento, filtro de pixel mas estrecho (1.0 px; el de serie es 1.5)
+    # y OIDN en modo preciso con los pases de albedo y normal, que le dejan el borde del pavo real sin lavar.
+    sc.render.use_motion_blur = False
+    sc.cycles.filter_width = 1.0
+    sc.cycles.use_denoising = True
+    sc.cycles.denoiser = 'OPENIMAGEDENOISE'
+    sc.cycles.denoising_prefilter = 'ACCURATE'
+    sc.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+    print("[nitidez] motion_blur=%s filter_width=%s denoiser=%s prefilter=%s pases=%s resolucion=%dx%d al %d%%" % (
+        sc.render.use_motion_blur, sc.cycles.filter_width, sc.cycles.denoiser, sc.cycles.denoising_prefilter,
+        sc.cycles.denoising_input_passes, sc.render.resolution_x * escala // 100, sc.render.resolution_y * escala // 100, escala), flush=True)
     W, H = L.RES
     FPX = cam.data.lens / cam.data.sensor_width * W
 

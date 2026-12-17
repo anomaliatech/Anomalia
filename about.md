@@ -90,7 +90,7 @@ Cifras estimadas con los datos de la propia clínica. En la primera cita se hace
 
 - El trabajo se mide en dinero para el cliente: en un caso real (una clínica con tres automatizaciones de Anomalia) el retorno estimado es de unos 20.000 € el primer año y cerca de 70.000 € en tres años; los 20.000 € son solo ahorro en personal de recepción, sin contar las citas que ya no se pierden.
 - Diseño y automatización en el mismo equipo: la web y los procesos que la rodean (citas, recordatorios, seguimiento) se construyen juntos.
-- Plazos cortos: la mayoría de proyectos están listos en una semana o menos.
+- Plazos cortos: tras una primera reunión para ver qué hay que trabajar, cualquier proyecto está listo en un máximo de dos semanas.
 - Precio cerrado en la propuesta, sin sorpresas; la auditoría tiene precio público (550 €, o 450 € si luego se contrata un servicio).
 - Cada web sale legal (RGPD/LSSI) y segura.
 - El dominio, la web y los accesos son siempre del cliente.
@@ -101,7 +101,7 @@ Cifras estimadas con los datos de la propia clínica. En la primera cita se hace
 
 **¿Cuánto tiempo tarda un proyecto?**
 
-Depende del alcance, pero la mayoría de proyectos están listos en una semana o menos. Las automatizaciones suelen integrarse en paralelo o justo después del lanzamiento.
+Tras una primera reunión para ver qué hay que trabajar en tu negocio, cualquier proyecto está listo en un máximo de dos semanas.
 
 **¿Cuánto dinero puede ganar mi negocio con esto?**
 
@@ -129,7 +129,7 @@ No desaparecemos. Seguimos disponibles para soporte, mejoras y para que tu proye
 
 **¿Cuánto cuesta?**
 
-Una página web, desde 499 €. Lo demás (automatizaciones, asistentes con IA, apps a medida) depende de lo que resuelva en tu negocio, así que tras una primera conversación te damos una propuesta cerrada y por escrito, sin sorpresas. La auditoría cuesta 550 €, y 450 € si después contratas.
+Las automatizaciones, los asistentes con IA y las apps a medida dependen de lo que resuelvan en tu negocio, así que tras una primera conversación te damos una propuesta cerrada y por escrito, sin sorpresas y con el precio más competitivo del mercado. La auditoría cuesta 550 €, y 450 € si después contratas. Una página web, desde 499 €.
 
 **¿Cuánto tarda?**
 

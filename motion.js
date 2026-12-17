@@ -163,14 +163,35 @@
       var mapaDe = function (s) {
         if (s._mkMapa) return s._mkMapa;
         var n = parseFloat(s.style.getPropertyValue("--mk-nshots")) || parseFloat(s.dataset.mkShots) || 10;
-        var m = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d*\.?\d+)\s*$/.exec(s.getAttribute("data-mk-pausa") || "");
-        var zi = m ? parseFloat(m[1]) : 0, P = m ? parseFloat(m[2]) : 0;
+        // una o varias pausas: "zi:P" o "zi:P,zi:P" (en orden de zi)
+        var lista = [];
+        (s.getAttribute("data-mk-pausa") || "").split(",").forEach(function (t) {
+          var q = /^\s*(\d+(?:\.\d+)?)\s*:\s*(\d*\.?\d+)\s*$/.exec(t);
+          if (q && parseFloat(q[2]) > 0) lista.push({ zi: parseFloat(q[1]), P: parseFloat(q[2]) });
+        });
+        lista.sort(function (x, y) { return x.zi - y.zi; });
+        var P = lista.reduce(function (t, x) { return t + x.P; }, 0), zi = lista.length ? lista[0].zi : 0;
         if (!(P > 0) || !(n > 1) || !s.classList.contains("mk-film")) {
           return (s._mkMapa = { P: 0, zi: 0, n: n, peli: igual, inv: igual, deScroll: igual, aScroll: igual });
         }
-        var a = zi - 0.05, b = zi + P, G = n - 1 + P;
-        var peli = function (g) { return g <= a ? g : g >= b ? g - P : a + (g - a) * 0.05 / (b - a); };
-        var inv = function (f) { return f <= a ? f : f >= zi ? f + P : a + (f - a) * (b - a) / 0.05; };
+        var G = n - 1 + P;
+        // en cada pausa la pantalla zi avanza solo 0,05 (de zi − 0,05 a zi) mientras el scroll recorre P + 0,05
+        var peli = function (g) {
+          for (var i = 0, off = 0; i < lista.length; off += lista[i].P, i++) {
+            var x = lista[i], a = x.zi - 0.05 + off, b = x.zi + x.P + off;
+            if (g <= a) return g - off;
+            if (g < b) return x.zi - 0.05 + (g - a) * 0.05 / (b - a);
+          }
+          return g - off;
+        };
+        var inv = function (f) {
+          for (var i = 0, off = 0; i < lista.length; off += lista[i].P, i++) {
+            var x = lista[i], a = x.zi - 0.05 + off, b = x.zi + x.P + off;
+            if (f <= x.zi - 0.05) return f + off;
+            if (f < x.zi) return a + (f - (x.zi - 0.05)) * (b - a) / 0.05;
+          }
+          return f + off;
+        };
         // la película dura P pantallas más de scroll (lo que mide una: (alto − 100vh) / (n − 1))
         var shots = parseFloat(s.style.getPropertyValue("--mk-shots")) || parseFloat(s.dataset.mkShots) || 8;
         s.style.height = "calc(" + shots + " * 150vh + " + (P * (shots * 150 - 100) / (n - 1)).toFixed(3) + "vh)";
