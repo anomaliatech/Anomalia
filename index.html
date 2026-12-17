@@ -442,10 +442,11 @@ body.locked{overflow:hidden}
 .calc{margin-top:2.2rem;max-width:46rem;border:1px solid var(--tarjeta-linea);border-radius:var(--an-radio-tarjeta);padding:1.6rem 1.5rem;background:var(--tarjeta)}
 .calc-grid{display:grid;gap:1rem}
 @media(min-width:640px){.calc-grid{grid-template-columns:1fr 1fr}}
-.calc label{display:flex;flex-direction:column;gap:.4rem;font-size:.9rem;color:var(--mist)}
+.calc label{display:flex;flex-direction:column;justify-content:space-between;gap:.4rem;font-size:.9rem;color:var(--mist)}
 .calc label span{line-height:1.4}
 .calc input{width:100%;padding:.75rem .9rem;border-radius:var(--an-radio-boton);border:1px solid var(--an-borde-campo);background:var(--an-blanco);color:var(--an-tinta);font:inherit;font-size:1.05rem}
 .calc input:focus{outline:none;border-color:var(--an-acento)}
+.calc input:focus-visible{outline:2px solid var(--an-acento);outline-offset:2px}
 .calc-out{margin-top:1.6rem;display:grid;gap:1rem}
 @media(min-width:640px){.calc-out{grid-template-columns:repeat(3,1fr)}}
 .calc-out div{border-top:1px solid var(--tarjeta-linea);padding-top:.9rem}
@@ -455,6 +456,7 @@ body.locked{overflow:hidden}
 .calc-franja h2{font-size:clamp(1.8rem,3.4vw,2.7rem);max-width:30ch}
 .calc-lead{color:var(--mist);margin-top:1rem;max-width:44rem}
 .calc-cta{margin-top:1.8rem;display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center}
+.calc-cta .btn-gold{white-space:normal;max-width:100%;text-align:center}
 .calc-guia{color:var(--an-acento);font-weight:600;border-bottom:1px solid currentColor;padding-bottom:.1rem}
 </style>
 <noscript><style>.mk-film{height:auto!important}.mk-film-stage{position:static!important;height:auto!important}.mk-zshot{position:relative!important;inset:auto!important;opacity:1!important;transform:none!important;min-height:100vh;pointer-events:auto!important}</style></noscript>
@@ -637,13 +639,13 @@ body.locked{overflow:hidden}
     <p class="calc-lead">Cambia los números por los tuyos. Los que vienen puestos son solo un ejemplo para que veas cómo funciona; no son datos de tu negocio ni de ningún otro.</p>
     <form class="calc" id="calc" aria-label="Calculadora de clientes que se escapan">
       <div class="calc-grid">
-        <label><span>Llamadas y mensajes que no contestáis a tiempo, a la semana</span><input type="number" id="c-llamadas" min="0" max="2000" step="1" value="15" inputmode="numeric"></label>
-        <label><span>De esos, qué porcentaje pedía cita, precio o presupuesto</span><input type="number" id="c-cita" min="0" max="100" step="1" value="60" inputmode="numeric"></label>
-        <label><span>Qué porcentaje de esos clientes no vuelve a escribir ni a llamar</span><input type="number" id="c-novuelve" min="0" max="100" step="1" value="50" inputmode="numeric"></label>
-        <label><span>Lo que te deja una primera venta o cita, en euros</span><input type="number" id="c-cita-eur" min="0" max="5000" step="1" value="60" inputmode="numeric"></label>
-        <label><span>Lo que vale un cliente nuevo a lo largo de un año, en euros (si lo sabes)</span><input type="number" id="c-paciente-eur" min="0" max="50000" step="1" value="300" inputmode="numeric"></label>
+        <label><span>Llamadas y mensajes que no contestáis a tiempo, a la semana</span><input type="text" id="c-llamadas" data-max="2000" value="15" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+        <label><span>De esos, qué porcentaje pedía cita, precio o presupuesto</span><input type="text" id="c-cita" data-max="100" value="60" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+        <label><span>Qué porcentaje de esos clientes no vuelve a escribir ni a llamar</span><input type="text" id="c-novuelve" data-max="100" value="50" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+        <label><span>Lo que te deja una primera venta o cita, en euros</span><input type="text" id="c-cita-eur" data-max="5000" value="60" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+        <label><span>Lo que vale un cliente nuevo a lo largo de un año, en euros (si lo sabes)</span><input type="text" id="c-paciente-eur" data-max="50000" value="300" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
       </div>
-      <div class="calc-out" aria-live="polite">
+      <div class="calc-out" aria-live="polite" aria-atomic="true">
         <div><b id="o-citas">—</b><span>clientes perdidos al mes</span></div>
         <div><b id="o-mes">—</b><span>en primeras ventas, al mes</span></div>
         <div><b id="o-anio">—</b><span>al año, contando lo que vale cada cliente</span></div>
@@ -1038,17 +1040,45 @@ body.locked{overflow:hidden}
   var f = document.getElementById('calc');
   if (!f) return;
   var $ = function (id) { return document.getElementById(id); };
-  var eur = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €'; };
-  var num = function (id) { var v = parseFloat($(id).value); return isNaN(v) || v < 0 ? 0 : v; };
+  // números a la española: «1.500» son mil quinientos y «59,90» lleva decimales (también vale «59.9»)
+  function lee(t) {
+    t = String(t).replace(/[\s€%]/g, '');
+    if (!t) return NaN;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN;
+  }
+  // lo que vale cada casilla en la cuenta: lo no entendido cuenta 0 y nada sale de su mínimo y su máximo (data-max)
+  function usa(e) {
+    var v = lee(e.value), max = parseFloat(e.getAttribute('data-max'));
+    if (isNaN(v) || v < 0) return 0;
+    return isFinite(max) && v > max ? max : v;
+  }
+  var num = function (id) { return usa($(id)); };
+  // redondeo sin el error de la coma flotante (19,35 da 19,4, no 19,3) y miles con punto, también en las cifras de 4
+  function cifra(n, dec) {
+    var k = Math.pow(10, dec), r = Math.round(Number((n * k).toPrecision(12))) / k;
+    var p = r.toFixed(dec).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return p[1] && +p[1] ? p[0] + ',' + p[1].replace(/0+$/, '') : p[0];
+  }
+  var eur = function (n) { return cifra(n, 0) + ' €'; };
   function calcular() {
     var perdidasMes = num('c-llamadas') * 4.3;
     var citasMes = perdidasMes * (num('c-cita') / 100) * (num('c-novuelve') / 100);
     var valorCita = num('c-cita-eur');
     var valorPaciente = num('c-paciente-eur') || valorCita;
-    $('o-citas').textContent = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(Math.round(citasMes * 10) / 10);
+    $('o-citas').textContent = cifra(citasMes, 1);
     $('o-mes').textContent = eur(citasMes * valorCita);
     $('o-anio').textContent = eur(citasMes * 12 * valorPaciente);
   }
+  // al salir de una casilla con un valor fuera de rango o que no es un número, se deja escrito el que se ha usado
+  f.addEventListener('change', function (ev) {
+    var e = ev.target;
+    if (!e || e.tagName !== 'INPUT' || !e.value.trim()) return;
+    var v = lee(e.value), u = usa(e);
+    if (isNaN(v) || v !== u) { e.value = cifra(u, 2); calcular(); }
+  });
   f.addEventListener('input', calcular);
   f.addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
   calcular();
