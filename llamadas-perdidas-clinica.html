@@ -56,6 +56,10 @@
 .calc-out div{border-top:1px solid var(--tarjeta-linea);padding-top:.9rem}
 .calc-out b{display:block;font-family:var(--font-display);font-weight:500;font-size:clamp(1.6rem,3.4vw,2.3rem);color:var(--an-acento);line-height:1.1}
 .calc-out span{display:block;margin-top:.35rem;font-size:.86rem;color:var(--mist)}
+.calc-aviso{font-size:.8rem;line-height:1.35;color:var(--an-error)}
+.calc input[aria-invalid="true"]{border-color:var(--an-error)}
+/* en el móvil el resultado se queda fijo abajo mientras se rellena la calculadora */
+@media(max-width:639px){.calc-out{position:sticky;bottom:0;z-index:2;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.2rem;padding:.75rem 0 .8rem;background:var(--tarjeta);border-top:1px solid var(--tarjeta-linea)}.calc-out div{border-top:0;padding-top:0;min-width:0}.calc-out b{font-size:1.2rem;overflow-wrap:anywhere}.calc-out span{font-size:.72rem;line-height:1.3}body.con-agbar .calc-out{bottom:calc(72px + env(safe-area-inset-bottom))}}
 .calc-nota{margin-top:1.2rem;font-size:.86rem;color:var(--mist-dim);line-height:1.5}
 </style>
 <noscript><style>.mk-reveal,.mk-unveil,.mk-statement{opacity:1!important;transform:none!important;clip-path:none!important}.mk-split .mk-w>span{transform:none!important}</style></noscript>
@@ -331,13 +335,27 @@
     $('o-anio').textContent = eur(citasMes * 12 * valorPaciente);
   }
   // al salir de una casilla con un valor fuera de rango o que no es un número, se deja escrito el que se ha usado
+  // si lo escrito no es un número, se avisa debajo de la casilla (y cuenta 0 hasta que se corrija)
+  function aviso(e, si) {
+    var a = e.parentNode.querySelector('.calc-aviso');
+    if (si && !a) { a = document.createElement('small'); a.className = 'calc-aviso'; a.id = e.id + '-aviso'; a.textContent = 'Escribe solo la cifra, por ejemplo 1.500'; e.parentNode.appendChild(a); }
+    if (a) a.hidden = !si;
+    if (si) { e.setAttribute('aria-invalid', 'true'); e.setAttribute('aria-describedby', e.id + '-aviso'); }
+    else { e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); }
+  }
   f.addEventListener('change', function (ev) {
     var e = ev.target;
-    if (!e || e.tagName !== 'INPUT' || !e.value.trim()) return;
-    var v = lee(e.value), u = usa(e);
-    if (isNaN(v) || v !== u) { e.value = cifra(u, 2); calcular(); }
+    if (!e || e.tagName !== 'INPUT') return;
+    var t = e.value.trim(), v = lee(t), u = usa(e);
+    if (t && isNaN(v)) { aviso(e, true); return; }
+    aviso(e, false);
+    if (t && v !== u) { e.value = cifra(u, 2); calcular(); }
   });
-  f.addEventListener('input', calcular);
+  f.addEventListener('input', function (ev) {
+    var e = ev.target;
+    if (e && e.tagName === 'INPUT' && e.getAttribute('aria-invalid') && !isNaN(lee(e.value.trim()) )) aviso(e, false);
+    calcular();
+  });
   f.addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
   calcular();
 })();
