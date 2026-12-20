@@ -45,7 +45,8 @@
 
   /* ---- hero de las landings: el motivo de fondo acompaña al cursor ---- */
   var hero = document.querySelector('.hero');
-  if (hero && hero.querySelector('.hero-motif')) {
+  var motivo = hero && hero.querySelector('.hero-motif');
+  if (motivo && getComputedStyle(motivo).display !== 'none') {   // escondido (premium.css): no se calcula nada
     var tx = 0, ty = 0, x = 0, y = 0, raf = 0;
     var tick = function () {
       x += (tx - x) * .08; y += (ty - y) * .08;

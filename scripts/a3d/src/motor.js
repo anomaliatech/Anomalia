@@ -133,6 +133,7 @@ export async function iniciar(o) {
   const cS = { cx: 0, cy: 0, w: 1, h: 1 };             // el punto final, sin la escala del túnel
   const tunel = { p: TUNEL.perspectiva, ox: 0, oy: 0 };
   let zA = 1, zS = 2, conRaton = false, palido = false;
+  let repinta = true, pintada = '';                    // (ver igualQueAntes)
   let peliY = 0, peliAlto = 0, vh = innerHeight, sy = scrollY;
   const pantallas = pelicula ? (parseFloat(pelicula.style.getPropertyValue('--mk-nshots')) || parseFloat(pelicula.dataset.mkShots) || 6) : 6;
   // el mapa de pausa es de motion.js (único sitio); sin pausa, la identidad
@@ -157,7 +158,7 @@ export async function iniciar(o) {
     c.cx = x + w / 2; c.cy = y + h / 2; c.w = w; c.h = h;
   }
   function ajusta() {
-    W = escenario.clientWidth; H = escenario.clientHeight;
+    W = escenario.clientWidth; H = escenario.clientHeight; repinta = true;
     if (!W || !H) return false;
     // el lienzo, a píxel físico exacto (así el navegador no lo reescala ni lo emborrona); dpr = el que resulta de verdad
     const real = devicePixelRatio || 1;
@@ -420,6 +421,7 @@ export async function iniciar(o) {
       fr.deco = false;
       if (!vivo || !(fr.fijo || fr.ven)) { b.close(); return; }
       fr.bmp = b; estado.carga.deco++;
+      if (falta || !entrada || fr.sec !== 's1') repinta = true;
       revisa(); despierta();
     }, () => { fr.deco = false; estado.carga.fallos++; });
   }
@@ -552,8 +554,8 @@ export async function iniciar(o) {
     let op = 1, m = 0, t = 0, w = 0, rx = 0, ry = 0;
     if (rutaLista) {
       w = suave5(lim(f / RUTA.atraque));                // 0 en la entrada → 1 pegada a la «A» de «Crecer»
-      rx = conRaton ? (parseFloat(escenario.style.getPropertyValue('--mx')) || 0) * -12 : 0;
-      ry = conRaton ? (parseFloat(escenario.style.getPropertyValue('--my')) || 0) * -9 : 0;
+      rx = conRaton ? (parseFloat(planaA.style.getPropertyValue('--mx')) || 0) * -12 : 0;
+      ry = conRaton ? (parseFloat(planaA.style.getPropertyValue('--my')) || 0) * -9 : 0;
       proyecta(cA, zA, f, rx, ry, cP);
       caja.cx = E.cx + (cP.cx - E.cx) * w; caja.cy = E.cy + (cP.cy - E.cy) * w;
       caja.w = E.w + (cP.w - E.w) * w; caja.h = E.h + (cP.h - E.h) * w;
@@ -690,6 +692,16 @@ export async function iniciar(o) {
   }
 
   const queda = () => !pelicula || f < (rutaLista ? RUTA.aterriza : SIN_RUTA);   // ¿queda algo de la «A» por pintar en este punto de la película?
+  // ¿saldría lo mismo que ya está pintado? Con todo quieto solo cambia el ratón (y en la entrada ni eso): mover el ratón
+  // no obliga a pintar otra vez. `repinta` lo ponen las imágenes que llegan y los cambios de tamaño.
+
+  function igualQueAntes() {
+    const quieta = q === qDest && entrada && aEntrada >= 1 && intro >= 1 && rutaLista === rutaPuede && Math.abs(vuelta(f) * N1 - iVis) <= 0.01;
+    const clave = !quieta ? '' : f > 0 && conRaton ? `${q} ${planaA.style.getPropertyValue('--mx')} ${planaA.style.getPropertyValue('--my')}` : String(q);
+    const igual = quieta && !repinta && clave === pintada;
+    pintada = clave; repinta = false;
+    return igual;
+  }
   function cuadro(ahora) {
     raf = 0;
     if (!vivo) return;
@@ -703,7 +715,7 @@ export async function iniciar(o) {
     if (aplica) aplica(pelicula, p);
     g = q * G; f = p * (pantallas - 1);
     estado.f = f; estado.g = g;
-    if (queda()) pinta(dt, ahora); else vacia();
+    if (queda()) { if (!igualQueAntes()) pinta(dt, ahora); } else { repinta = true; vacia(); }
     // ¿hay algo que siga moviéndose? Si no, el bucle para hasta el próximo scroll, ratón o imagen que llegue
     const sigue = q !== qDest || (entrada && queda() && (aEntrada < 1 || intro < 1 || Math.abs(vuelta(f) * N1 - iVis) > 0.01 || ahora < ratonHasta));
     estado.activo = sigue;

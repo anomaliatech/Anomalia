@@ -921,11 +921,11 @@ body.locked{overflow:hidden}
 </template>
 
 <script src="motion.js?v=480c05a5"></script>
-<script src="premium.js?v=09be56c9" defer></script>
+<script src="premium.js?v=b74c9456" defer></script>
 <script src="agchat.js?v=c5f31c99" defer></script>
 <script src="cuestionario.js?v=5890f870" defer></script>
 <script src="analitica.js?v=b1df9a01" defer></script>
-<script type="module" src="/a3d.js?v=c9bf7c9d"></script>
+<script type="module" src="/a3d.js?v=44d249b8"></script>
 <script>
 (function(){
   /* ---- barra: fondo más sólido al hacer scroll ---- */
@@ -1013,23 +1013,25 @@ body.locked{overflow:hidden}
     if(!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    var planaA = stage.querySelector('.an-a3d');        /* lo único que sigue al ratón: en el escenario se recalculaba todo lo de dentro */
     function tick(){
       x += (tx - x) * .075; y += (ty - y) * .075;
-      stage.style.setProperty('--mx', x.toFixed(4));
-      stage.style.setProperty('--my', y.toFixed(4));
+      planaA.style.setProperty('--mx', x.toFixed(4));
+      planaA.style.setProperty('--my', y.toFixed(4));
       raf = (Math.abs(tx - x) > .002 || Math.abs(ty - y) > .002) ? requestAnimationFrame(tick) : 0;
     }
     var hx = stage.querySelector('.hx');
     var btn = stage.querySelector('.hx-cta');
     var zona = stage.querySelector('.hx-mag');
     var caja = null;
-    function olvidaCaja(){ caja = null; }
+    function sigue(){ if(!raf && (Math.abs(tx - x) > .002 || Math.abs(ty - y) > .002)) raf = requestAnimationFrame(tick); }
+    function olvidaCaja(){ caja = null; sigue(); }       /* al volver con el scroll, la «A» va a donde está el ratón ahora */
     addEventListener('scroll', olvidaCaja, {passive:true});
     addEventListener('resize', olvidaCaja, {passive:true});
     addEventListener('pointermove', function(e){
-      if(scrollY > film.offsetHeight) return;          /* fuera de la película no se calcula nada */
       tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1;
-      if(!raf) raf = requestAnimationFrame(tick);
+      if(hx.hasAttribute('data-lejos')) return;        /* lejos de esa pantalla solo se apunta dónde está (data-lejos lo pone motion.js) */
+      sigue();
       if(!btn || !hx.hasAttribute('data-live')){ if(btn && btn.style.transform) btn.style.transform = ''; return; }
       var r = caja || (caja = zona.getBoundingClientRect());
       var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);

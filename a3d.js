@@ -6,7 +6,7 @@
 // Pruebas: ?a3d=no (fuerza la plana) · ?a3d=forzar (salta las comprobaciones)
 //          ?a3d=prueba (como forzar, sin amortiguado, presentación ni ratón: las medidas salen iguales cada vez)
 //          ?sec=96 (usa solo ese número de fotogramas de la vuelta: para comparar)
-const MOTOR = /*motor*/'/assets/a3d/motor-fd031cda.js'/*/motor*/;
+const MOTOR = /*motor*/'/assets/a3d/motor-08dc7277.js'/*/motor*/;
 
 const consulta = new URLSearchParams(location.search);
 const modo = consulta.get('a3d');
