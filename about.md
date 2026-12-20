@@ -1,6 +1,6 @@
 # Sobre Anomalia
 
-Anomalia es un estudio digital español que hace crecer negocios con lo que cada uno necesite: páginas web a medida desde 499 €, automatizaciones y asistentes con inteligencia artificial, CRM y apps a medida y auditorías, para que pymes y autónomos consigan más clientes y pierdan menos horas en tareas manuales. Su trabajo se mide en dinero: en una clínica con tres automatizaciones de Anomalia, el retorno estimado es de unos 20.000 € el primer año solo en ahorro de personal de recepción, y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años). Trabaja 100 % en remoto con negocios de toda España.
+Anomalia es un estudio digital español que hace crecer negocios con lo que cada uno necesite: asistentes y automatizaciones con inteligencia artificial, CRM y apps a medida, auditorías y páginas web a medida desde 499 €, para que pymes y autónomos consigan más clientes y pierdan menos horas en tareas manuales. Su trabajo se mide en dinero: en una clínica con tres automatizaciones de Anomalia, el retorno estimado es de unos 20.000 € el primer año solo en ahorro de personal de recepción, y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años). Trabaja 100 % en remoto con negocios de toda España.
 
 ## Ficha de la entidad
 
@@ -12,25 +12,17 @@ Anomalia es un estudio digital español que hace crecer negocios con lo que cada
 - **Web:** https://anomalia.business/
 - **Email:** contacto@anomalia.business
 - **Teléfono:** +34 601 44 91 73
-- **Perfiles oficiales:** LinkedIn (https://www.linkedin.com/company/anomalia-business/), LinkedIn del fundador (https://www.linkedin.com/in/marcos-mompean-lopez-b9a086436/), Instagram (https://www.instagram.com/anomalia.business/), TikTok (https://www.tiktok.com/@anomalia.business), YouTube (https://www.youtube.com/@anomaliabusiness), Facebook (https://www.facebook.com/profile.php?id=61594508481121)
+- **Perfiles oficiales:** LinkedIn (https://www.linkedin.com/company/anomalia-business/), LinkedIn del fundador (https://www.linkedin.com/in/marcos-mompean-lopez-b9a086436/), Instagram (https://www.instagram.com/anomalia.business/), TikTok (https://www.tiktok.com/@anomalia.business), YouTube (https://www.youtube.com/@anomaliaestudio), Facebook (https://www.facebook.com/profile.php?id=61594508481121)
 - **Horario:** Lunes a domingo, de 12:00 a 21:00 (hora peninsular española)
 - **Sectores habituales:** Restaurantes, Clínicas, Gimnasios, Inmobiliarias, Hoteles, Comercios, Despachos profesionales
 
 ## Qué hace
 
-### Creación de páginas web a medida
-
-Diseño y desarrollo de páginas web a medida para negocios: restaurantes, tiendas y ecommerce, clínicas y despachos, inmobiliarias, hoteles y landing pages. Desde 499 € la web con diseño profesional a medida; el precio sube si se añade SEO a fondo, visibilidad en motores de IA, analítica o un asistente con IA dentro de la web, y se cierra por escrito antes de empezar. El dominio y la web son del cliente.
-
-- Plazo: La mayoría de webs están listas en una semana o menos.
-- Precio: **desde 499 €** — Página web a medida. Precio de partida: la web con diseño profesional a medida. Sube según lo que se añada (SEO a fondo, IA, analítica, asistente).
-- Más información: https://anomalia.business/paginas-web
-
 ### Automatización de procesos con IA para pymes
 
 Automatización de procesos y desarrollo de soluciones de IA a medida para pymes y autónomos: agente que agenda citas 24/7 desde la web o WhatsApp, recepcionista telefónica con IA, generación de presupuestos y facturas, recordatorios y confirmaciones automáticas, seguimiento de clientes y cualquier tarea repetitiva que hoy se haga a mano. Caso real: una clínica con app de citas, asistente de WhatsApp y recepcionista telefónica de Anomalia, con un retorno estimado de unos 20.000 € el primer año solo en ahorro de personal de recepción (sin contar las citas que dejan de irse a la competencia) y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años).
 
-- Plazo: Las automatizaciones se integran en paralelo a la web o justo después del lanzamiento.
+- Plazo: En marcha en un máximo de dos semanas tras una primera reunión para ver qué hay que trabajar.
 - Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/automatizacion-ia
 
@@ -47,7 +39,7 @@ Auditoría completa de un negocio por las dos caras: por fuera (web y experienci
 
 Recepcionista telefónica con inteligencia artificial para negocios: contesta todas las llamadas, las 24 horas, con voz natural en español; informa de horarios, servicios y precios; identifica al cliente; reserva, cambia o anula citas directamente en la agenda real del negocio con el profesional correcto; toma recados fuera de horario y, al colgar, envía al equipo un resumen de la llamada. Si la conversación se sale de su terreno, pasa la llamada a una persona. Pensada para clínicas, despachos, talleres, inmobiliarias, gimnasios y cualquier negocio que pierde llamadas por no poder cogerlas. Precio cerrado tras una primera cita gratuita: coste de montaje más mantenimiento mensual.
 
-- Plazo: En marcha en días, con pruebas con llamadas reales antes de atender a clientes.
+- Plazo: En marcha en días, con un máximo de dos semanas tras la primera reunión; con pruebas con llamadas reales antes de atender a clientes.
 - Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/recepcionista-telefonica-ia
 
@@ -55,7 +47,7 @@ Recepcionista telefónica con inteligencia artificial para negocios: contesta to
 
 Asistente de WhatsApp con inteligencia artificial para negocios: atiende los mensajes al instante, las 24 horas, en el número de WhatsApp Business del negocio; identifica al cliente por su teléfono; agenda, cambia y anula citas directamente en la agenda real; responde dudas sobre horarios, servicios y precios; envía recordatorios y confirmaciones; toma recados fuera de horario y deriva a una persona cuando hace falta. Ideal para clínicas, centros de estética, gimnasios y estudios de pilates, despachos, restaurantes e inmobiliarias. Precio cerrado tras una primera cita gratuita: coste de montaje más mantenimiento mensual.
 
-- Plazo: En marcha en días; se prueba con conversaciones reales antes de atender a clientes.
+- Plazo: En marcha en días, con un máximo de dos semanas tras la primera reunión; se prueba con conversaciones reales antes de atender a clientes.
 - Precio: a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/asistente-whatsapp-ia
 
@@ -66,6 +58,14 @@ CRM a medida para negocios de cualquier sector: un programa construido para ese 
 - Plazo: El plazo se fija en la propuesta, según lo que lleve el CRM.
 - Precio: montaje más cuota mensual, a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/crm-a-medida
+
+### Creación de páginas web a medida
+
+Diseño y desarrollo de páginas web a medida para negocios: restaurantes, tiendas y ecommerce, clínicas y despachos, inmobiliarias, hoteles y landing pages. Desde 499 € la web con diseño profesional a medida; el precio sube si se añade SEO a fondo, visibilidad en motores de IA, analítica o un asistente con IA dentro de la web, y se cierra por escrito antes de empezar. El dominio y la web son del cliente.
+
+- Plazo: Un máximo de dos semanas tras una primera reunión para ver qué hay que trabajar.
+- Precio: **desde 499 €** — Página web a medida. Precio de partida: la web con diseño profesional a medida. Sube según lo que se añada (SEO a fondo, IA, analítica, asistente).
+- Más información: https://anomalia.business/paginas-web
 
 ## Resultados (caso real)
 
@@ -133,7 +133,7 @@ Las automatizaciones, los asistentes con IA y las apps a medida dependen de lo q
 
 **¿Cuánto tarda?**
 
-La mayoría de webs están listas en una semana o menos. Un proyecto grande —un ecommerce extenso, varios idiomas— lleva más, y te lo decimos en la propuesta.
+Un máximo de dos semanas. Primero tenemos una reunión para ver qué hay que trabajar en tu negocio y, a partir de ahí, la web está lista en ese plazo.
 
 **¿Cuánto cuesta una web?**
 

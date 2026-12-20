@@ -1,6 +1,6 @@
 # Anomalia — contenido completo del sitio
 
-> Anomalia es un estudio digital español que hace crecer negocios con lo que cada uno necesite: páginas web a medida desde 499 €, automatizaciones y asistentes con inteligencia artificial, CRM y apps a medida y auditorías, para que pymes y autónomos consigan más clientes y pierdan menos horas en tareas manuales. Su trabajo se mide en dinero: en una clínica con tres automatizaciones de Anomalia, el retorno estimado es de unos 20.000 € el primer año solo en ahorro de personal de recepción, y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años). Trabaja 100 % en remoto con negocios de toda España.
+> Anomalia es un estudio digital español que hace crecer negocios con lo que cada uno necesite: asistentes y automatizaciones con inteligencia artificial, CRM y apps a medida, auditorías y páginas web a medida desde 499 €, para que pymes y autónomos consigan más clientes y pierdan menos horas en tareas manuales. Su trabajo se mide en dinero: en una clínica con tres automatizaciones de Anomalia, el retorno estimado es de unos 20.000 € el primer año solo en ahorro de personal de recepción, y cerca de 70.000 € en tres (ese mismo ahorro, algo más de 20.000 € al año, sumado tres años). Trabaja 100 % en remoto con negocios de toda España.
 
 ---
 
@@ -182,22 +182,22 @@ Las automatizaciones, los asistentes con IA y las apps a medida dependen de lo q
 
 ---
 
-# Página: Diseño web para negocios: lista en una semana | Anomalia
+# Página: Diseño web para negocios en dos semanas | Anomalia
 URL: https://anomalia.business/paginas-web
-Descripción: Tu web nueva desde 499 €: diseño profesional a medida, perfecta en el móvil y lista en una semana o menos. Precio cerrado antes de empezar. Pide tu cita.
+Descripción: Tu web nueva desde 499 €: diseño profesional a medida, perfecta en el móvil y lista en dos semanas como máximo. Precio cerrado antes de empezar. Pide tu cita.
 
 Inicio / Páginas web
 
 Servicio · Páginas web
 
-# Tu página web nueva en una semana, hecha para traer clientes.
+# Tu página web nueva en dos semanas como máximo, hecha para traer clientes.
 
 «La web es el primer empleado que nunca duerme.»
 
 Nada de plantillas recicladas. Diseñamos y desarrollamos una web pensada para tu negocio y para lo que necesitas conseguir con ella: más llamadas, más reservas, más clientes. Rápida, legal y segura.
 
 - Desde 499 €
-- Lista en una semana o menos
+- Lista en dos semanas como máximo
 - Precio cerrado por escrito
 
 Reserva tu cita gratis
@@ -206,14 +206,14 @@ Reserva tu cita gratis
 
 En corto
 
-En Anomalia diseñamos y desarrollamos páginas web a medida para negocios de toda España, desde 499 €. La mayoría están listas en una semana o menos, con precio cerrado por escrito, y el dominio y la web son tuyos.
+En Anomalia hacemos páginas web a medida para negocios de toda España, desde 499 €. Están listas en un máximo de dos semanas tras la primera reunión, con precio cerrado por escrito, y el dominio y la web son tuyos.
 
 | Dato | Detalle |
 | --- | --- |
 | Qué es | Una web con diseño profesional a medida, sin plantillas recicladas, pensada para convertir visitas en clientes. |
 | Para quién | Negocios sin web, con una web anticuada o con una web que no les trae clientes. |
 | Precio | Desde 499 €. Sube si se añade SEO a fondo, visibilidad en motores de IA, analítica o un asistente con IA. El precio se cierra por escrito antes de empezar. |
-| Plazo | La mayoría, lista en una semana o menos. |
+| Plazo | Un máximo de dos semanas tras la primera reunión. |
 | Propiedad | El dominio, la web y los accesos son tuyos. |
 | Legal | Con aviso legal, política de privacidad y de cookies conforme al RGPD y la LSSI. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
@@ -349,7 +349,7 @@ Preguntas frecuentes
 ## Lo que se suele preguntar.
 
 **¿Cuánto tarda?**
-La mayoría de webs están listas en una semana o menos. Un proyecto grande —un ecommerce extenso, varios idiomas— lleva más, y te lo decimos en la propuesta.
+Un máximo de dos semanas. Primero tenemos una reunión para ver qué hay que trabajar en tu negocio y, a partir de ahí, la web está lista en ese plazo.
 
 **¿Cuánto cuesta una web?**
 Desde 499 € por la web con un diseño profesional a medida. El precio sube si le añades SEO a fondo, visibilidad en las IAs, analítica o un asistente dentro de la web. Te damos el alcance y el importe por escrito antes de empezar.
@@ -413,7 +413,7 @@ En Anomalia automatizamos con IA las tareas repetitivas de pymes y autónomos, d
 | Caso real | Una clínica con app de citas, asistente de WhatsApp y recepcionista telefónica de Anomalia: retorno estimado de unos 20.000 € el primer año, solo en ahorro de personal de recepción y sin contar las citas que ya no se pierden, y cerca de 70.000 € en tres, que son ese mismo ahorro (algo más de 20.000 € al año) sumado tres años. Son estimaciones con los datos de la propia clínica. |
 | Si la IA no sabe algo | Pasa a una persona. No se inventa precios ni huecos en la agenda. |
 | Precio | A presupuesto cerrado, según lo que resuelve y lo que te ahorra. No hay tarifa publicada. |
-| Plazo | Los asistentes, en marcha en días; se prueban con conversaciones reales antes de atender a clientes. |
+| Plazo | Los asistentes, en marcha en días, con un máximo de dos semanas tras la primera reunión; se prueban con conversaciones reales antes de atender a clientes. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
 
 Resultados
@@ -854,7 +854,7 @@ La recepcionista telefónica con IA de Anomalia coge todas las llamadas de tu ne
 | Qué no hace | Inventarse lo que no sabe: si la conversación se sale de su terreno, pasa la llamada a una persona. |
 | Para quién | Clínicas, despachos, talleres, inmobiliarias, gimnasios y cualquier negocio que pierde llamadas por no poder cogerlas. |
 | Precio | Coste de montaje más mantenimiento mensual, cerrado por escrito tras la primera cita gratuita. |
-| Plazo | En marcha en días, con pruebas con llamadas reales antes de atender a clientes. |
+| Plazo | En marcha en días, con un máximo de dos semanas tras la primera reunión; con pruebas con llamadas reales antes de atender a clientes. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
 
 Qué hace en cada llamada
@@ -1093,7 +1093,7 @@ El asistente de WhatsApp con IA de Anomalia contesta al momento, las 24 horas, e
 | Dónde funciona | En el número de WhatsApp Business de tu propio negocio. |
 | Para quién | Clínicas, centros de estética, gimnasios y estudios de pilates, despachos, restaurantes e inmobiliarias. |
 | Precio | Coste de montaje más mantenimiento mensual, cerrado por escrito tras la primera cita gratuita. Lo que cobra Meta por los mensajes, explicado en la guía de precios. |
-| Plazo | En marcha en días; se prueba con conversaciones reales antes de atender a clientes. |
+| Plazo | En marcha en días, con un máximo de dos semanas tras la primera reunión; se prueba con conversaciones reales antes de atender a clientes. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
 
 Qué hace en cada conversación
@@ -1519,7 +1519,7 @@ Preguntas frecuentes
 Una página web, desde 499 €. Lo demás (automatizaciones, asistentes con IA, apps a medida) depende de lo que resuelva en tu negocio, así que tras una primera conversación te damos una propuesta cerrada y por escrito, sin sorpresas. La auditoría cuesta 550 €, y 450 € si después contratas.
 
 **¿Cuánto tiempo tarda un proyecto?**
-Depende del alcance, pero la mayoría de proyectos están listos en una semana o menos. Las automatizaciones suelen integrarse en paralelo o justo después del lanzamiento.
+Tras una primera reunión para ver qué hay que trabajar en tu negocio, cualquier proyecto está listo en un máximo de dos semanas.
 
 **¿Necesito saber de tecnología para trabajar con vosotros?**
 No. Tú nos cuentas cómo funciona tu negocio y nosotros lo montamos sin que tengas que tocar nada técnico.
@@ -1564,7 +1564,7 @@ Preguntas frecuentes
 Una página web, desde 499 €. Lo demás (automatizaciones, asistentes con IA, apps a medida) depende de lo que resuelva en tu negocio, así que tras una primera conversación te damos una propuesta cerrada y por escrito, sin sorpresas. La auditoría cuesta 550 €, y 450 € si después contratas.
 
 **¿Cuánto tiempo tarda un proyecto?**
-Depende del alcance, pero la mayoría de proyectos están listos en una semana o menos. Las automatizaciones suelen integrarse en paralelo o justo después del lanzamiento.
+Tras una primera reunión para ver qué hay que trabajar en tu negocio, cualquier proyecto está listo en un máximo de dos semanas.
 
 **¿Necesito saber de tecnología para trabajar con vosotros?**
 No. Tú nos cuentas cómo funciona tu negocio y nosotros lo montamos sin que tengas que tocar nada técnico.
@@ -1616,7 +1616,7 @@ Anomalia monta en clínicas tres sistemas que se pueden contratar por separado: 
 | Caso real | Una clínica con app de citas, asistente de WhatsApp y recepcionista telefónica de Anomalia: retorno estimado de unos 20.000 € el primer año, solo en ahorro de personal de recepción y sin contar las citas que ya no se pierden, y cerca de 70.000 € en tres, que son ese mismo ahorro (algo más de 20.000 € al año) sumado tres años. Son estimaciones con los datos de la propia clínica. |
 | Qué no hace | No opina de medicina, no se inventa huecos ni precios y pasa a una persona lo que no puede resolver. |
 | Precio | Cerrado por escrito tras la primera cita gratuita, según lo que montes. |
-| Plazo | En marcha en días, con pruebas reales antes de atender a pacientes. |
+| Plazo | En marcha en días, con un máximo de dos semanas tras la primera reunión; con pruebas reales antes de atender a pacientes. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
 
 Lo que pasa cada día en recepción
@@ -1996,7 +1996,7 @@ Anomalia es un estudio digital con base en Alicante que hace crecer negocios con
 | Dónde estamos | Base en Alicante. Trabajamos en remoto, así que atendemos igual a un negocio de Alicante que a uno de cualquier otra parte de España. |
 | Qué montamos | Páginas web a medida · recepcionista telefónica con IA · asistente de WhatsApp con IA · automatizaciones y apps a medida · auditoría de negocio. |
 | Precios | Web desde 499 €. El precio exacto y las condiciones, cerrados por escrito antes de empezar. Auditoría: 550 € · 450 € si después contratas. Asistentes y automatizaciones: precio cerrado por escrito tras la primera cita gratuita. |
-| Plazo | La mayoría de webs, listas en una semana o menos. Los asistentes, en marcha en días. |
+| Plazo | Tras una primera reunión para ver qué hay que trabajar, cualquier proyecto está listo en un máximo de dos semanas. |
 | Caso real | Una clínica con app de reservas, asistente de WhatsApp y recepcionista telefónica de Anomalia: ahorro estimado de unos 20.000 € el primer año, solo en ahorro de personal de recepción y sin contar las citas que ya no se pierden, y cerca de 70.000 € en tres, que son ese mismo ahorro (algo más de 20.000 € al año) sumado tres años. Son estimaciones con los datos de la propia clínica. |
 | Horario | Lunes a domingo, de 12:00 a 21:00. |
 | Cómo empezar | Primera cita gratuita, que reservas al momento con el asistente de esta página. |
@@ -2027,7 +2027,7 @@ Lo demás se añade cuando lo primero ya está amortizado. Todo a medida, sin pl
 
 ### Páginas web, desde 499 €
 
-Una web de diseño profesional a medida, pensada para que quien entra acabe pidiendo cita o llamando. La mayoría, lista en una semana o menos. El dominio y la web son tuyos.
+Una web de diseño profesional a medida, pensada para que quien entra acabe pidiendo cita o llamando. Lista en un máximo de dos semanas tras la primera reunión. El dominio y la web son tuyos.
 
 ### Asistentes con IA
 
