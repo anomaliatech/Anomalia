@@ -10,12 +10,14 @@
     var bar = document.createElement("div");
     bar.className = "mk-progress";
     document.body.appendChild(bar);
-    var onScroll = function () {
-      var h = document.documentElement;
-      var p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
-      bar.style.transform = "scaleX(" + p + ")";
-    };
-    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    // lo que mide la página se lee al cambiar de tamaño, no en cada scroll (leerlo obliga a recalcular la maqueta)
+    var h = document.documentElement, largo = 1;
+    var onScroll = function () { bar.style.transform = "scaleX(" + scrollY / largo + ")"; };
+    var mideLargo = function () { largo = h.scrollHeight - h.clientHeight || 1; onScroll(); };
+    addEventListener("scroll", onScroll, { passive: true }); mideLargo();
+    addEventListener("resize", mideLargo, { passive: true });
+    addEventListener("load", mideLargo);
+    if (window.ResizeObserver) new ResizeObserver(mideLargo).observe(document.body);
   }
 
   // Si no hay intro, los split-text no esperan al telón
@@ -131,26 +133,42 @@
       scrollies.forEach(function (s) { s.style.setProperty("--mk-p", 1); });
     } else {
       var ticking = false;
+      // El túnel: las pantallas de una película y su profundidad, leídas una vez.
+      var tunelDe = function (s) {
+        if (s._mkTunel) return s._mkTunel;
+        var zs = [].map.call(s.querySelectorAll(".mk-zshot"), function (el) {
+          return { el: el, zi: parseFloat(el.style.getPropertyValue("--zi")) || 0, vivo: null, lejos: null };
+        });
+        return (s._mkTunel = {
+          zs: zs, n: parseFloat(s.style.getPropertyValue("--mk-nshots")) || parseFloat(s.dataset.mkShots) || 10,
+          // solo túnel: nadie más lee --mk-p en la película, así que no hace falta ponerlo en ella
+          solo: zs.length > 0 && !s.querySelector(".mk-shot") && !s.hasAttribute("data-mk-rail")
+        });
+      };
       // Pone el avance p (0→1) en una sección: --mk-p y, en las películas, la pantalla viva.
+      // En un túnel el avance va en cada pantalla (--mk-q, que no se hereda: motion.css) y solo en las que están cerca
+      // de la cámara. Ponerlo en la película obligaba a recalcular los estilos de toda la portada en cada fotograma.
       var aplica = function (s, p) {
           if (s._mkP !== p) {
             s._mkP = p;
-            s.style.setProperty("--mk-p", p.toFixed(4));
+            var tn = s.classList.contains("mk-film") ? tunelDe(s) : null;
+            if (!tn || !tn.solo) s.style.setProperty("--mk-p", p.toFixed(4));
             // Película: marca el shot en escena (interactividad solo del vivo)
-            if (s.classList.contains("mk-film")) {
-              s.querySelectorAll(".mk-shot").forEach(function (shot) {
+            if (tn) {
+              if (!tn.solo) s.querySelectorAll(".mk-shot").forEach(function (shot) {
                 var inV = parseFloat(shot.style.getPropertyValue("--in")) || 0;
                 var outV = parseFloat(shot.style.getPropertyValue("--out")) || 1;
                 if (p >= inV && p <= outV) shot.setAttribute("data-live", "");
                 else shot.removeAttribute("data-live");
               });
               // Túnel 3D: vivo cuando la cámara está cerca de su profundidad
-              var n = parseFloat(s.style.getPropertyValue("--mk-nshots")) || parseFloat(s.dataset.mkShots) || 10;
-              s.querySelectorAll(".mk-zshot").forEach(function (shot) {
-                var zi = parseFloat(shot.style.getPropertyValue("--zi")) || 0;
-                var f = p * (n - 1) - zi;
-                if (f > -0.6 && f < 0.5) shot.setAttribute("data-live", "");
-                else shot.removeAttribute("data-live");
+              tn.zs.forEach(function (z) {
+                var f = p * (tn.n - 1) - z.zi;
+                // lejos = no se ve (opacidad 0 fuera de −0,72 … 0,5), con margen: se prepara antes de aparecer
+                var lejos = f < -1.25 || f > 0.75, vivo = f > -0.6 && f < 0.5;
+                if (!lejos) z.el.style.setProperty("--mk-q", p.toFixed(4));
+                if (lejos !== z.lejos) { z.lejos = lejos; z.el.toggleAttribute("data-lejos", lejos); }
+                if (vivo !== z.vivo) { z.vivo = vivo; z.el.toggleAttribute("data-live", vivo); }
               });
             }
           }

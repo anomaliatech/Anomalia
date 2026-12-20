@@ -56,9 +56,11 @@ const RUTA = {
 const TAU = 0.1;         // constante de tiempo (s) del amortiguado de f (con ratón o rueda; con el dedo no hace falta)
 const INTRO = 1.5;       // segundos del giro de la entrada (de frente a tres cuartos)
 const FUNDE = 0.4;       // segundos en que el render releva a la «A» plana de la entrada
-const VENTANA_MAX = 10;  // fotogramas de s1 decodificados a cada lado del que toca (menos si no caben en la memoria)
+const VENTANA_MAX = 10;  // fotogramas de s1 decodificados a cada lado del que toca, de media (menos si no caben en la memoria)
+const DELANTE = 0.7;     // de esa ventana, la parte que va por delante en el sentido del scroll
 const MEMORIA = { mucha: 256e6, poca: 96e6 };   // bytes de imágenes decodificadas que se permiten (poca: móviles y equipos modestos)
 const DPR_MAX = 3;       // el lienzo va a píxel físico hasta aquí
+const DECODIFICA = 4;    // imágenes que se decodifican a la vez, como mucho: las más cercanas primero
 const FIJOS = 32;        // y uno de cada tantos, siempre: si el scroll salta lejos, hay algo cerca que pintar
 const SIN_RUTA = 0.4;    // mientras no ha llegado todo el recorrido, la «A» se va con la entrada
 
@@ -174,7 +176,7 @@ export async function iniciar(o) {
       tunel.oy = isFinite(po[1]) ? po[1] : H * TUNEL.origen[1];
       const r = pelicula.getBoundingClientRect();
       peliY = r.top + scrollY; peliAlto = r.height;
-      vh = innerHeight; sy = scrollY;
+      vh = H; sy = scrollY;                             // el alto del escenario (100vh), no el de la ventana: en el móvil ese cambia al esconderse la barra del navegador
     }
     if (conRuta) {
       cajaDe(planaA, cA); cajaDe(punto, cS);
@@ -323,7 +325,9 @@ export async function iniciar(o) {
   // la memoria: lo que siempre está decodificado (fijos de s1, s2, s3 y la sombra) y lo que cabe de ventana
   const bytesDe = (sec, c) => (c ? Math.ceil(c[2] * JUEGO[sec].ancho / SEC.marco[0]) * Math.ceil(c[3] * JUEGO[sec].ancho / SEC.marco[0]) * 4 : 0);
   const b1 = SEC.s1.reduce((a, c) => Math.max(a, bytesDe('s1', c)), 0) || 1;
-  const fijos = Math.ceil(SEC.s1.length / FIJOS) * b1 + (SEC.s2 ? bytesDe('s2', SEC.s2.a) : 0) + SEC.s3.reduce((a, c) => a + bytesDe('s3', c), 0) + (SEC.sombra ? bytesDe('sombra', SEC.sombra) : 0);
+  // (s2 y s3 solo se cargan en pantallas anchas: en estrechas no ocupan y ese sitio es para la ventana)
+  const fijos = Math.ceil(SEC.s1.length / FIJOS) * b1 + (SEC.sombra ? bytesDe('sombra', SEC.sombra) : 0)
+    + (palido ? 0 : (SEC.s2 ? bytesDe('s2', SEC.s2.a) : 0) + SEC.s3.reduce((a, c) => a + bytesDe('s3', c), 0));
   const VENTANA = Math.max(3, Math.min(VENTANA_MAX, Math.floor(((poco ? MEMORIA.poca : MEMORIA.mucha) - fijos) / b1 / 2)));
   estado.ventana = VENTANA;
   const num = (i) => String(i).padStart(3, '0');
@@ -335,8 +339,11 @@ export async function iniciar(o) {
   const SOM = SEC.sombra ? hace('sombra', 'a', SEC.sombra, 0) : null;   // la sombra de contacto de la pose de reposo
   const S3 = SEC.s3.map((c, i) => hace('s3', num(i), c, i));
   const mod = (i) => ((i % N1) + N1) % N1;
-  const lejos = (a, b) => { const d = Math.abs(a - b) % N1; return Math.min(d, N1 - d); };
-  let centro = -1, vivo = true;
+  const DEL = Math.round(2 * VENTANA * DELANTE), DET = 2 * VENTANA - DEL;
+  let centro = -1, sentido = 1, vivo = true;
+  // a cuántos fotogramas queda k del que toca: por delante, d; por detrás, −d (en el sentido del scroll)
+  const hasta = (k) => { const d = mod((k - centro) * sentido); return d <= N1 / 2 ? d : d - N1; };
+  const dentro = (k) => { const d = hasta(k); return d <= DEL && d >= -DET; };
 
   const cola = []; let bajando = 0;
   function baja(fr, fijo) {
@@ -350,16 +357,66 @@ export async function iniciar(o) {
     while (vivo && bajando < 6 && cola.length) {
       const fr = cola.shift();
       bajando++;
-      fetch(fr.url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+      fetch(fr.url, { priority: fr.fijo ? 'auto' : 'low' }).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
         .then((b) => { fr.blob = b; estado.carga.bajados++; estado.carga.bytes += b.size; if (fr.fijo || fr.ven) decodifica(fr); revisa(); })
         .catch(() => { fr.fallo = true; estado.carga.fallos++; revisa(); })
         .finally(() => { bajando--; bomba(); });
     }
   }
+  // ---- decodificar: en otro hilo. createImageBitmap ya es asíncrono, pero Safari descomprime la imagen en el hilo
+  // que la pide: aquí sería el que mueve la página, y al hacer scroll daba tirones. Si no hay hilos, se hace aquí. ----
+  let obreros = [];
+  const encargos = new Map(); let nEncargo = 0, turno = 0;
+  function sinObreros() {                              // algo falla con los hilos: lo pendiente se hace aquí
+    for (const w of obreros) w.terminate();
+    obreros = [];
+    for (const [n, e] of [...encargos]) { encargos.delete(n); clearTimeout(e.reloj); createImageBitmap(e.blob).then(e.ok, e.mal); }
+  }
+  try {
+    const url = URL.createObjectURL(new Blob(['onmessage=async(e)=>{const{n,b}=e.data;try{const m=await createImageBitmap(b);postMessage({n,m},[m])}catch{postMessage({n})}}'], { type: 'text/javascript' }));
+    for (let i = 0; i < 2; i++) {
+      const w = new Worker(url);
+      w.onerror = sinObreros;
+      w.onmessage = ({ data: { n, m } }) => {
+        const e = encargos.get(n);
+        if (!e) { if (m) m.close(); return; }
+        encargos.delete(n); clearTimeout(e.reloj);
+        if (m) e.ok(m); else createImageBitmap(e.blob).then(e.ok, e.mal);
+      };
+      obreros.push(w);
+    }
+  } catch { obreros = []; }
+  const abre = (blob) => (obreros.length ? new Promise((ok, mal) => {
+    const n = ++nEncargo;
+    encargos.set(n, { blob, ok, mal, reloj: setTimeout(sinObreros, 8000) });
+    obreros[turno++ % obreros.length].postMessage({ n, b: blob });
+  }) : createImageBitmap(blob));
+
+  // la cola: primero lo que se pinta al entrar, luego los de la ventana (los más cercanos por delante) y al final los fijos
+  const porDeco = new Set(); let decodificando = 0;
+  const prisa = (fr) => {
+    if (fr === SOM || (fr.sec === 's1' && fr.i === 0 && !entrada) || fr.sec === 's0') return -1;
+    if (!fr.ven) return 1000;
+    const d = hasta(fr.i);
+    return d >= 0 ? d : 2 - 2 * d;
+  };
   function decodifica(fr) {
     if (!fr || fr.bmp || fr.deco || !fr.blob) return;
+    porDeco.add(fr); bombaDeco();
+  }
+  function bombaDeco() {
+    while (vivo && decodificando < DECODIFICA && porDeco.size) {
+      let fr = null, p = Infinity;
+      for (const x of porDeco) { const y = prisa(x); if (y < p) { p = y; fr = x; } }
+      porDeco.delete(fr);
+      if (fr.bmp || fr.deco || !(fr.fijo || fr.ven)) continue;   // ya no hace falta: el scroll la ha dejado atrás
+      decodificando++;
+      abreUno(fr);
+    }
+  }
+  function abreUno(fr) {
     fr.deco = true;
-    createImageBitmap(fr.blob).then((b) => {
+    abre(fr.blob).finally(() => { decodificando--; bombaDeco(); }).then((b) => {
       fr.deco = false;
       if (!vivo || !(fr.fijo || fr.ven)) { b.close(); return; }
       fr.bmp = b; estado.carga.deco++;
@@ -374,9 +431,10 @@ export async function iniciar(o) {
   // la ventana de s1 alrededor del fotograma que toca (los más cercanos se decodifican antes)
   function ventana(i) {
     if (i === centro) return;
-    const antes = centro; centro = i;
-    for (let d = 0; d <= VENTANA; d++) for (const k of d ? [mod(i + d), mod(i - d)] : [i]) { const fr = S1[k]; if (fr) { fr.ven = true; decodifica(fr); } }
-    if (antes >= 0) for (let d = -VENTANA; d <= VENTANA; d++) { const k = mod(antes + d); if (lejos(k, i) > VENTANA) suelta(S1[k]); }
+    if (centro >= 0) sentido = hasta(i) * sentido < 0 ? -1 : 1;
+    centro = i;
+    for (const fr of S1) if (fr && fr.ven && !dentro(fr.i)) suelta(fr);
+    for (let d = -DET; d <= DEL; d++) { const fr = S1[mod(i + d * sentido)]; if (fr) { fr.ven = true; decodifica(fr); } }
   }
   // el fotograma de s1 decodificado más cercano al que toca
   function cerca(i) {
@@ -426,8 +484,22 @@ export async function iniciar(o) {
 
   // ---- pintar ----
   let mide = true;                                     // ¿cuenta este fotograma para la medida de nitidez? (en estrecho, no con la «A» ya teñida)
+  // lo pintado en el lienzo grande (px físicos): se borra solo eso, y si no había nada ni se toca
+  const sucio = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+  function mancha(x, y, w, h) {
+    sucio.x0 = Math.min(sucio.x0, x * dpr); sucio.y0 = Math.min(sucio.y0, y * dpr);
+    sucio.x1 = Math.max(sucio.x1, (x + w) * dpr); sucio.y1 = Math.max(sucio.y1, (y + h) * dpr);
+  }
+  function limpia() {
+    if (sucio.x1 < sucio.x0) return;
+    const x = Math.floor(sucio.x0) - 2, y = Math.floor(sucio.y0) - 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(x, y, Math.ceil(sucio.x1) + 2 - x, Math.ceil(sucio.y1) + 2 - y);
+    sucio.x0 = sucio.y0 = 1e9; sucio.x1 = sucio.y1 = -1e9;
+  }
   function dibuja(fr, cx, cy, k, alfa, cc = ctx) {
     const c = fr.c;
+    if (cc === ctx) mancha(cx + (c[0] - REF.cx) * k, cy + (c[1] - REF.cy) * k, c[2] * k, c[3] * k);
     cc.globalAlpha = alfa;
     cc.imageSmoothingEnabled = true; cc.imageSmoothingQuality = 'high';
     cc.drawImage(fr.bmp, cx + (c[0] - REF.cx) * k, cy + (c[1] - REF.cy) * k, c[2] * k, c[3] * k);
@@ -467,8 +539,7 @@ export async function iniciar(o) {
   function pinta(dt, ahora) {
     // el recorrido entero empieza cuando ha llegado todo, y solo donde el cambio no se ve (arriba, o con la «A» ya ida)
     if (rutaPuede && !rutaLista && (f <= 0.02 || f >= SIN_RUTA || !entrada)) rutaLista = true;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    limpia();
     falta = false;
     if (!entrada) { sinPie(); clases(false); return; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -532,7 +603,9 @@ export async function iniciar(o) {
           if (ks > 0.003) {
             const c = SOM.c, e = (0.9 + 0.1 * ks) * k, ws = c[2] * e, hs = c[3] * e;
             ctx.globalCompositeOperation = 'destination-over'; ctx.globalAlpha = alfa * ks;
-            ctx.drawImage(SOM.bmp, bx + (c[0] + c[2] / 2 - REF.cx) * k - ws / 2, by + (c[1] + c[3] / 2 - REF.cy) * k - hs / 2, ws, hs);
+            const xs = bx + (c[0] + c[2] / 2 - REF.cx) * k - ws / 2, ys = by + (c[1] + c[3] / 2 - REF.cy) * k - hs / 2;
+            mancha(xs, ys, ws, hs);
+            ctx.drawImage(SOM.bmp, xs, ys, ws, hs);
             ctx.globalCompositeOperation = 'source-over';
           }
         }
@@ -607,7 +680,7 @@ export async function iniciar(o) {
   }
   // nada que pintar (el pie ya aterrizó y el cuerpo se fue con su pantalla): el lienzo se vacía y se esconde
   function vacia() {
-    if (pintado) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, lienzo.width, lienzo.height); }
+    limpia();
     pintado = false;
     sinPie();
     if (!oculto) { oculto = true; lienzo.style.visibility = 'hidden'; }
@@ -645,7 +718,7 @@ export async function iniciar(o) {
   const limpiar = [];
   const oye = (quien, que, fn, opc) => { quien.addEventListener(que, fn, opc); limpiar.push(() => quien.removeEventListener(que, fn, opc)); };
   if (pelicula) {
-    oye(window, 'scroll', () => { sy = scrollY; vh = innerHeight; despierta(); }, { passive: true });
+    oye(window, 'scroll', () => { sy = scrollY; despierta(); }, { passive: true });
     const io = new IntersectionObserver((es) => { enPantalla = es[es.length - 1].isIntersecting; if (enPantalla) despierta(); });
     io.observe(pelicula);
     limpiar.push(() => io.disconnect());
@@ -696,6 +769,7 @@ export async function iniciar(o) {
       if (raf) cancelAnimationFrame(raf);
       raf = 0; estado.activo = false;
       for (const fn of limpiar) fn();
+      for (const w of obreros) w.terminate();
       for (const fr of [...S0, ...S1, ...S3, S2, SOM]) if (fr && fr.bmp) { fr.bmp.close(); fr.bmp = null; }
       if (pelicula && aplica) { pelicula._mkGuia = false; mideF(); aplica(pelicula, MAPA.deScroll(qDest)); }
       rutaLista = false; clases(false); plana(null);

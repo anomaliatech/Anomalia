@@ -2,6 +2,7 @@
 // WebP con alfa recortados, en assets/a3d/sec-<huella8>/<juego>/…, y escribe src/secuencia.json (lo que el motor
 // necesita para colocar cada fotograma). Después hay que compilar el motor: `npm run construir`.
 // Uso: node secuencia.js --de <carpeta con encuadre.json y s0/ s1/ s2/ s3/ sombra/> [--juegos 1200,640] [--q 68]
+//      [--sumar 1368]  (añade ese juego a los que ya hay, sin volver a hacer los demás)
 //      [--extra s2:3200] [--formato webp|avif] [--crf 30] [--medir <carpeta>]  (--medir: no instala nada; deja ahí las imágenes y dice el peso)
 // Las maestras las saca scripts/a3d/blender/secuencia_a.py. Hace falta FFmpeg en el PATH (libwebp).
 // Un fotograma que falte en las maestras se apunta como hueco (null): el motor pinta el más cercano.
@@ -18,9 +19,13 @@ const salida = path.join(raiz, 'assets', 'a3d');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const origen = arg('--de');
 if (!origen || !fs.existsSync(path.join(origen, 'encuadre.json'))) { console.error('✗ falta --de <carpeta de maestras con encuadre.json>'); process.exit(1); }
-const JUEGOS = arg('--juegos', '1200,640').split(',').map(Number);
+// --sumar: los juegos instalados se copian tal cual y solo se hacen los nuevos, con las mismas maestras
+const SUMAR = arg('--sumar', '').split(',').filter(Boolean).map(Number);
+const PREVIA = SUMAR.length ? JSON.parse(fs.readFileSync(path.join(aqui, 'src', 'secuencia.json'), 'utf8')) : null;
+const JUEGOS = PREVIA ? [...PREVIA.juegos.filter((j) => !j.secs).map((j) => j.ancho), ...SUMAR] : arg('--juegos', '1200,640').split(',').map(Number);
 // juegos de más solo para alguna secuencia (p. ej. --extra s2:3200): la «A» atracada se pinta más grande que la que gira
 const EXTRA = {};
+if (PREVIA) for (const j of PREVIA.juegos) for (const sec of j.secs || []) (EXTRA[sec] = EXTRA[sec] || []).push(j.ancho);
 for (const t of (arg('--extra', '') || '').split(',').filter(Boolean)) { const [sec, j] = t.split(':'); (EXTRA[sec] = EXTRA[sec] || []).push(Number(j)); }
 const juegosDe = (sec) => [...new Set([...JUEGOS, ...(EXTRA[sec] || [])])];
 const TODOS = [...new Set([...JUEGOS, ...Object.values(EXTRA).flat()])].sort((a, b) => b - a);
@@ -54,11 +59,12 @@ for (const [sec, nombre, d] of lista) {
   const png = path.join(origen, sec, `${sec}-${nombre}.png`);
   if (!d || !fs.existsSync(png)) continue;
   d.esta = true;
-  for (const j of juegosDe(sec)) trabajos.push({ png, c: d.c, j, sec, sale: path.join(tmp, String(j), `${sec}-${nombre}.${FORMATO}`) });
+  for (const j of juegosDe(sec)) if (!PREVIA || SUMAR.includes(j)) trabajos.push({ png, c: d.c, j, sec, sale: path.join(tmp, String(j), `${sec}-${nombre}.${FORMATO}`) });
 }
 for (const j of TODOS) fs.mkdirSync(path.join(tmp, String(j)), { recursive: true });
+if (PREVIA) for (const j of PREVIA.juegos) fs.cpSync(path.join(raiz, PREVIA.dir, j.id), path.join(tmp, j.id), { recursive: true });
 // lo que se revisa al final (fotogramas negros): de cada imagen, solo la del juego más pequeño; la sombra no
-const revisar = trabajos.filter((t) => t.sec !== 'sombra' && t.j === Math.min(...juegosDe(t.sec)));
+const revisar = trabajos.filter((t) => t.sec !== 'sombra' && t.j === Math.min(...(PREVIA ? SUMAR : juegosDe(t.sec))));
 
 async function uno(t) {
   const [w0] = medida(t.png);

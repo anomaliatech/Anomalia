@@ -218,10 +218,15 @@
    (--mk-nshots = número de shots; el mismo valor que data-mk-shots)
    ============================================================ */
 .mk-tunnel { perspective: 1100px; perspective-origin: 50% 46%; }
+/* El avance de cada pantalla (--mk-q, lo pone motion.js) y su distancia (--f) no se heredan: al moverse la película solo
+   se recalcula la pantalla, no todo lo que lleva dentro. Lo de dentro que use --f lo pide con `--f: inherit`.
+   Un navegador sin @property los hereda como siempre: se ve igual. */
+@property --mk-q { syntax: "*"; inherits: false; }
+@property --f { syntax: "<number>"; inherits: false; initial-value: 0; }
 .mk-zshot {
   /* f = distancia de la cámara a este shot, en "unidades de shot".
      f<0: aún lejos, al fondo · f=0: en foco · f>0: lo estamos atravesando */
-  --f: calc(var(--mk-p, 0) * (var(--mk-nshots, 10) - 1) - var(--zi, 0));
+  --f: calc(var(--mk-q, var(--mk-p, 0)) * (var(--mk-nshots, 10) - 1) - var(--zi, 0));
   position: absolute; inset: 0; display: grid; place-items: center;
   transform: translateZ(calc(var(--f) * 820px));
   /* aparece justo antes del foco y se desvanece al atravesarlo. Ventana
@@ -234,6 +239,9 @@
   will-change: transform, opacity;
 }
 .mk-zshot[data-live] { pointer-events: auto; }
+/* lejos de la cámara (no se ve): sin capa propia en la tarjeta gráfica. Sigue en el documento para el teclado y los lectores. */
+.mk-tunnel .mk-zshot[data-lejos] { opacity: 0; transform: none; will-change: auto; }
+.mk-zshot[data-lejos] .mk-marquee-track { animation: none; }
 
 /* Dentro de un zshot: capas a distinta profundidad → paralaje al atravesar */
 .mk-zdepth { transform: translateZ(var(--z, 0px)); }
