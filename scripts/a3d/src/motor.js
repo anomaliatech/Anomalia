@@ -75,7 +75,8 @@ const FIJOS = 32;        // y uno de cada tantos, siempre: si el scroll salta le
 // la vuelta ligera: uno de cada `paso` fotogramas, a menos tamaño y siempre decodificado. Es lo que se pinta cuando la
 // «A» gira deprisa: a esa velocidad no da tiempo a decodificar los grandes, y se veían saltos de hasta 60 grados. Sale
 // de las mismas imágenes ya bajadas (no descarga nada más). Al ir despacio y al parar siempre se pinta el grande.
-const LIGERA = { paso: 2, ancho: 900, poca: 600, rapido: 2.5 };   // ancho del marco (px); rapido: fotogramas de la vuelta por fotograma de pantalla
+const LIGERA = { paso: 2, ancho: 760, poca: 520, rapido: 2.5,
+  inicio: 4 };           // y para la primera pasada, uno de cada tantos del juego más pequeño: llega enseguida y luego lo releva la ligera   // ancho del marco (px); rapido: fotogramas de la vuelta por fotograma de pantalla
 const SIN_RUTA = 0.4;    // mientras no ha llegado todo el recorrido, la «A» se va con la entrada
 
 // ---- colores: solo los de _BrandKIT/tokens/tokens.json (se leen de marca.css; estos son el respaldo) ----
@@ -103,7 +104,8 @@ const IGUAL = (v) => v;
  * @param {object} o  escenario (.mk-film-stage), pantalla ([data-a3d]), lienzo y ctx (contexto 2D ya creado),
  *                    lienzoPie y ctxPie (el lienzo pequeño del pie y su contexto 2D),
  *                    prueba (sin amortiguado, sin presentación ni ratón: las medidas salen iguales cada vez),
- *                    n1 (prueba: usa solo ese número de fotogramas de s1)
+ *                    n1 (prueba: usa solo ese número de fotogramas de s1),
+ *                    listo (se llama una vez, cuando la vuelta entera ya se puede pintar: a3d.js suelta el scroll)
  */
 export async function iniciar(o) {
   const { escenario, pantalla, lienzo, ctx, lienzoPie } = o;
@@ -413,6 +415,19 @@ export async function iniciar(o) {
   const anchoLig = Math.min(poco ? LIGERA.poca : LIGERA.ancho, JUEGO.s1.ancho);
   const ordenLig = [];                                 // primero salteadas y luego las de en medio: sirve desde el principio
   if (salto === 1) for (const p of [16, 8, 4, 2, 1]) if (p >= LIGERA.paso) for (let i = 0; i < N1; i += p) if (!ordenLig.includes(i)) ordenLig.push(i);
+  let faltanIni = 0, avisado = false;
+  function iniciales() {
+    if (salto !== 1) return;
+    const dir = SEC.juegos.filter((j) => !j.secs || j.secs.includes('s1')).reduce((a, j) => (j.ancho < a.ancho ? j : a)).id;
+    for (let i = 0; i < N1; i += LIGERA.inicio) {
+      faltanIni++;
+      fetch(`${SEC.dir}/${dir}/s1-${num(i)}.${SEC.ext || 'webp'}`, { priority: 'high' }).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
+        .then((b) => abre(b)).then((b) => {
+          if (!vivo || LIG[i]) { b.close(); return; }
+          LIG[i] = { i, c: S1[i].c, sec: 's1', pie: null, bmp: b, ligera: true };
+        }).catch(() => { /* queda la grande más cercana, como siempre */ }).then(() => { faltanIni--; revisa(); });
+    }
+  }
   let haciendoLig = false;
   function ligeras() {
     if (haciendoLig || !vivo || !entrada || porDeco.size) return;
@@ -423,13 +438,14 @@ export async function iniciar(o) {
     haciendoLig = true;
     abre(S1[i].blob, opc).then((b) => {
       if (!vivo || b.width > opc.resizeWidth + 1) { b.close(); ordenLig.length = 0; return; }   // el navegador no sabe reducir al decodificar: se queda como antes
+      if (LIG[i]) LIG[i].bmp.close();
       LIG[i] = { i, c, sec: 's1', pie: null, bmp: b, ligera: true };
       estado.ligeras++;
     }, () => { ordenLig.length = 0; }).then(() => { haciendoLig = false; ligeras(); });
   }
   function ligera(i) {                                  // la ligera del ángulo que toca (a un fotograma como mucho)
     const j = Math.round(i / LIGERA.paso) * LIGERA.paso;
-    return LIG[mod(j)];
+    return LIG[mod(j)] || LIG[mod(Math.round(i / LIGERA.inicio) * LIGERA.inicio)];
   }
 
   // la cola: primero lo que se pinta al entrar, luego los de la ventana (los más cercanos por delante) y al final los fijos
@@ -515,9 +531,10 @@ export async function iniciar(o) {
       if (f > 0.02) intro = 1;                          // si la página se abre a media película no hay presentación
     }
     if (!rutaPuede && conRuta) {
-      rutaPuede = S1.every((fr, i) => !fr || i % 8 || fr.blob)
+      rutaPuede = S1.every((fr, i) => !fr || i % 8 || fr.blob || LIG[i])
         && (palido || (S2 && S2.bmp && S3.every((fr) => !fr || fr.bmp)));
     }
+    if (!avisado && entrada && !faltanIni && (rutaPuede || !conRuta)) { avisado = true; if (o.listo) o.listo(); }
   }
   function mideF() {
     if (!pelicula) { qDest = 0; return; }
@@ -834,6 +851,7 @@ export async function iniciar(o) {
   // lotes: lo de la entrada, luego uno de cada 8 de la vuelta y lo del vuelo, y después el resto (cada vez más fino)
   baja(S1[0], true); baja(SOM, true);
   if (intro < 1) for (const fr of S0) baja(fr, true);
+  iniciales();
   for (let i = 0; i < N1; i += FIJOS) baja(S1[i], true);
   for (let i = 0; i < N1; i += 8) baja(S1[i]);
   if (conRuta && !palido) pideVuelo();

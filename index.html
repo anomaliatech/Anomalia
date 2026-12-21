@@ -138,6 +138,8 @@ p{text-wrap:pretty}
 .a3d-lienzo{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
 .a3d-pie{position:absolute;left:0;top:0;z-index:0;display:block;visibility:hidden;pointer-events:none;will-change:transform}
 .hx-scroll.a3d-desliza{position:absolute;z-index:1;left:50%;bottom:clamp(1.1rem,3.4vh,2.1rem);translate:-50% 0;display:flex}
+.a3d-desliza{transition:opacity .5s}
+.a3d-espera .a3d-desliza{opacity:0;transition:none}
 .a3d-desliza::before{content:"Desliza";content:"Desliza"/""}
 @media(max-height:560px){.hx-scroll.a3d-desliza{display:none}}
 
@@ -925,7 +927,7 @@ body.locked{overflow:hidden}
 <script src="agchat.js?v=c5f31c99" defer></script>
 <script src="cuestionario.js?v=5890f870" defer></script>
 <script src="analitica.js?v=b1df9a01" defer></script>
-<script type="module" src="/a3d.js?v=c8bbb461"></script>
+<script type="module" src="/a3d.js?v=802454d4"></script>
 <script>
 (function(){
   /* ---- barra: fondo más sólido al hacer scroll ---- */
