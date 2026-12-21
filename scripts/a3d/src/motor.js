@@ -19,7 +19,7 @@
 //             las claves de cruce, que caen donde no hay letras.
 // En pantallas estrechas la «A» de «Crecer» va de fondo, plana y en el color de apoyo: el render se tiñe de ese color
 // según viaja y en f 0,85 → 1 le releva la plana; el pie vuela como pieza plana, con el mismo lienzo y la misma regla.
-// g no sale del scroll tal cual: va amortiguado (TAU) y lo comparten el lienzo y la película (este motor llama al
+// g no sale del scroll tal cual: lleva inercia (MUELLE) y, mientras la «A» gira, un tope de velocidad (TOPE); lo comparten el lienzo y la película (este motor llama al
 // `_mkAplica` de motion.js con el f de ese mismo g, en el mismo fotograma). No se secuestra el scroll.
 import SEC from './secuencia.json';
 import { traza } from './vuelo.js';
@@ -53,7 +53,17 @@ const RUTA = {
   llega: 2,              // (f) el pie queda encajado en el punto final; de ahí a `aterriza` viaja con él
   aterriza: 2.08,        // (f) relevo: se enciende el punto plano y se vacían los lienzos
 };
-const TAU = 0.1;         // constante de tiempo (s) del amortiguado de f (con ratón o rueda; con el dedo no hace falta)
+// la inercia (con ratón o rueda; con el dedo no hace falta): un muelle sin rebote. Arranca y frena poco a poco en cada
+// golpe de rueda; un amortiguado simple salía de golpe a toda velocidad en cada uno, y se veía a tirones.
+const MUELLE = 12;       // rapidez del muelle (1/s): va unas 2/12 de segundo por detrás del scroll
+const TOPE = {           // lo más deprisa que gira la «A»: por rápido que vaya el scroll, la vuelta se ve entera y seguida
+  normal: 1.3,           // (vueltas/s) unos 8 grados por fotograma a 60 por segundo
+  lejos: 1.9,            // si el scroll se ha ido muy por delante, hasta aquí
+  desde: 1.5,            // (g) a esta distancia del scroll empieza a acelerar
+  avance: 2.6,           // (g/s) y al empezar y acabar la vuelta, que casi no gira, lo que avanza como mucho
+  frena: 20,             // (g/s²) al volver hacia arriba frena antes de entrar en la vuelta, no de golpe
+  fotograma: 1 / 30,     // (s) un fotograma que tarda más que esto no se recupera de un brinco
+};
 const INTRO = 1.5;       // segundos del giro de la entrada (de frente a tres cuartos)
 const FUNDE = 0.4;       // segundos en que el render releva a la «A» plana de la entrada
 const VENTANA_MAX = 10;  // fotogramas de s1 decodificados a cada lado del que toca, de media (menos si no caben en la memoria)
@@ -62,6 +72,10 @@ const MEMORIA = { mucha: 256e6, poca: 96e6 };   // bytes de imágenes decodifica
 const DPR_MAX = 3;       // el lienzo va a píxel físico hasta aquí
 const DECODIFICA = 4;    // imágenes que se decodifican a la vez, como mucho: las más cercanas primero
 const FIJOS = 32;        // y uno de cada tantos, siempre: si el scroll salta lejos, hay algo cerca que pintar
+// la vuelta ligera: uno de cada `paso` fotogramas, a menos tamaño y siempre decodificado. Es lo que se pinta cuando la
+// «A» gira deprisa: a esa velocidad no da tiempo a decodificar los grandes, y se veían saltos de hasta 60 grados. Sale
+// de las mismas imágenes ya bajadas (no descarga nada más). Al ir despacio y al parar siempre se pinta el grande.
+const LIGERA = { paso: 2, ancho: 900, poca: 600, rapido: 2.5 };   // ancho del marco (px); rapido: fotogramas de la vuelta por fotograma de pantalla
 const SIN_RUTA = 0.4;    // mientras no ha llegado todo el recorrido, la «A» se va con la entrada
 
 // ---- colores: solo los de _BrandKIT/tokens/tokens.json (se leen de marca.css; estos son el respaldo) ----
@@ -103,14 +117,14 @@ export async function iniciar(o) {
   const conRuta = !!(pelicula && planaA && punto);
   const poco = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) < 4 || innerWidth < 700;
   const fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  const tau = prueba || !fino ? 0 : TAU;
+  const inercia = !prueba && fino;
   const estrecho = matchMedia('(max-width:1099.98px)');   // el mismo corte que el CSS de .an-a3d
   const APOYO = token('apoyo'), ACENTO = token('acento'), cApoyo = rgb(APOYO), cAcento = rgb(ACENTO);
 
   const estado = {
     fotogramas: 0, activo: false, prueba, ruta: false, f: 0, viaje: false, juego: '', indice: 0, intro: 0,
     carga: { total: 0, bajados: 0, bytes: 0, deco: 0, fallos: 0 },
-    juegos: {}, ventana: VENTANA_MAX, dpr: 1, necesita: {},
+    juegos: {}, ligeras: 0, pintado: 0, ventana: VENTANA_MAX, dpr: 1, necesita: {},
     nitidez: { min: Infinity, peor: null },                          // píxeles de imagen por píxel físico de pantalla (≥ 1: nítido)
     punto: [0, 0, 0, 0],                                              // caja del punto final, tal como lo deja la película en este f
     cuerpo: { caja: [0, 0, 0, 0], opacidad: 1, palido: 0, plana: 0 }, // caja (px del lienzo) de la «A», su opacidad y, en estrecho, el tinte y el relevo
@@ -359,7 +373,7 @@ export async function iniciar(o) {
       const fr = cola.shift();
       bajando++;
       fetch(fr.url, { priority: fr.fijo ? 'auto' : 'low' }).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(r.status))))
-        .then((b) => { fr.blob = b; estado.carga.bajados++; estado.carga.bytes += b.size; if (fr.fijo || fr.ven) decodifica(fr); revisa(); })
+        .then((b) => { fr.blob = b; estado.carga.bajados++; estado.carga.bytes += b.size; if (fr.fijo || fr.ven) decodifica(fr); revisa(); ligeras(); })
         .catch(() => { fr.fallo = true; estado.carga.fallos++; revisa(); })
         .finally(() => { bajando--; bomba(); });
     }
@@ -367,14 +381,15 @@ export async function iniciar(o) {
   // ---- decodificar: en otro hilo. createImageBitmap ya es asíncrono, pero Safari descomprime la imagen en el hilo
   // que la pide: aquí sería el que mueve la página, y al hacer scroll daba tirones. Si no hay hilos, se hace aquí. ----
   let obreros = [];
+  const aqui = (blob, opc) => (opc ? createImageBitmap(blob, opc) : createImageBitmap(blob));
   const encargos = new Map(); let nEncargo = 0, turno = 0;
   function sinObreros() {                              // algo falla con los hilos: lo pendiente se hace aquí
     for (const w of obreros) w.terminate();
     obreros = [];
-    for (const [n, e] of [...encargos]) { encargos.delete(n); clearTimeout(e.reloj); createImageBitmap(e.blob).then(e.ok, e.mal); }
+    for (const [n, e] of [...encargos]) { encargos.delete(n); clearTimeout(e.reloj); aqui(e.blob, e.opc).then(e.ok, e.mal); }
   }
   try {
-    const url = URL.createObjectURL(new Blob(['onmessage=async(e)=>{const{n,b}=e.data;try{const m=await createImageBitmap(b);postMessage({n,m},[m])}catch{postMessage({n})}}'], { type: 'text/javascript' }));
+    const url = URL.createObjectURL(new Blob(['onmessage=async(e)=>{const{n,b,o}=e.data;try{const m=await(o?createImageBitmap(b,o):createImageBitmap(b));postMessage({n,m},[m])}catch{postMessage({n})}}'], { type: 'text/javascript' }));
     for (let i = 0; i < 2; i++) {
       const w = new Worker(url);
       w.onerror = sinObreros;
@@ -382,16 +397,40 @@ export async function iniciar(o) {
         const e = encargos.get(n);
         if (!e) { if (m) m.close(); return; }
         encargos.delete(n); clearTimeout(e.reloj);
-        if (m) e.ok(m); else createImageBitmap(e.blob).then(e.ok, e.mal);
+        if (m) e.ok(m); else aqui(e.blob, e.opc).then(e.ok, e.mal);
       };
       obreros.push(w);
     }
   } catch { obreros = []; }
-  const abre = (blob) => (obreros.length ? new Promise((ok, mal) => {
+  const abre = (blob, opc) => (obreros.length ? new Promise((ok, mal) => {
     const n = ++nEncargo;
-    encargos.set(n, { blob, ok, mal, reloj: setTimeout(sinObreros, 8000) });
-    obreros[turno++ % obreros.length].postMessage({ n, b: blob });
-  }) : createImageBitmap(blob));
+    encargos.set(n, { blob, opc, ok, mal, reloj: setTimeout(sinObreros, 8000) });
+    obreros[turno++ % obreros.length].postMessage({ n, b: blob, o: opc });
+  }) : aqui(blob, opc));
+
+  // ---- la vuelta ligera (ver LIGERA): de una en una, y solo cuando no hay ninguna grande esperando ----
+  const LIG = S1.map(() => null);
+  const anchoLig = Math.min(poco ? LIGERA.poca : LIGERA.ancho, JUEGO.s1.ancho);
+  const ordenLig = [];                                 // primero salteadas y luego las de en medio: sirve desde el principio
+  if (salto === 1) for (const p of [16, 8, 4, 2, 1]) if (p >= LIGERA.paso) for (let i = 0; i < N1; i += p) if (!ordenLig.includes(i)) ordenLig.push(i);
+  let haciendoLig = false;
+  function ligeras() {
+    if (haciendoLig || !vivo || !entrada || porDeco.size) return;
+    const j = ordenLig.findIndex((i) => S1[i] && S1[i].blob);
+    if (j < 0) return;
+    const i = ordenLig.splice(j, 1)[0], c = S1[i].c, e = anchoLig / SEC.marco[0];
+    const opc = { resizeWidth: Math.round(c[2] * e), resizeHeight: Math.round(c[3] * e), resizeQuality: 'medium' };
+    haciendoLig = true;
+    abre(S1[i].blob, opc).then((b) => {
+      if (!vivo || b.width > opc.resizeWidth + 1) { b.close(); ordenLig.length = 0; return; }   // el navegador no sabe reducir al decodificar: se queda como antes
+      LIG[i] = { i, c, sec: 's1', pie: null, bmp: b, ligera: true };
+      estado.ligeras++;
+    }, () => { ordenLig.length = 0; }).then(() => { haciendoLig = false; ligeras(); });
+  }
+  function ligera(i) {                                  // la ligera del ángulo que toca (a un fotograma como mucho)
+    const j = Math.round(i / LIGERA.paso) * LIGERA.paso;
+    return LIG[mod(j)];
+  }
 
   // la cola: primero lo que se pinta al entrar, luego los de la ventana (los más cercanos por delante) y al final los fijos
   const porDeco = new Set(); let decodificando = 0;
@@ -414,6 +453,7 @@ export async function iniciar(o) {
       decodificando++;
       abreUno(fr);
     }
+    ligeras();
   }
   function abreUno(fr) {
     fr.deco = true;
@@ -459,6 +499,7 @@ export async function iniciar(o) {
   let q = 0, qDest = 0, g = 0, f = 0;                  // q: parte del scroll de la película (0..1), amortiguada, y su destino; g = q · G; f = película(g)
   // sin s0 (inicio de frente) no hay presentación: la «A» gira con el scroll desde el primer fotograma
   let intro = prueba || !N0 ? 1 : 0, introHecha = false, entrada = false, tEntrada = 0, aEntrada = 0;
+  let iAntes = 0, v = 0;                               // iVis del fotograma anterior; v: velocidad de q (1/s)
   let iVis = 0;                                        // índice de s1 que se pinta (persigue al que toca, sin saltos)
   let rutaLista = false;
   rutaPuede = false;
@@ -470,7 +511,7 @@ export async function iniciar(o) {
 
   function revisa() {
     if (!entrada && S1[0] && S1[0].bmp && (!SOM || SOM.bmp || SOM.fallo) && (intro >= 1 || S0.every((fr) => !fr || fr.bmp))) {
-      entrada = true; tEntrada = performance.now();
+      entrada = true; tEntrada = performance.now(); setTimeout(ligeras);
       if (f > 0.02) intro = 1;                          // si la página se abre a media película no hay presentación
     }
     if (!rutaPuede && conRuta) {
@@ -505,7 +546,7 @@ export async function iniciar(o) {
     cc.globalAlpha = alfa;
     cc.imageSmoothingEnabled = true; cc.imageSmoothingQuality = 'high';
     cc.drawImage(fr.bmp, cx + (c[0] - REF.cx) * k, cy + (c[1] - REF.cy) * k, c[2] * k, c[3] * k);
-    if (mide && alfa > 0.05) {
+    if (mide && alfa > 0.05 && !fr.ligera) {
       const r = fr.bmp.width / (c[2] * k * dpr), n = estado.nitidez;
       if (r < n.min) { n.min = +r.toFixed(3); n.peor = { sec: fr.sec, i: fr.i, f: +f.toFixed(3), alfa: +alfa.toFixed(2) }; }
     }
@@ -577,11 +618,15 @@ export async function iniciar(o) {
     // el fotograma de la vuelta que toca: el índice sale del ángulo y se persigue sin saltos
     const toca = vuelta(f) * N1;
     if (intro < 1) iVis = 0;
-    else if (prueba) iVis = toca;
+    else if (prueba || inercia) iVis = toca;            // con inercia, el avance ya trae su tope de velocidad
     else { const tope = N1 / 40 * Math.max(dt * 60, 1); iVis += Math.max(-tope, Math.min(tope, toca - iVis)); }
     const idx = mod(Math.round(iVis / salto) * salto);
     estado.indice = idx;
-    ventana(idx);
+    // la ventana de grandes: alrededor del que toca o, si el scroll se ha ido lejos, de donde va a parar la «A»
+    const pasa = Math.abs(iVis - iAntes) * (dt > 0 ? 1 / (60 * dt) : 1); iAntes = iVis;
+    const fin = vuelta(MAPA.deScroll(qDest) * (pantallas - 1)) * N1;
+    const deprisa = pasa > LIGERA.rapido;
+    ventana(deprisa && Math.abs(fin - iVis) > VENTANA ? mod(Math.round(fin / salto) * salto) : idx);
 
     const u = lim((g - gSale) / (gLlega - gSale));              // el vuelo del pie, de 0 a 1 (en g: sigue durante la pausa de la película)
     const alfa = aEntrada * op * (1 - t);
@@ -591,7 +636,13 @@ export async function iniciar(o) {
       else {
         let fr = null;
         if (intro < 1) { const i0 = Math.floor(suave(intro) * N0); fr = i0 < N0 ? S0[i0] : S1[0]; if (fr && !fr.bmp) fr = null; }
-        if (!fr) { fr = cerca(idx); if (fr && fr.i !== idx) falta = true; }
+        if (!fr) {
+          // despacio, la grande de ese ángulo; deprisa, o si aún no está, la ligera; y si tampoco, la más cercana que haya
+          const gr = S1[idx], li = ligera(iVis);
+          fr = gr && gr.bmp && !(deprisa && li) ? gr : li || cerca(idx);
+          if (fr && fr !== gr) falta = true;
+          if (fr) estado.pintado = fr.i;
+        }
         if (fr) {
           dibuja(fr, bx, by, k, alfa);
           if (m > 0) {                                  // en estrecho se tiñe del color de apoyo (solo lo ya pintado)
@@ -702,6 +753,22 @@ export async function iniciar(o) {
     pintada = clave; repinta = false;
     return igual;
   }
+  // el muelle (crítico, solución exacta: sale igual a 60 que a 144 fotogramas por segundo), con el tope de la vuelta
+  function avanza(dt) {
+    const e = q - qDest;
+    if (Math.abs(e) < 2e-5 && Math.abs(v) < 2e-4) { q = qDest; v = 0; return; }
+    const c = v + MUELLE * e, x = Math.exp(-MUELLE * dt);
+    let nq = qDest + (e + c * dt) * x, nv = (v - MUELLE * c * dt) * x;
+    const giro = q * G;
+    if (rutaLista && (giro < g1 || nq * G < g1 || nv < 0)) {
+      const vueltas = Math.min(TOPE.lejos, TOPE.normal + (TOPE.lejos - TOPE.normal) * Math.max(0, Math.abs(e) * G - TOPE.desde));
+      const ritmo = Math.PI / 2 * Math.sin(Math.PI * lim(MAPA.peli(giro)));   // vueltas por unidad de g en este punto (la derivada de `vuelta`)
+      const base = Math.min(TOPE.avance, vueltas / Math.max(ritmo, 1e-3));
+      const tope = Math.sqrt(base * base + 2 * TOPE.frena * Math.max(0, giro - g1)) / G, d = tope * Math.min(dt, TOPE.fotograma);
+      if (Math.abs(nq - q) > d) { nv = Math.sign(nq - q) * tope; nq = q + Math.sign(nq - q) * d; }
+    }
+    q = lim(nq); v = nv;
+  }
   function cuadro(ahora) {
     raf = 0;
     if (!vivo) return;
@@ -709,8 +776,7 @@ export async function iniciar(o) {
     ultimo = ahora;
     mideF();
     // el avance amortiguado: el mismo valor mueve la película (CSS) y el lienzo, en este mismo fotograma
-    if (tau > 0) q += (qDest - q) * (1 - Math.exp(-dt / tau)); else q = qDest;
-    if (Math.abs(qDest - q) < 2e-5) q = qDest;
+    if (inercia && enPantalla) avanza(dt); else { q = qDest; v = 0; }
     const p = MAPA.deScroll(q);
     if (aplica) aplica(pelicula, p);
     g = q * G; f = p * (pantallas - 1);
@@ -763,7 +829,7 @@ export async function iniciar(o) {
   // ---- primer fotograma ----
   mideF();
   q = qDest; g = q * G; f = MAPA.deScroll(q) * (pantallas - 1); estado.f = f; estado.g = g;
-  iVis = vuelta(f) * N1;
+  iVis = iAntes = vuelta(f) * N1;
   if (f > 0.02) intro = 1;
   // lotes: lo de la entrada, luego uno de cada 8 de la vuelta y lo del vuelo, y después el resto (cada vez más fino)
   baja(S1[0], true); baja(SOM, true);
@@ -782,7 +848,7 @@ export async function iniciar(o) {
       raf = 0; estado.activo = false;
       for (const fn of limpiar) fn();
       for (const w of obreros) w.terminate();
-      for (const fr of [...S0, ...S1, ...S3, S2, SOM]) if (fr && fr.bmp) { fr.bmp.close(); fr.bmp = null; }
+      for (const fr of [...S0, ...S1, ...LIG, ...S3, S2, SOM]) if (fr && fr.bmp) { fr.bmp.close(); fr.bmp = null; }
       if (pelicula && aplica) { pelicula._mkGuia = false; mideF(); aplica(pelicula, MAPA.deScroll(qDest)); }
       rutaLista = false; clases(false); plana(null);
       lienzo.remove(); lienzoPie.remove();
