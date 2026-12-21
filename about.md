@@ -55,7 +55,7 @@ Asistente de WhatsApp con inteligencia artificial para negocios: atiende los men
 
 CRM a medida para negocios de cualquier sector: un programa construido para ese negocio en concreto, no un programa estándar que se configura. Lleva lo que el negocio necesite controlar: clientes y posibles clientes, presupuestos y ventas, agenda, proyectos y tareas, facturas, cobros y gastos, y las estadísticas para saber qué mejorar. Se conecta con el asistente de WhatsApp con IA y con la recepcionista telefónica con IA de Anomalia. Precio cerrado por escrito tras una primera cita gratuita: coste de montaje más cuota mensual.
 
-- Plazo: El plazo se fija en la propuesta, según lo que lleve el CRM.
+- Plazo: Listo en un máximo de dos semanas tras la primera reunión; qué lleva y el precio se cierran por escrito en la propuesta.
 - Precio: montaje más cuota mensual, a presupuesto cerrado tras una primera cita gratuita (no se publica tarifa, depende del alcance).
 - Más información: https://anomalia.business/crm-a-medida
 
